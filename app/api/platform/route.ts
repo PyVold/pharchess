@@ -1,0 +1,4 @@
+import {readNews} from '../../../lib/news';
+import {env} from 'cloudflare:workers';
+export const dynamic='force-dynamic';
+export async function GET(){try{const rows=await env.DB!.prepare("SELECT key,value FROM platform_settings WHERE key IN ('announcement','news_content','new_games_enabled','chat_enabled')").all<{key:string;value:string}>();const values=Object.fromEntries(rows.results.map(r=>[r.key,r.value]));const news=readNews(values.news_content,values.announcement);return Response.json({newsText:news.text,newsImages:news.images,announcement:values.announcement||'',newGames:values.new_games_enabled!=='false',chat:values.chat_enabled!=='false'},{headers:{'Cache-Control':'no-store'}})}catch{return Response.json({announcement:'',newGames:true,chat:true},{headers:{'Cache-Control':'no-store'}})}}

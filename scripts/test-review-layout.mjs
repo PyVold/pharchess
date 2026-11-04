@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),compile=p=>ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
+function load(path,imports={}){const exports={};vm.runInNewContext(compile(path),{exports,require:p=>Object.hasOwn(imports,p)?imports[p]:require(p),Date,console});return exports}
+const layout=load('lib/review-layout.ts');
+for(const [width,height,top,bottom,chrome,rail] of [[358,844,78,74,112,22],[398,720,80,74,112,22],[335,568,72,68,108,22],[798,390,72,68,106,22],[1010,1080,94,0,116,28],[680,768,94,0,116,28],[1800,1440,94,0,116,28]]){
+ const fitted=layout.reviewColumnSize({width,height,top,bottom,chrome,rail});assert(fitted.width<=width,'fits the available grid column');const entireBoard=fitted.width-rail+chrome;assert(entireBoard+top+bottom<=height,'names, board and controls fit before navigation');
+}
+const fullHD=layout.reviewColumnSize({width:1200,height:1080,top:90,bottom:0,chrome:110,rail:28}),large=layout.reviewColumnSize({width:1800,height:1440,top:90,bottom:0,chrome:110,rail:28});assert(fullHD.width>850,'full-HD review takes the available screen height');assert(large.width>1200,'large desktop grows beyond old board cap');
+const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),preferences=load('lib/preferences.ts'),appearance=load('lib/review-appearance.ts',{'./preferences':preferences}),review=load('lib/game-review.ts');
+const component=load('components/game-review.tsx',{'./bot-badge':{BotBadge:()=>null},
+ '../lib/review-appearance':appearance,'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:()=>React.createElement('div',{'data-test-board':'true'})},'./training':{position:c=>({fen:c.fen()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
+});
+const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;
+for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');assert(html.includes('review-board-column'));}
+console.log('PASS: phone portrait/landscape, short screens, fixed navigation, large desktop scaling, and rendered board-before-details order in historical and regular reviews.');

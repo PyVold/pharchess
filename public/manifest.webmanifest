@@ -1,0 +1,41 @@
+{
+  "id": "/",
+  "name": "PharChess",
+  "short_name": "PharChess",
+  "description": "شطرنج فرعوني ثلاثي الأبعاد بين الأصدقاء، بالعربي والإنجليزي والفرنساوي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone"
+  ],
+  "orientation": "any",
+  "theme_color": "#061b30",
+  "background_color": "#061b30",
+  "prefer_related_applications": false,
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "/icons/tut-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/tut-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/tut-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

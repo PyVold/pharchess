@@ -1,0 +1,1 @@
+ALTER TABLE `player_rewards` ADD `badge` text DEFAULT 'auto' NOT NULL;

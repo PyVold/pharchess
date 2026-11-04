@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720">
+ <defs>
+  <!-- Outlined ornaments evoke carved temple registers without a font dependency. -->
+  <g id="ankh"><ellipse cx="40" cy="22" rx="15" ry="20"/><path d="M40 42v64M13 55h54M28 106h24"/></g>
+  <g id="eye"><path d="M3 37Q38 5 77 37Q39 60 3 37ZM8 22Q40 -1 72 23M45 48v35l-11 14M57 47q9 22 25 18M15 44l-9 16"/><ellipse cx="41" cy="34" rx="9" ry="13"/></g>
+  <g id="djed"><path d="M30 29v65l-8 13h38L52 94V29M12 8h58v12H12ZM10 30h62v12H10ZM14 52h54v12H14ZM18 74h46v12H18Z"/></g>
+  <g id="lotus"><path d="M40 64Q9 43 5 20q23 5 35 28Q54 25 75 20Q69 48 40 64ZM40 48Q23 25 40 3q17 22 0 45ZM40 64v43M22 107h36M13 48q2 24 27 28 26-4 28-28M26 87l14 8 14-8"/></g>
+  <g id="scarab"><path d="M27 30q-7-22 13-23 20 1 13 23M23 35q17-12 34 0 14 13 6 40-7 21-23 29-17-8-24-29-8-27 7-40ZM40 34v67M22 47q18 10 36 0M17 40 3 24 11 8M17 59 1 56M20 78 4 94 8 108M63 40 77 24 69 8M64 59 79 56M60 78 76 94 72 108"/></g>
+  <g id="bird"><path d="M7 87q15-13 19-44L23 23q2-14 13-14 12 0 16 13l18 7-19 7q-1 23 16 42l13 10H7ZM30 48q21 8 27 29H25M34 88v17M49 88l7 17M25 106h36"/><circle cx="36" cy="21" r="2"/></g>
+  <g id="cartouche"><rect x="13" y="0" width="55" height="116" rx="27"/><path d="M13 118h55M9 124h63M29 31h23M40 19v25M27 62q13-17 27 0-13 17-27 0ZM27 86h27M31 96h19"/></g>
+  <g id="water"><path d="m0 16 10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9M0 36l10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9M0 56l10-9 10 9 10-9 10 9 10-9 10 9 10-9 10 9"/></g>
+  <g id="wall" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M0 6h720M0 14h720M0 706h720M0 714h720M10 14v692M118 14v692M130 14v692M238 14v692M250 14v692M358 14v692M370 14v692M478 14v692M490 14v692M598 14v692M610 14v692M718 14v692" stroke-width="1"/>
+   <use href="#ankh" x="24" y="43"/><use href="#water" x="24" y="177"/><use href="#bird" x="24" y="269"/><use href="#eye" x="24" y="418"/><use href="#lotus" x="24" y="545"/>
+   <use href="#bird" x="144" y="45"/><use href="#djed" x="144" y="192"/><use href="#cartouche" x="144" y="339"/><use href="#scarab" x="144" y="515"/>
+   <use href="#eye" x="264" y="47"/><use href="#lotus" x="264" y="174"/><use href="#water" x="264" y="325"/><use href="#ankh" x="264" y="426"/><use href="#bird" x="264" y="567"/>
+   <use href="#scarab" x="384" y="48"/><use href="#cartouche" x="384" y="203"/><use href="#bird" x="384" y="376"/><use href="#djed" x="384" y="542"/>
+   <use href="#lotus" x="504" y="44"/><use href="#eye" x="504" y="195"/><use href="#ankh" x="504" y="322"/><use href="#water" x="504" y="466"/><use href="#scarab" x="504" y="569"/>
+   <use href="#djed" x="624" y="42"/><use href="#bird" x="624" y="190"/><use href="#scarab" x="624" y="340"/><use href="#cartouche" x="624" y="509"/>
+  </g>
+ </defs>
+ <path fill="#0a2236" d="M0 0h720v720H0z"/>
+ <use href="#wall" stroke="#020f1d" stroke-width="5" opacity=".7" transform="translate(-1 -1)"/>
+ <use href="#wall" stroke="#c6ad79" opacity=".24" transform="translate(1 1)"/>
+ <use href="#wall" stroke="#537382" opacity=".34"/>
+</svg>

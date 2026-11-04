@@ -1,0 +1,13 @@
+'use client';
+import {BotBadge} from './bot-badge';
+import {WinnerBadge} from './winner-badge';
+import {CountryFlag} from './country';
+import {useEffect,useState} from 'react';
+import {useI18n} from './i18n';
+type Player={rank:number;name:string;country?:string;public_id?:string;rating:number;games:number;wins:number;draws:number;losses:number};
+export function Leaderboard({standalone=false,onProfile}:{standalone?:boolean;onProfile?:(id:string)=>void}){
+ const Heading=standalone?'h1':'h2';
+ const {t}=useI18n(),[category,setCategory]=useState('rapid'),[players,setPlayers]=useState<Player[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[retry,setRetry]=useState(0);
+ useEffect(()=>{let active=true;setLoading(true);setError(false);fetch('/api/ratings?category='+category,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json() as Promise<{players:Player[]}>}).then(d=>{if(active)setPlayers(d.players)}).catch(()=>{if(active)setError(true)}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[category,retry]);
+ return <section className={'leaderboard'+(standalone?' standalone':'')}><div className="panel-heading"><div><span className="eyebrow">ELO</span><Heading>{t('ترتيب اللاعبين')}</Heading></div><select aria-label={t('نوع التقييم')} value={category} onChange={e=>setCategory(e.target.value)}><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option></select></div><p className="small">{t('تقييم اللاعبين يبدأ من 1200. لاعبو الكمبيوتر لهم تقييم ابتدائي حسب المستوى وعلامة روبوت. أول 10 مباريات للتثبيت.')}</p>{loading?<p role="status">{t('جاري تحميل التقييمات…')}</p>:error?<div role="alert"><p>{t('تعذر تحميل التقييمات')}</p><button className="ghost-btn" onClick={()=>setRetry(x=>x+1)}>{t('إعادة المحاولة')}</button></div>:players.length?<div className="rating-table-wrap"><table className="rating-table"><thead><tr><th>#</th><th>{t('اللاعب')}</th><th>Elo</th><th>{t('المباريات')}</th><th>{t('فوز / تعادل / خسارة')}</th></tr></thead><tbody>{players.map(p=><tr key={p.rank}><td>{p.rank}</td><td>{p.public_id&&onProfile?<button className='text-action' onClick={()=>onProfile(p.public_id!)}>{p.name}</button>:p.name} <BotBadge player={p.public_id}/> <WinnerBadge player={p.public_id}/> <CountryFlag code={p.country}/></td><td><strong>{p.rating}</strong>{p.games<10?' ?':''}</td><td>{p.games}</td><td dir="ltr">{p.wins} / {p.draws} / {p.losses}</td></tr>)}</tbody></table></div>:<p className="large-empty">{t('أول مباراة مصنفة هتبدأ الترتيب. سجّل دخولك والعب مع لاعب مسجل.')}</p>}</section>
+}

@@ -1,0 +1,4 @@
+import {env} from 'cloudflare:workers';
+import {newsKey,readNews} from '../../../../lib/news';
+export const dynamic='force-dynamic';
+export async function GET(request:Request){const id=new URL(request.url).searchParams.get('id')||'';if(!/^[a-f0-9]{32}$/.test(id))return new Response('Not found',{status:404});try{const row=await env.DB!.prepare('SELECT value FROM platform_settings WHERE key=?').bind(newsKey).first<{value:string}>();if(!readNews(row?.value).images.some(i=>i.id===id))return new Response('Not found',{status:404});const file=await env.BUCKET!.get('news/'+id);if(!file)return new Response('Not found',{status:404});return new Response(file.body,{headers:{'Content-Type':file.httpMetadata?.contentType||'image/jpeg','Cache-Control':'public,max-age=3600','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'"}})}catch{return new Response('Unavailable',{status:503})}}

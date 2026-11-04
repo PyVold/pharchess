@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const exports={},timers=new Map();let timerId=0;
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/match-search.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,Date,setTimeout:fn=>{timers.set(++timerId,fn);return timerId},clearTimeout:id=>timers.delete(id)});
+const {MatchSearchController}=exports,calls=[],opened=[];let reply={started:Date.now()},pendingPoll=null;
+const search=new MatchSearchController(async(action,extra)=>{calls.push({action,...extra});if(action==='ack')return {};if(action==='poll'&&pendingPoll)return pendingPoll;return reply},room=>opened.push(room));
+await search.start(600);assert(search.state.waiting);assert.equal(timers.size,1);
+// Sections unmount their controls, while the controller lives in Home.
+search.pause();search.resume();assert(search.state.waiting);assert.equal(calls.filter(c=>c.action==='cancel').length,0);assert.equal(timers.size,1);
+reply={room:'matched'};await search.poll();assert.deepEqual(opened,['matched']);assert(!search.state.waiting);assert.equal(calls.filter(c=>c.action==='ack').length,1);await search.poll();assert.equal(opened.length,1);
+reply={started:Date.now()};await search.start(300,2);let resolvePoll;pendingPoll=new Promise(resolve=>{resolvePoll=resolve});const polling=search.poll();reply={room:'race-winner'};await search.cancel();resolvePoll({room:'race-winner'});await polling;pendingPoll=null;assert.deepEqual(opened,['matched','race-winner']);assert.equal(calls.filter(c=>c.action==='ack'&&c.room==='race-winner').length,1,'poll/cancel race opens the committed room once');
+reply={started:Date.now()};await search.start(180);reply={cancelled:true};await search.cancel();assert(!search.state.waiting);assert.equal(timers.size,0);
+reply={started:Date.now()};await search.start(60);reply={expired:true};await search.poll();assert(!search.state.waiting);assert(search.state.error);assert.equal(timers.size,0);
+reply={started:Date.now()};await search.start(900);search.reset();assert(!search.state.waiting);assert.equal(timers.size,0);
+let resolveStart;const delayed=new MatchSearchController(()=>new Promise(resolve=>{resolveStart=resolve}),()=>{});const first=delayed.start(300);await delayed.start(600);assert.equal(delayed.state.seconds,300,'a second control cannot start a concurrent queue entry');resolveStart({started:Date.now()});await first;delayed.pause();
+reply={started:Date.now(),offer:{id:'proposal',seconds:600,increment:0,expires:Date.now()+10000,accepted:false}};search.setFlexible(false);await search.start(300);assert.equal(calls.at(-1).flexible,false);assert.equal(search.state.offer.id,'proposal');search.setFlexible(true);assert.equal(search.state.flexible,false,'preference cannot change during an active search');
+reply={...reply,offer:{...reply.offer,accepted:true}};await search.answerOffer(true);assert(search.state.offer.accepted);assert.equal(calls.at(-1).action,'offer-answer');assert.equal(calls.at(-1).offer,'proposal');
+reply={room:'proposal-match'};await search.poll();assert.equal(opened.at(-1),'proposal-match');assert.equal(search.state.offer,null);search.reset();search.setFlexible(true);
+const home=fs.readFileSync('app/home-client.tsx','utf8');assert.equal((home.match(/useMatchSearch\(!!account/g)||[]).length,1);assert.equal((home.match(/<QuickPlay search=\{matchSearch\}/g)||[]).length,2);assert(home.includes('<MatchResult search={matchSearch}'));assert(home.includes('className="persistent-search"'));
+for(const path of ['components/community.tsx','components/match-result.tsx'])assert(!fs.readFileSync(path,'utf8').includes("action:'cancel'}),keepalive"),'unmounting page controls cannot cancel the search');
+console.log('PASS: shared background search, one queue across controls, continued polling after section changes, explicit cancellation, expiration, no duplicate delivery and poll/cancel race safety.');

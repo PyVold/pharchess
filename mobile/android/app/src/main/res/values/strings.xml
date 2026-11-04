@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PharChess</string>
+    <string name="title_activity_main">PharChess</string>
+    <string name="package_name">com.osamaaboelfath.pharaohchess</string>
+    <string name="custom_url_scheme">pharaohchess</string>
+    <string name="asset_statements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://pharchess.com\"}}]</string>
+</resources>

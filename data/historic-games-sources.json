@@ -1,0 +1,50 @@
+{
+  "updated": "2026-11-04",
+  "total": 278,
+  "preservedOriginalGames": 20,
+  "addedGames": 258,
+  "sources": [
+    {
+      "url": "https://github.com/bgard68/ClaudeChessApp/blob/main/public/games/famous-games.pgn",
+      "retained": 20
+    },
+    {
+      "url": "https://www.chess.com/news/view/chesscom-immortal-game-winner",
+      "pgn": "https://www.dropbox.com/s/0iiiv0ggmiaaa0k/Chess.com%20Immortal%20Games%20Nominations%20Collection.pgn?dl=1",
+      "collectionContext": "https://lichess.org/forum/general-chess-discussion/chesscom-immortal-games-nominations-collection",
+      "imported": 130,
+      "classification": "Immortal Games nominations, not all contest winners",
+      "ratings": "Chess.com ratings, not FIDE Elo"
+    },
+    {
+      "url": "https://chesszz.com/",
+      "data": "https://chesszz.com/animations/207-famous-chess-games/games.js",
+      "imported": 122,
+      "duplicates": 18,
+      "excluded": [
+        "fools",
+        "scholars",
+        "englund"
+      ],
+      "exclusionReason": "Undated teaching examples"
+    },
+    {
+      "url": "https://theweekinchess.com/chessnews/events/cote-divoire-rapid-blitz-2019",
+      "pgn": [
+        "https://theweekinchess.com/assets/files/pgn/ivoryrap19.pgn",
+        "https://theweekinchess.com/assets/files/pgn/ivorybli19.pgn"
+      ],
+      "imported": 6,
+      "classification": "Selected Bassem Amin games from the 2019 Côte d’Ivoire Rapid & Blitz"
+    }
+  ],
+  "validation": [
+    "All mainline moves replay legally in chess.js",
+    "No repeated complete scores, retaining existing IDs",
+    "Existing original games preserved",
+    "Comments, variations and authored annotations omitted",
+    "For new archive records, playedThrough limits the score to recorded play before illustrative continuation",
+    "Ratings retained only when present in source PGN",
+    "New seed IDs merge once into saved admin catalogs; prior deletions remain deleted"
+  ]
+}

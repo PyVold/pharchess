@@ -1,0 +1,6 @@
+export type Annotation={from:string;to:string;color:string};
+export const validSquare=(s:string)=>/^[a-h][1-8]$/.test(s);
+export function toggleAnnotation(items:Annotation[],next:Annotation){if(!validSquare(next.from)||!validSquare(next.to))return items;const same=(a:Annotation)=>a.from===next.from&&a.to===next.to&&a.color===next.color;return items.some(same)?items.filter(a=>!same(a)):[...items.slice(-31),next]}
+export function squareAt(x:number,y:number,rect:{left:number;top:number;width:number;height:number},flipped:boolean){const file=Math.floor((x-rect.left)/rect.width*8),rank=Math.floor((y-rect.top)/rect.height*8);if(file<0||file>7||rank<0||rank>7||!Number.isFinite(file)||!Number.isFinite(rank))return null;return (flipped?'hgfedcba':'abcdefgh')[file]+(flipped?'12345678':'87654321')[rank]}
+export function center(square:string,flipped:boolean){return {x:(flipped?'hgfedcba':'abcdefgh').indexOf(square[0])*100+50,y:(flipped?'12345678':'87654321').indexOf(square[1])*100+50}}
+export function arrowPath(a:Annotation,flipped:boolean){const from=center(a.from,flipped),to=center(a.to,flipped),dx=Math.abs(to.x-from.x),dy=Math.abs(to.y-from.y);const bend=(dx===100&&dy===200)||(dx===200&&dy===100);return `M${from.x},${from.y} `+(bend?`L${dx>dy?to.x:from.x},${dy>dx?to.y:from.y} `:'')+`L${to.x},${to.y}`}

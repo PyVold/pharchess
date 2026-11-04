@@ -1,0 +1,49 @@
+import type {Database} from './community';
+import {emailCategories,emailHtml,documentText,validateDocument,type EmailCategory,type RichNode} from './email-content';
+export type EmailEnv={RESEND_API_KEY?:string;EMAIL_FROM?:string;EMAIL_REPLY_TO?:string;RESEND_WEBHOOK_SECRET?:string};
+export type Campaign={id:string;subject:string;preheader:string;document:string;direction:string;category:EmailCategory;audience:string;status:string;scheduled:number;created:number;updated:number};
+export function emailConfigured(env:EmailEnv){return !!env.RESEND_API_KEY&&!!env.EMAIL_FROM&&!!env.RESEND_WEBHOOK_SECRET}
+export function normalizeEmail(v:string){return v.trim().toLowerCase()}
+export function validEmail(v:string){return v.length<=254&&/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(v)}
+export async function emailRawBody(request:Request,max=150000){if(Number(request.headers.get('Content-Length')||0)>max)throw Error('الرسالة طويلة');const reader=request.body?.getReader();if(!reader)throw Error('طلب غير صالح');let bytes=0;const chunks:Uint8Array[]=[];for(;;){const p=await reader.read();if(p.done)break;bytes+=p.value.length;if(bytes>max){await reader.cancel();throw Error('الرسالة طويلة')}chunks.push(p.value)}const buf=new Uint8Array(bytes);let i=0;for(const c of chunks){buf.set(c,i);i+=c.length}return new TextDecoder().decode(buf)}
+export async function emailPayload(request:Request){if(request.headers.get('Origin')!==new URL(request.url).origin)throw Error('طلب غير مسموح');return JSON.parse(await emailRawBody(request))}
+export function campaignContent(data:Record<string,unknown>){const subject=typeof data.subject==='string'?data.subject.trim():'';if(!subject||subject.length>180||/[\r\n]/.test(subject))throw Error('اكتب عنوانًا حتى ١٨٠ حرف');const preheader=typeof data.preheader==='string'?data.preheader.slice(0,220):'';if(!Object.hasOwn(emailCategories,String(data.category)))throw Error('اختار نوع الرسالة');const doc=validateDocument(data.doc);if(!doc.some(n=>JSON.stringify(n).length>30))throw Error('اكتب محتوى الرسالة');return {subject,preheader,document:JSON.stringify(doc),direction:data.direction==='ltr'?'ltr':'rtl',category:data.category as EmailCategory}}
+export const audienceCondition=`(?='' OR EXISTS(SELECT 1 FROM tournaments t,json_each(t.state,'$.entries') entry WHERE t.id=? AND json_extract(entry.value,'$.uid')=c.user_id))`;
+export function eligibleSql(category:EmailCategory){if(!Object.hasOwn(emailCategories,category))throw Error('Invalid category');return `SELECT c.* FROM email_contacts c WHERE c.${category}=1 AND NOT EXISTS(SELECT 1 FROM email_suppressions s WHERE s.email=c.email) AND ${audienceCondition}`}
+export async function audienceCount(db:Database,category:EmailCategory,audience:string){const r=await db.prepare('SELECT COUNT(DISTINCT email) n FROM ('+eligibleSql(category)+')').bind(audience,audience).first<{n:number}>();return r?.n||0}
+export async function unsubscribeEmail(db:Database,token:string){if(!/^[a-f0-9]{64}$/.test(token))return false;const row=await db.prepare('SELECT email FROM email_contacts WHERE token=? UNION SELECT email FROM email_deliveries WHERE token=? LIMIT 1').bind(token,token).first<{email:string}>();if(!row)return false;const now=Date.now();await db.batch([db.prepare('UPDATE email_contacts SET news=0,tournaments=0,matches=0,updated=? WHERE email=?').bind(now,row.email),db.prepare("INSERT INTO email_suppressions(email,reason,created) VALUES(?,'unsubscribed',?) ON CONFLICT(email) DO UPDATE SET reason=CASE WHEN reason='unsubscribed' THEN 'unsubscribed' ELSE reason END").bind(row.email,now),db.prepare("UPDATE email_deliveries SET status='skipped',error='unsubscribed',updated=? WHERE email=? AND status='pending'").bind(now,row.email)]);return true}
+export async function sendEmail(env:EmailEnv,input:{email:string;name:string;token:string;subject:string;preheader:string;doc:RichNode[];direction:string;id:string}){
+ if(!emailConfigured(env))throw Error('EMAIL_NOT_CONFIGURED');const url='https://pharchess.com/api/email/unsubscribe?token='+input.token;
+ const html=emailHtml(input.doc,input.preheader,input.name,url,input.direction);
+ const r=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':input.id},body:JSON.stringify({from:env.EMAIL_FROM,to:[input.email],...(env.EMAIL_REPLY_TO?{reply_to:env.EMAIL_REPLY_TO}:{}),subject:input.subject,html,text:documentText(input.doc,input.name)+'\nUnsubscribe: '+url,headers:{'List-Unsubscribe':'<'+url+'>','List-Unsubscribe-Post':'List-Unsubscribe=One-Click'}})});
+ const body=await r.json() as {id?:string};return {ok:r.ok&&!!body.id,id:body.id||'',retry:r.status>=500||[408,409,429].includes(r.status),error:'provider_'+r.status};
+}
+export async function processEmailQueue(database:D1Database,env:EmailEnv){
+ if(!emailConfigured(env))return;const db=database.withSession('first-primary'),now=Date.now();
+ const lock=await db.prepare("INSERT INTO maintenance_status(id,started,status) VALUES('email',?,'running') ON CONFLICT(id) DO UPDATE SET started=excluded.started,status='running' WHERE started<? RETURNING id").bind(now,now-60000).first();if(!lock)return;
+ try{
+ const due=await db.prepare("SELECT * FROM email_campaigns WHERE status='scheduled' AND scheduled<=? ORDER BY scheduled LIMIT 2").bind(now).all<Campaign>();
+ for(const campaign of due.results){await db.batch([
+ db.prepare(`INSERT OR IGNORE INTO email_deliveries(id,campaign_id,user_id,email,name,token,status,updated) SELECT ?||':'||hex(email),?,user_id,email,name,token,'pending',? FROM (${eligibleSql(campaign.category)}) WHERE EXISTS(SELECT 1 FROM email_campaigns WHERE id=? AND status='scheduled') GROUP BY email`).bind(campaign.id,campaign.id,now,campaign.audience,campaign.audience,campaign.id),
+ db.prepare("UPDATE email_campaigns SET status='sending',updated=? WHERE id=? AND status='scheduled'").bind(now,campaign.id)]);}
+ await db.prepare("UPDATE email_deliveries SET status='pending',lease=0 WHERE status='sending' AND lease<?").bind(now).run();
+ const rows=await db.prepare("SELECT d.*,c.subject,c.preheader,c.document,c.direction,c.category FROM email_deliveries d JOIN email_campaigns c ON c.id=d.campaign_id WHERE d.status='pending' AND d.next<=? AND c.status='sending' ORDER BY d.updated LIMIT 3").bind(now).all<{id:string;campaign_id:string;user_id:string;email:string;name:string;token:string;status:string;attempts:number;started:number;subject:string;preheader:string;document:string;direction:string;category:EmailCategory}>();
+ for(const row of rows.results){
+ const tick=Date.now();if(tick-now>20000)break;
+ const claimed=await db.prepare("UPDATE email_deliveries SET status='sending',lease=?,started=CASE WHEN started=0 THEN ? ELSE started END,attempts=attempts+1 WHERE id=? AND status='pending' AND EXISTS(SELECT 1 FROM email_campaigns WHERE id=? AND status='sending') RETURNING id").bind(tick+60000,tick,row.id,row.campaign_id).first();if(!claimed)continue;
+ // Check current consent immediately before every attempt, including scheduled jobs and retries.
+ const contact=await db.prepare(`SELECT c.user_id FROM email_contacts c WHERE c.user_id=? AND c.email=? AND c.${row.category}=1 AND NOT EXISTS(SELECT 1 FROM email_suppressions s WHERE s.email=c.email)`).bind(row.user_id,row.email).first();
+ if(!contact){await db.prepare("UPDATE email_deliveries SET status='skipped',error='unsubscribed',updated=? WHERE id=?").bind(tick,row.id).run();continue}
+ // Never retry beyond the provider's 24h deduplication window.
+ if(row.started&&tick-row.started>20*3600000){await db.prepare("UPDATE email_deliveries SET status='failed',error='retry_window_expired',updated=? WHERE id=?").bind(tick,row.id).run();continue}
+ let result;try{result=await sendEmail(env,{...row,doc:validateDocument(JSON.parse(row.document)),id:'pharchess/'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(row.id))),b=>b.toString(16).padStart(2,'0')).join('')})}catch{result={ok:false,id:'',retry:true,error:'provider_unavailable'}}
+ await db.prepare("UPDATE email_deliveries SET status=CASE WHEN status IN ('delivered','bounced','complained') THEN status ELSE ? END,provider_id=COALESCE(provider_id,?),error=?,next=?,updated=? WHERE id=?").bind(result.ok?'accepted':result.retry&&row.attempts<4?'pending':'failed',result.id||null,result.ok?'':result.error,tick+Math.min(3600000,60000*2**row.attempts),tick,row.id).run();
+ }
+ await db.prepare("UPDATE email_campaigns SET status='completed',updated=? WHERE status='sending' AND NOT EXISTS(SELECT 1 FROM email_deliveries WHERE campaign_id=email_campaigns.id AND status IN ('pending','sending'))").bind(Date.now()).run();
+ await db.prepare("UPDATE maintenance_status SET status='ok',finished=? WHERE id='email' AND started=?").bind(Date.now(),now).run();
+ }catch{console.error('Email queue failed');await db.prepare("UPDATE maintenance_status SET status='failed',finished=? WHERE id='email' AND started=?").bind(Date.now(),now).run()}finally{await db.prepare("UPDATE maintenance_status SET started=0 WHERE id='email' AND started=?").bind(now).run()}
+}
+export async function verifyEmailWebhook(raw:string,headers:Headers,secret:string){
+ const id=headers.get('svix-id')||'',ts=headers.get('svix-timestamp')||'',sig=headers.get('svix-signature')||'';if(!id||!/^\d+$/.test(ts)||Math.abs(Date.now()/1000-Number(ts))>300||sig.length>2000)return false;
+ try{const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(secret.replace(/^whsec_/,'')),c=>c.charCodeAt(0)),{name:'HMAC',hash:'SHA-256'},false,['verify']);for(const s of sig.split(' ')){const [version,value]=s.split(',');if(version==='v1'&&value&&await crypto.subtle.verify('HMAC',key,Uint8Array.from(atob(value),c=>c.charCodeAt(0)),new TextEncoder().encode(id+'.'+ts+'.'+raw)))return true}return false}catch{return false}
+}

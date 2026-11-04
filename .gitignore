@@ -1,0 +1,74 @@
+# Dependencies
+/node_modules/
+/.pnp
+.pnp.*
+# Keep authored Yarn tooling if the project adopts Yarn.
+/.yarn/*
+!/.yarn/patches/
+!/.yarn/plugins/
+!/.yarn/releases/
+!/.yarn/versions/
+
+# Generated builds and framework state
+/dist/
+/.next/
+/.vinext/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Test output
+/coverage/
+
+# Package-manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Local environment and keys
+.env*
+.dev.vars*
+*.pem
+
+# Checkout-local tool state
+/.wrangler/
+/.sites-runtime/
+
+# Workspace scaffolding and publication archives
+/.agents/
+/.codex/
+/outputs/
+/work/
+
+# OS metadata
+.DS_Store
+
+# Native app dependencies, generated web bundles and signing secrets
+/mobile/node_modules/
+/mobile/dist/
+/mobile/android/.gradle/
+/mobile/android/local.properties
+/mobile/android/**/build/
+/mobile/android/app/src/main/assets/public/
+/mobile/ios/App/App/public/
+/mobile/ios/App/Pods/
+/mobile/ios/App/build/
+/mobile/ios/App/DerivedData/
+/mobile/ios/App/App.xcodeproj/xcuserdata/
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+
+.platform-test-*/
+
+.tournament-test-*/
+
+/mobile/android/.kotlin/
+
+.email-test-*/
+
+.auth-test-*/
+
+.usage-test-*/

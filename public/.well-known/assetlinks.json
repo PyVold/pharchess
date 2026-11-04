@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.osamaaboelfath.pharaohchess",
+      "sha256_cert_fingerprints": [
+        "CD:8D:64:9C:A0:55:45:C8:2E:51:AC:AD:30:24:29:6A:B5:9C:63:39:F6:90:C0:56:31:1B:89:E9:05:A2:14:74"
+      ]
+    }
+  }
+]

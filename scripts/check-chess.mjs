@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {Chess} from 'chess.js';
+import {apply,engine,result,state,name} from '../lib/game.ts';
+const room=()=>({id:'123456789abc',names:{w:'White',b:'Black'},secrets:{w:'white',b:'black'},history:[],created:Date.now(),updated:Date.now(),ended:null,draw:null,rematch:[]});
+function play(moves){let r=room();for(const san of moves){const c=engine(r),m=c.moves({verbose:true}).find(m=>m.san===san);assert(m,san);r=apply(r,c.turn(),'move',{from:m.from,to:m.to,promotion:m.promotion})}return r}
+let r=room();assert.throws(()=>apply(r,'b','move',{from:'e7',to:'e5'}),/دورك/);assert.throws(()=>apply(r,'w','move',{from:'e2',to:'e5'}),/قانونية/);
+r.secrets.b='';assert.throws(()=>apply(r,'w','move',{from:'e2',to:'e4'}),/صاحبك/);
+r=play(['f3','e5','g4','Qh4#']);assert.equal(result(r),'black-win');assert.throws(()=>apply(r,'w','move',{from:'a2',to:'a3'}),/خلصت/);
+r=apply(r,'w','rematch',{});assert.equal(r.history.length,4);r=apply(r,'b','rematch',{});assert.equal(r.history.length,0);assert.equal(result(r),null);
+let rematch=apply(room(),'w','resign',{});rematch=apply(rematch,'w','rematch',{});rematch=apply(rematch,'w','rematch',{});assert.deepEqual(rematch.rematch,['w']);assert.deepEqual(state(rematch,1).rematch,['w']);
+rematch=apply(rematch,'b','decline-rematch',{});assert.deepEqual(rematch.rematch,[]);assert(result(rematch));rematch=apply(rematch,'b','rematch',{});rematch=apply(rematch,'b','cancel-rematch',{});assert.deepEqual(rematch.rematch,[]);assert.throws(()=>apply(room(),'w','rematch',{}));assert.throws(()=>apply(room(),'w','decline-rematch',{}));
+r=play(['e4','e5','Nf3','Nc6','Bc4','Nf6','O-O']);assert.equal(engine(r).get('g1').type,'k');assert.equal(engine(r).get('f1').type,'r');
+r=play(['e4','a6','e5','d5','exd6']);assert.equal(engine(r).get('d5'),undefined);assert.equal(engine(r).get('d6').color,'w');
+r=play(['Nf3','Nf6','Ng1','Ng8','Nf3','Nf6','Ng1','Ng8']);assert.equal(result(r),'repetition');
+r=apply(room(),'w','draw',{});assert.equal(r.draw,'w');r=apply(r,'b','draw',{});assert.equal(result(r),'agreement');
+assert.equal(result(apply(room(),'w','resign',{})),'black-win-resign');
+assert.equal('secrets' in state(room(),0),false);assert.equal(state(room(),0).legal.length,20);
+assert.throws(()=>name(' '));assert.equal(name('<King>'),'<King>');
+const promotion=new Chess('4k3/P7/8/8/8/8/8/4K3 w - - 0 1');assert.equal(promotion.moves({verbose:true}).filter(m=>m.from==='a7'&&m.to==='a8').length,4);promotion.move({from:'a7',to:'a8',promotion:'n'});assert.equal(promotion.get('a8').type,'n');
+const stale=new Chess('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1');assert(stale.isStalemate());
+console.log('Passed: legal moves, wrong turn, waiting room, checkmate, castling, en passant, promotions, stalemate, repetition, draw agreement, resignation, mutual rematch, secret redaction');

@@ -1,0 +1,13 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {useI18n} from './i18n';
+import {useSocial} from './social-state';
+import {PlayerAvatar} from './player-avatar';
+import {activeGameCards,loadDashboardAccount,type ActiveMatch} from '../lib/active-games';
+export function ActiveGames({onOpen,onAccept}:{onOpen:(id:string)=>void;onAccept:(id:string)=>void}){
+ const {t}=useI18n(),social=useSocial(true),[games,setGames]=useState<ActiveMatch[]>([]),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0);
+ useEffect(()=>{let stopped=false,inFlight=false;async function load(){if(document.hidden||inFlight)return;inFlight=true;try{const d=await loadDashboardAccount();if(!stopped){setGames(d.matches||[]);setFailed(false)}}catch{if(!stopped)setFailed(true)}finally{inFlight=false;if(!stopped)setLoading(false)}}void load();const refresh=()=>{void load()},visible=()=>{if(!document.hidden)void load()},timer=setInterval(refresh,10000);window.addEventListener('focus',refresh);window.addEventListener('pharaoh-social-changed',refresh);document.addEventListener('visibilitychange',visible);return()=>{stopped=true;clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pharaoh-social-changed',refresh);document.removeEventListener('visibilitychange',visible)}},[retry]);
+ const cards=activeGameCards(games,social?.invites||[]);
+ if(!cards.length&&!loading&&!failed)return null;
+ return <section className="dashboard-card home-active-games" aria-label={t('مبارياتك وتحدياتك المفتوحة')}><div className="panel-heading"><h2>{t('مبارياتك وتحدياتك المفتوحة')}</h2>{cards.length>0&&<span className="subtle-chip">{cards.length}</span>}</div>{loading&&!cards.length&&<p role="status">{t('جاري التحميل…')}</p>}{failed&&<div role="alert"><p>{t('تعذر تحميل مبارياتك المفتوحة')}</p><button className="ghost-btn" onClick={()=>setRetry(n=>n+1)}>{t('إعادة المحاولة')}</button></div>}<div className="home-active-game-list">{cards.map(g=><article className={'home-active-game'+(g.yourTurn&&g.joined?' is-your-turn':'')} key={g.id}><span className="avatar"><PlayerAvatar player={g.opponentId||undefined}/></span><div className="home-active-game-copy"><strong>{g.opponent?t('ضد')+' '+g.opponent:t('في انتظار لاعب…')}</strong><small>{t(g.incoming?'تحدي وصلك':!g.joined?'في انتظار قبول التحدي':g.yourTurn?'دورك تلعب':'استنى دورك')} · {g.daily?g.initialMs/86400000+' '+t('أيام لكل نقلة'):g.initialMs?g.initialMs/60000+' '+t('دقيقة'):t('بدون وقت')}</small></div><button className="gold-btn" onClick={()=>g.incoming?onAccept(g.id):onOpen(g.id)}>{t(g.incoming?'اقبل التحدّي':g.joined?'ارجع للمباراة':'افتح التحدي')}</button></article>)}</div></section>;
+}

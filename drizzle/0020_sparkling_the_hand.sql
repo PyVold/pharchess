@@ -1,0 +1,1 @@
+ALTER TABLE `tournament_notices` ADD `read_at` integer DEFAULT 0 NOT NULL;

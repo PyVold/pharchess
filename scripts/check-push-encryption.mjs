@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {encryptPush,validPushKeys,derivePushKey} from '../lib/push-encryption.ts';
+const concat=(...arrays)=>{const out=new Uint8Array(arrays.reduce((n,a)=>n+a.length,0));let at=0;for(const a of arrays){out.set(a,at);at+=a.length}return out},text=s=>new TextEncoder().encode(s);
+const receiver=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']),pub=new Uint8Array(await crypto.subtle.exportKey('raw',receiver.publicKey)),auth=crypto.getRandomValues(new Uint8Array(16));
+const encode=bytes=>Buffer.from(bytes).toString('base64url'),keys={p256dh:encode(pub),auth:encode(auth)},payload={title:'Tournament',body:'Ready',url:'/?tournament=1234567890abcdef'};
+assert(validPushKeys(keys));assert(!validPushKeys({p256dh:'bad',auth:'bad'}));const packet=await encryptPush(payload,keys);assert.equal(new DataView(packet.buffer).getUint32(16),4096);assert.equal(packet[20],65);
+const salt=packet.slice(0,16),server=packet.slice(21,86),cipher=packet.slice(86),key=await crypto.subtle.importKey('raw',server,{name:'ECDH',namedCurve:'P-256'},false,[]),shared=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:key},receiver.privateKey,256));
+const ikm=await derivePushKey(shared,auth,concat(text('WebPush: info\0'),pub,server),32),cek=await derivePushKey(ikm,salt,text('Content-Encoding: aes128gcm\0'),16),nonce=await derivePushKey(ikm,salt,text('Content-Encoding: nonce\0'),12),aes=await crypto.subtle.importKey('raw',cek,'AES-GCM',false,['decrypt']);
+const decrypted=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},aes,cipher));assert.equal(decrypted.at(-1),2);assert.deepEqual(JSON.parse(new TextDecoder().decode(decrypted.slice(0,-1))),payload);
+const tampered=cipher.slice();tampered[0]^=1;await assert.rejects(crypto.subtle.decrypt({name:'AES-GCM',iv:nonce},aes,tampered));await assert.rejects(encryptPush('x'.repeat(4000),keys));console.log('PASS: encrypted push round trip, final record marker, record header, valid subscription keys, tamper rejection and payload bounds.');

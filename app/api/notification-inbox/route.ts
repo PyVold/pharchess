@@ -1,0 +1,6 @@
+import {env} from 'cloudflare:workers';
+import {getPlayerUser} from '../../player-auth';
+import {response,payload} from '../../../lib/community';
+export const dynamic='force-dynamic';
+export async function GET(){const user=await getPlayerUser();if(!user)return response({error:'sign_in'},401);const rows=await env.DB!.prepare("SELECT id,payload,created,read_at FROM tournament_notices n WHERE user_id=? AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.owner=n.user_id AND b.target=json_extract(n.payload,'$.actor')) OR (b.target=n.user_id AND b.owner=json_extract(n.payload,'$.actor'))) ORDER BY created DESC LIMIT 50").bind(user.userId).all<{id:string;payload:string;created:number;read_at:number}>();return response({items:rows.results.map(r=>({...r,payload:JSON.parse(r.payload)}))})}
+export async function POST(request:Request){try{const user=await getPlayerUser();if(!user)return response({error:'sign_in'},401);const d=await payload(request);if(!Array.isArray(d.ids)||!d.ids.length||d.ids.length>50||d.ids.some((id:unknown)=>typeof id!=='string'||id.length>300))return response({error:'invalid_ids'},400);await env.DB!.batch(d.ids.map((id:string)=>env.DB!.prepare('UPDATE tournament_notices SET read_at=? WHERE id=? AND user_id=?').bind(Date.now(),id,user.userId)));return response({ok:true})}catch{return response({error:'invalid_request'},400)}}

@@ -1,0 +1,12 @@
+import {getPlayerUser} from '../../player-auth';
+import {env} from 'cloudflare:workers';
+import {finishRoom} from '../../../lib/results';
+import type {Room} from '../../../lib/game';
+export const dynamic='force-dynamic';
+export async function GET(){try{
+ const db=env.DB!.withSession('first-primary'),user=await getPlayerUser();
+ const rows=await db.prepare("SELECT r.id,r.state,r.version,EXISTS(SELECT 1 FROM player_rooms p JOIN friendships f ON (f.sender=p.user_id AND f.recipient=?) OR (f.recipient=p.user_id AND f.sender=?) WHERE p.room_id=r.id AND f.status='accepted' AND NOT EXISTS(SELECT 1 FROM blocks b WHERE (b.owner=? AND b.target=p.user_id) OR (b.target=? AND b.owner=p.user_id))) friend FROM rooms r LEFT JOIN tournaments t ON t.id=json_extract(r.state,'$.tournamentId') WHERE json_extract(r.state,'$.secrets.b')<>'' AND json_extract(r.state,'$.secrets.w')<>'' AND json_extract(r.state,'$.ended') IS NULL AND json_extract(r.state,'$.lock') IS NULL AND (json_extract(r.state,'$.tournamentId') IS NULL OR (json_extract(t.state,'$.visibility')='public' AND json_extract(t.state,'$.status')<>'draft')) ORDER BY friend DESC,CAST(json_extract(r.state,'$.updated') AS INTEGER) DESC LIMIT 60").bind(user?.userId||'',user?.userId||'',user?.userId||'',user?.userId||'').all<{id:string;state:string;version:number;friend:number}>();
+ const matches=[];for(const r of rows.results){const row=await finishRoom(db,r.id,r),room:Room=JSON.parse(row.state);if(room.ended)continue;matches.push({friend:!!r.friend,id:room.id,names:room.names,computers:{w:!!room.bots?.w||room.pc?.color==='w',b:!!room.bots?.b||room.pc?.color==='b'},seconds:(room.clock?.initialMs||0)/1000,increment:(room.clock?.incrementMs||0)/1000,rated:!!room.rated,tournamentId:room.tournamentId,tournamentTitle:room.tournamentTitle,delay:(room.spectatorDelayMs||0)/1000})}
+ const tours=await db.prepare("SELECT state FROM tournaments WHERE json_extract(state,'$.status')='running' AND json_extract(state,'$.visibility')='public' ORDER BY created DESC LIMIT 60").all<{state:string}>();
+ return Response.json({matches,tournaments:tours.results.map(r=>{const t=JSON.parse(r.state);return {id:t.id,title:t.title,cover:t.cover,mode:t.mode,round:t.round,count:t.entries.filter((e:{status:string})=>e.status==='active').length}}),serverNow:Date.now()},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+ }catch{return Response.json({error:'تعذر تحميل البث المباشر'},{status:503,headers:{'Cache-Control':'no-store'}})}}

@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {newClock,apply,clockView,timeControl} from '../lib/game.ts';
+import fs from 'node:fs';import vm from 'node:vm';import ts from 'typescript';
+const presence={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/presence.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:presence,require:()=>({joined:r=>!!r.secrets.w&&!!r.secrets.b})});const {disconnectApplies,disconnectedPlayer}=presence;
+import {hasActiveSeat} from '../lib/app-navigation.ts';
+const room={id:'abcdef123456',names:{w:'A',b:'B'},secrets:{w:'x',b:'y'},history:[],created:1000,updated:1000,ended:null,draw:null,rematch:[],round:1,disconnectEnabled:true,presenceStarted:1000,clock:newClock(3600)};
+assert(disconnectApplies(room));assert.equal(disconnectApplies({...room,clock:newClock(3601)}),false);assert.equal(disconnectedPlayer({...room,clock:newClock(7200)},[{color:'w',seen:1000},{color:'b',seen:1000}],100000),null);
+assert.equal(disconnectedPlayer(room,[{color:'w',seen:1000},{color:'b',seen:59000}],60000),null,'reconnect before grace is allowed');assert.equal(disconnectedPlayer(room,[{color:'w',seen:1000},{color:'b',seen:59000}],61000).color,'w');
+for(const days of [1,3,7]){const seconds=days*86400;assert.equal(timeControl(seconds),seconds);let daily={...room,clock:newClock(seconds,60)};assert.equal(daily.clock.incrementMs,0);assert.equal(disconnectApplies(daily),false);daily=apply(daily,'w','move',{from:'e2',to:'e4'},2000);const moved=apply(daily,'b','move',{from:'e7',to:'e5'},2000+3600000);assert.equal(moved.clock.remaining.b,seconds*1000,'each new move gets the full daily allowance');assert.equal(clockView(moved,2000+7200000).remaining.w,seconds*1000-3600000);assert.equal(hasActiveSeat({...daily,joined:true,result:null},{}),false,'daily challenges do not block other matches')}
+assert.equal(hasActiveSeat({...room,joined:true,result:null},{}),true);assert.throws(()=>timeControl(86401));console.log('PASS: reconnect grace, strict >1-hour disconnect exemption, daily move deadlines and concurrent live-game navigation.');

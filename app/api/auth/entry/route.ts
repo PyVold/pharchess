@@ -1,0 +1,4 @@
+import {getPlayerUser} from '../../../player-auth';
+import {chatGPTSignInPath} from '../../../chatgpt-auth';
+export const dynamic='force-dynamic';
+export async function GET(request:Request){const url=new URL(request.url),signIn=chatGPTSignInPath(url.searchParams.get('return_to')||'/');let returnTo=new URL(signIn,url.origin).searchParams.get('return_to')||'/';if(new URL(returnTo,url.origin).pathname.startsWith('/api/'))returnTo='/';try{const user=await getPlayerUser();const destination=user?new URL(returnTo,url.origin):url.searchParams.get('provider')==='google'?new URL('/api/auth/google?return_to='+encodeURIComponent(returnTo),url.origin):new URL(chatGPTSignInPath(returnTo),url.origin);return new Response(null,{status:302,headers:{Location:destination.href,'Cache-Control':'private, no-store'}})}catch{return new Response('تعذر التحقق من الحساب. حاول مرة أخرى.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store'}})}}

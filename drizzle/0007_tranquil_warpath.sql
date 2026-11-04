@@ -1,0 +1,1 @@
+ALTER TABLE `social_profiles` ADD `country` text DEFAULT '' NOT NULL;

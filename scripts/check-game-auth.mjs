@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import assert from 'node:assert/strict';
+const code=ts.transpileModule(fs.readFileSync('app/api/game/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+let user=null,reads=0;
+const room={id:'abcdef123456',secrets:{w:'old-guest-token',b:''}};
+const database={prepare(sql){reads++;return {bind(){return this},async first(){return sql.includes('SELECT state')?{state:JSON.stringify(room),version:0}:null}}}};
+const exports={};
+vm.runInNewContext(code,{exports,Response,URL,crypto,require(name){if(name==='cloudflare:workers')return {env:{DB:{withSession:()=>database}}};if(name.includes('player-auth'))return {getPlayerUser:async()=>user};if(name.includes('community'))return {limited:async()=>false};if(name.includes('results'))return {finishRoom:async(db,id,row)=>row};return {};}});
+const post=action=>exports.POST(new Request('https://test.local/api/game',{method:'POST',headers:{Origin:'https://test.local'},body:JSON.stringify({action,room:room.id,token:'old-guest-token',from:'e2',to:'e4'})}));
+for(const action of ['create','join','move','heartbeat','rematch','resign','draw','unlock'])assert.equal((await post(action)).status,401,action+' requires a session');
+assert.equal(reads,0,'guests cannot read or mutate the database');
+user={userId:'registered-other-user'};
+for(const action of ['move','heartbeat','rematch'])assert.equal((await post(action)).status,403,'a token cannot substitute for account membership');
+console.log('PASS: all guest game actions rejected, old seat tokens cannot bypass registered membership.');

@@ -1,0 +1,7 @@
+import {ensureDefaultEmailSubscription} from '../../../lib/email-subscriptions';
+import {env} from 'cloudflare:workers';
+import {getPlayerUser} from '../../player-auth';
+import {accessFor} from '../../../lib/admin-access';
+import {ensureProfile} from '../../../lib/community';
+export const dynamic='force-dynamic';
+export async function GET(){try{const user=await getPlayerUser();if(!user)return Response.json({user:null},{headers:{'Cache-Control':'private, no-store'}});const db=env.DB!.withSession('first-primary'),profile=await ensureProfile(db,user.userId,user.fullName||'Player');await ensureDefaultEmailSubscription(db,user);const active=await db.prepare("SELECT r.id FROM rooms r JOIN player_rooms p ON p.room_id=r.id WHERE p.user_id=? AND COALESCE(CAST(json_extract(r.state,'$.clock.initialMs') AS INTEGER),0)<86400000 AND json_extract(r.state,'$.ended') IS NULL AND json_extract(r.state,'$.secrets.w')<>'' AND json_extract(r.state,'$.secrets.b')<>'' ORDER BY CAST(json_extract(r.state,'$.updated') AS INTEGER) DESC LIMIT 1").bind(user.userId).first<{id:string}>();return Response.json({room:active?.id||'',user:{displayName:profile?.display_name||user.fullName||'Player',provider:user.provider,isAdmin:!!await accessFor(user)}},{headers:{'Cache-Control':'private, no-store'}})}catch{return Response.json({error:'تعذر التحقق من الحساب'},{status:503,headers:{'Cache-Control':'private, no-store'}})}}

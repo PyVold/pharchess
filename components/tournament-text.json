@@ -1,0 +1,672 @@
+{
+  "tournaments": [
+    "البطولات",
+    "Tournaments",
+    "Tournois"
+  ],
+  "all": [
+    "كل البطولات",
+    "All tournaments",
+    "Tous les tournois"
+  ],
+  "mine": [
+    "بطولاتي",
+    "My tournaments",
+    "Mes tournois"
+  ],
+  "create": [
+    "إنشاء بطولة",
+    "Create tournament",
+    "Créer un tournoi"
+  ],
+  "back": [
+    "رجوع للبطولات",
+    "Back to tournaments",
+    "Retour aux tournois"
+  ],
+  "title": [
+    "اسم البطولة",
+    "Tournament name",
+    "Nom du tournoi"
+  ],
+  "description": [
+    "الوصف",
+    "Description",
+    "Description"
+  ],
+  "rules": [
+    "قواعد إضافية",
+    "Additional rules",
+    "Règles supplémentaires"
+  ],
+  "mode": [
+    "نظام البطولة",
+    "Format",
+    "Format"
+  ],
+  "start": [
+    "موعد البداية بتوقيت جهازك",
+    "Start in your local time",
+    "Début dans votre fuseau horaire"
+  ],
+  "visibility": [
+    "الظهور",
+    "Visibility",
+    "Visibilité"
+  ],
+  "public": [
+    "عامة",
+    "Public",
+    "Public"
+  ],
+  "private": [
+    "خاصة برابط دعوة",
+    "Private invitation link",
+    "Privé sur invitation"
+  ],
+  "seconds": [
+    "وقت اللاعب بالثواني",
+    "Player time in seconds",
+    "Temps du joueur en secondes"
+  ],
+  "increment": [
+    "زيادة كل نقلة بالثواني",
+    "Increment in seconds",
+    "Incrément en secondes"
+  ],
+  "rounds": [
+    "عدد جولات Swiss والفرق",
+    "Swiss / teams rounds",
+    "Rondes suisses / équipes"
+  ],
+  "durationMinutes": [
+    "مدة Arena والتقدير الزمني بالدقائق",
+    "Arena duration / estimated duration (minutes)",
+    "Durée Arena / durée estimée (minutes)"
+  ],
+  "minPlayers": [
+    "أقل عدد لاعبين",
+    "Minimum players",
+    "Joueurs minimum"
+  ],
+  "maxPlayers": [
+    "أقصى عدد لاعبين",
+    "Maximum players",
+    "Joueurs maximum"
+  ],
+  "minRating": [
+    "أقل تقييم",
+    "Minimum rating",
+    "Classement minimum"
+  ],
+  "maxRating": [
+    "أعلى تقييم",
+    "Maximum rating",
+    "Classement maximum"
+  ],
+  "checkinMinutes": [
+    "تأكيد الحضور قبل البداية بالدقائق، صفر لتعطيله",
+    "Check-in window in minutes, zero to disable",
+    "Fenêtre de présence en minutes, zéro pour désactiver"
+  ],
+  "breakSeconds": [
+    "الاستراحة بين الجولات بالثواني",
+    "Break between rounds (seconds)",
+    "Pause entre rondes (secondes)"
+  ],
+  "arrivalSeconds": [
+    "مهلة الوصول للطاولة بالثواني",
+    "Time to arrive at the board (seconds)",
+    "Délai d’arrivée à l’échiquier (secondes)"
+  ],
+  "rated": [
+    "المباريات تؤثر على تقييم الموقع",
+    "Games affect the site rating",
+    "Parties comptabilisées au classement du site"
+  ],
+  "approval": [
+    "المشاركة تحتاج موافقة المنظم",
+    "Organizer approval required",
+    "Approbation de l’organisateur requise"
+  ],
+  "manualRounds": [
+    "بدء الجولات التالية يدويًا",
+    "Start subsequent rounds manually",
+    "Démarrer les rondes suivantes manuellement"
+  ],
+  "streaks": [
+    "مضاعفة نقاط الفوز من ثالث انتصار متتالي في Arena",
+    "Double win points from third consecutive Arena win",
+    "Doubler les points dès la troisième victoire Arena consécutive"
+  ],
+  "repeatDays": [
+    "التكرار بعد انتهاء البطولة",
+    "Repeat after completion",
+    "Répéter après la fin"
+  ],
+  "noRepeat": [
+    "بدون تكرار",
+    "No repeat",
+    "Sans répétition"
+  ],
+  "weekly": [
+    "أسبوعي",
+    "Weekly",
+    "Hebdomadaire"
+  ],
+  "monthly": [
+    "كل 30 يوم",
+    "Every 30 days",
+    "Tous les 30 jours"
+  ],
+  "groupSize": [
+    "حجم المجموعة",
+    "Group size",
+    "Taille du groupe"
+  ],
+  "spectatorDelay": [
+    "تأخير المشاهدة بالثواني",
+    "Spectator delay (seconds)",
+    "Retard spectateurs (secondes)"
+  ],
+  "save": [
+    "احفظ المسودة",
+    "Save draft",
+    "Enregistrer le brouillon"
+  ],
+  "saveChanges": [
+    "احفظ التعديلات",
+    "Save changes",
+    "Enregistrer"
+  ],
+  "draft": [
+    "مسودة",
+    "Draft",
+    "Brouillon"
+  ],
+  "open": [
+    "التسجيل مفتوح",
+    "Registration open",
+    "Inscriptions ouvertes"
+  ],
+  "running": [
+    "البطولة شغالة",
+    "In progress",
+    "En cours"
+  ],
+  "finished": [
+    "البطولة انتهت",
+    "Finished",
+    "Terminé"
+  ],
+  "cancelled": [
+    "البطولة ملغية",
+    "Cancelled",
+    "Annulé"
+  ],
+  "participants": [
+    "المشاركون",
+    "Participants",
+    "Participants"
+  ],
+  "standings": [
+    "الترتيب",
+    "Standings",
+    "Classement"
+  ],
+  "games": [
+    "المباريات والقرعة",
+    "Games and pairings",
+    "Parties et appariements"
+  ],
+  "chat": [
+    "شات البطولة",
+    "Tournament chat",
+    "Discussion du tournoi"
+  ],
+  "admin": [
+    "إدارة البطولة",
+    "Manage tournament",
+    "Gérer le tournoi"
+  ],
+  "join": [
+    "شارك في البطولة",
+    "Join tournament",
+    "Participer"
+  ],
+  "signin": [
+    "سجل دخولك للمشاركة",
+    "Sign in to join",
+    "Connectez-vous pour participer"
+  ],
+  "checkin": [
+    "أنا حاضر",
+    "Check in",
+    "Confirmer ma présence"
+  ],
+  "checked": [
+    "تم تأكيد حضورك",
+    "Checked in",
+    "Présence confirmée"
+  ],
+  "withdraw": [
+    "انسحب من البطولة",
+    "Withdraw from tournament",
+    "Quitter le tournoi"
+  ],
+  "ready": [
+    "ابحث عن المباراة التالية",
+    "Find next game",
+    "Chercher la partie suivante"
+  ],
+  "waiting": [
+    "في انتظار الخصم التالي",
+    "Waiting for the next opponent",
+    "En attente du prochain adversaire"
+  ],
+  "enter": [
+    "ادخل مباراتك",
+    "Enter your game",
+    "Rejoindre votre partie"
+  ],
+  "watch": [
+    "شاهد المباراة",
+    "Watch game",
+    "Regarder la partie"
+  ],
+  "publish": [
+    "افتح التسجيل",
+    "Open registration",
+    "Ouvrir les inscriptions"
+  ],
+  "startNow": [
+    "ابدأ البطولة الآن",
+    "Start now",
+    "Démarrer maintenant"
+  ],
+  "nextRound": [
+    "ابدأ الجولة التالية",
+    "Start next round",
+    "Démarrer la ronde suivante"
+  ],
+  "pause": [
+    "أوقف القرعة مؤقتًا",
+    "Pause pairings",
+    "Suspendre les appariements"
+  ],
+  "resume": [
+    "استكمل القرعة",
+    "Resume pairings",
+    "Reprendre les appariements"
+  ],
+  "cancel": [
+    "إلغاء البطولة",
+    "Cancel tournament",
+    "Annuler le tournoi"
+  ],
+  "clone": [
+    "انسخ البطولة",
+    "Duplicate tournament",
+    "Dupliquer le tournoi"
+  ],
+  "edit": [
+    "تعديل الإعدادات",
+    "Edit settings",
+    "Modifier les paramètres"
+  ],
+  "team": [
+    "اسم الفريق",
+    "Team name",
+    "Nom de l’équipe"
+  ],
+  "registered": [
+    "مسجل",
+    "Registered",
+    "Inscrit"
+  ],
+  "active": [
+    "مشارك نشط",
+    "Active participant",
+    "Participant actif"
+  ],
+  "pending": [
+    "في انتظار الموافقة",
+    "Pending approval",
+    "En attente d’approbation"
+  ],
+  "waitlist": [
+    "قائمة انتظار",
+    "Waiting list",
+    "Liste d’attente"
+  ],
+  "withdrawn": [
+    "منسحب",
+    "Withdrawn",
+    "Retiré"
+  ],
+  "disqualified": [
+    "مستبعد",
+    "Disqualified",
+    "Disqualifié"
+  ],
+  "approve": [
+    "قبول المشاركة",
+    "Approve entry",
+    "Approuver"
+  ],
+  "disqualify": [
+    "استبعاد",
+    "Disqualify",
+    "Disqualifier"
+  ],
+  "mute": [
+    "كتم / فتح الشات",
+    "Mute / unmute chat",
+    "Couper / rétablir le chat"
+  ],
+  "reason": [
+    "سبب الإجراء",
+    "Reason",
+    "Motif"
+  ],
+  "announce": [
+    "نشر إعلان",
+    "Post announcement",
+    "Publier une annonce"
+  ],
+  "announcement": [
+    "إعلان المنظم",
+    "Organizer announcement",
+    "Annonce de l’organisateur"
+  ],
+  "role": [
+    "الصلاحية",
+    "Role",
+    "Rôle"
+  ],
+  "organizer": [
+    "منظم",
+    "Organizer",
+    "Organisateur"
+  ],
+  "arbiter": [
+    "حكم",
+    "Arbiter",
+    "Arbitre"
+  ],
+  "removeRole": [
+    "إزالة الصلاحية",
+    "Remove role",
+    "Retirer le rôle"
+  ],
+  "playerCode": [
+    "كود الصداقة",
+    "Friend code",
+    "Code d’amitié"
+  ],
+  "assignRole": [
+    "احفظ الصلاحية",
+    "Save role",
+    "Enregistrer le rôle"
+  ],
+  "appeal": [
+    "اعتراض أو بلاغ للحكم",
+    "Appeal or report to arbiter",
+    "Réclamation à l’arbitre"
+  ],
+  "send": [
+    "إرسال",
+    "Send",
+    "Envoyer"
+  ],
+  "review": [
+    "تمت المراجعة",
+    "Reviewed",
+    "Examiné"
+  ],
+  "correct": [
+    "تصحيح نقاط البطولة",
+    "Correct tournament points",
+    "Corriger les points du tournoi"
+  ],
+  "correctionNote": [
+    "التصحيح يغيّر نقاط البطولة فقط، ولا يعدل تقييم المباراة العام.",
+    "Corrections affect tournament points only, not the game's site rating.",
+    "Les corrections modifient uniquement les points du tournoi, pas le classement général."
+  ],
+  "events": [
+    "سجل الإجراءات",
+    "Audit log",
+    "Journal des actions"
+  ],
+  "appeals": [
+    "الاعتراضات",
+    "Appeals",
+    "Réclamations"
+  ],
+  "noData": [
+    "لا توجد بيانات بعد",
+    "Nothing here yet",
+    "Aucune donnée pour le moment"
+  ],
+  "points": [
+    "النقاط",
+    "Points",
+    "Points"
+  ],
+  "wins": [
+    "فوز",
+    "Wins",
+    "Victoires"
+  ],
+  "draws": [
+    "تعادل",
+    "Draws",
+    "Nulles"
+  ],
+  "losses": [
+    "خسارة",
+    "Losses",
+    "Défaites"
+  ],
+  "round": [
+    "الجولة",
+    "Round",
+    "Ronde"
+  ],
+  "group": [
+    "المجموعة",
+    "Group",
+    "Groupe"
+  ],
+  "bye": [
+    "راحة بدون منافس",
+    "Bye",
+    "Exempt"
+  ],
+  "share": [
+    "انسخ رابط البطولة",
+    "Copy tournament link",
+    "Copier le lien du tournoi"
+  ],
+  "copied": [
+    "اتنسخ الرابط",
+    "Link copied",
+    "Lien copié"
+  ],
+  "resultsImage": [
+    "حمّل صورة النتائج",
+    "Download results image",
+    "Télécharger l’image des résultats"
+  ],
+  "awards": [
+    "منصة الفائزين",
+    "Podium",
+    "Podium"
+  ],
+  "rulesTitle": [
+    "القواعد والمواعيد",
+    "Rules and schedule",
+    "Règlement et horaires"
+  ],
+  "rulesSummary": [
+    "الفوز 1، التعادل نصف نقطة. Arena: الفوز 2 والتعادل 1. كسر التعادل: Buchholz ثم Sonneborn-Berger ثم الانتصارات ثم ترتيب البداية. خروج المغلوب: التعادل يعاد بمباراة أسرع مع تبديل الألوان. الفرق: مجموع نقاط أعضائها.",
+    "Win 1, draw ½. Arena: win 2, draw 1. Tie-breaks: Buchholz, Sonneborn-Berger, wins, initial seed. Knockout draws trigger a faster replay with swapped colours. Team score is the sum of member points.",
+    "Victoire 1, nulle ½. Arena : victoire 2, nulle 1. Départages : Buchholz, Sonneborn-Berger, victoires, numéro initial. Une nulle en élimination directe entraîne une revanche plus rapide avec couleurs inversées. Score d’équipe : somme des points des membres."
+  ],
+  "arrivalRule": [
+    "الحضور للطاولة مطلوب خلال المهلة المحددة. بعد ذلك تنطبق خسارة الغياب أو انقطاع الاتصال.",
+    "Arrive at your board within the stated deadline. Absence or disconnection then results in a forfeit.",
+    "Rejoignez votre échiquier dans le délai indiqué. Une absence ou déconnexion entraîne ensuite un forfait."
+  ],
+  "arenaRule": [
+    "مباريات Arena التي بدأت قبل نهاية المدة تكمل للنهاية. اضغط البحث بعد كل مباراة للمشاركة مجددًا.",
+    "Arena games started before the time limit continue to completion. Request your next pairing after each game.",
+    "Les parties Arena commencées avant la limite continuent jusqu’à leur fin. Relancez la recherche après chaque partie."
+  ],
+  "paused": [
+    "القرعة متوقفة مؤقتًا",
+    "Pairings paused",
+    "Appariements suspendus"
+  ],
+  "countdown": [
+    "متبقي للبداية",
+    "Starts in",
+    "Début dans"
+  ],
+  "nextAt": [
+    "الجولة التالية بعد",
+    "Next round after",
+    "Prochaine ronde après"
+  ],
+  "hidden": [
+    "إخفاء الرسالة",
+    "Hide message",
+    "Masquer le message"
+  ],
+  "confirm": [
+    "تأكيد",
+    "Confirm",
+    "Confirmer"
+  ],
+  "abort": [
+    "رجوع",
+    "Back",
+    "Retour"
+  ],
+  "close": [
+    "إغلاق",
+    "Close",
+    "Fermer"
+  ],
+  "updated": [
+    "تم الحفظ",
+    "Saved",
+    "Enregistré"
+  ],
+  "nextEdition": [
+    "النسخة القادمة",
+    "Next edition",
+    "Prochaine édition"
+  ],
+  "liveNotice": [
+    "عندك تحديث في البطولة",
+    "Tournament update",
+    "Mise à jour du tournoi"
+  ],
+  "trophies": [
+    "كؤوس البطولات",
+    "Tournament trophies",
+    "Trophées des tournois"
+  ],
+  "cover": [
+    "صورة الغلاف، PNG أو JPEG أو WebP حتى 2 ميجابايت",
+    "Cover image, PNG/JPEG/WebP up to 2 MB",
+    "Image de couverture, PNG/JPEG/WebP jusqu’à 2 Mo"
+  ],
+  "finish": [
+    "إنهاء البطولة واعتماد النتائج",
+    "Finish and confirm results",
+    "Terminer et valider les résultats"
+  ],
+  "withdrawWarning": [
+    "الانسحاب من البطولة أثناء المباراة يحسب المباراة الحالية خسارة.",
+    "Withdrawing during a game counts that game as a loss.",
+    "Quitter le tournoi pendant une partie compte comme une défaite."
+  ],
+  "season": [
+    "ترتيب الشهر",
+    "Monthly standings",
+    "Classement mensuel"
+  ],
+  "seasonRule": [
+    "نقاط الموسم للبطولات العامة: الأول 10، الثاني 7، الثالث 5، المراكز 4–10 تحصل على 3، والباقي نقطة. الشهر محسوب بتوقيت UTC.",
+    "Season points for public tournaments: 1st 10, 2nd 7, 3rd 5, places 4–10 get 3, others 1. Months use UTC.",
+    "Points des tournois publics : 1er 10, 2e 7, 3e 5, places 4–10 : 3, autres : 1. Mois en UTC."
+  ],
+  "search": [
+    "ابحث باسم البطولة",
+    "Search tournament name",
+    "Chercher un tournoi"
+  ],
+  "filter": [
+    "تصفية بالحالة",
+    "Filter by status",
+    "Filtrer par état"
+  ],
+  "error": [
+    "تعذر تنزيل الملف. حاول تاني.",
+    "Unable to download the file. Please retry.",
+    "Impossible de télécharger le fichier. Réessayez."
+  ],
+  "archive": [
+    "أرشفة البطولة",
+    "Archive tournament",
+    "Archiver le tournoi"
+  ],
+  "restore": [
+    "استرجاع من الأرشيف",
+    "Restore from archive",
+    "Restaurer depuis les archives"
+  ],
+  "delete": [
+    "حذف نهائي",
+    "Delete permanently",
+    "Supprimer définitivement"
+  ],
+  "archived": [
+    "مؤرشفة",
+    "Archived",
+    "Archivé"
+  ],
+  "showArchive": [
+    "عرض الأرشيف",
+    "Show archive",
+    "Afficher les archives"
+  ],
+  "hideArchive": [
+    "البطولات الحالية",
+    "Current tournaments",
+    "Tournois actuels"
+  ],
+  "closeBeforeRemoval": [
+    "أنهي أو الغي البطولة الأول عشان تقدر تأرشفها أو تحذفها.",
+    "Finish or cancel the tournament before archiving or deleting it.",
+    "Terminez ou annulez le tournoi avant de l’archiver ou de le supprimer."
+  ],
+  "archiveWarning": [
+    "البطولة هتختفي من القائمة العادية. النتائج والجوائز هتفضل محفوظة وتقدر تسترجعها.",
+    "The tournament will move out of the main list. Results and rewards stay saved. You can restore it.",
+    "Le tournoi sera retiré de la liste principale. Les résultats et récompenses sont conservés. Vous pouvez le restaurer."
+  ],
+  "deleteWarning": [
+    "الحذف نهائي ومفيش استرجاع. بيانات البطولة والشات والجوائز هتتمسح. سجل المباريات والتقييمات هيفضل محفوظ.",
+    "Deletion cannot be undone. Tournament data, chat and rewards will be removed. Game history and ratings will stay saved.",
+    "La suppression est irréversible. Les données du tournoi, le chat et les récompenses seront supprimés. L’historique des parties et les classements Elo seront conservés."
+  ],
+  "typeTitle": [
+    "اكتب اسم البطولة بالضبط للتأكيد",
+    "Type the exact tournament name to confirm",
+    "Saisissez le nom exact du tournoi pour confirmer"
+  ]
+}

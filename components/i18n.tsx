@@ -1,0 +1,21 @@
+'use client';
+import {createContext,useContext,useEffect,useState,useCallback,type ReactNode} from 'react';
+import messages from './translations.json';
+export type Language='ar'|'en'|'fr';
+type Translator=(text:string)=>string;
+const dictionary:Record<string,{en:string;fr:string}>=messages;
+const LanguageContext=createContext<{language:Language;setLanguage:(l:Language)=>void;t:Translator}>({language:'ar',setLanguage:()=>{},t:s=>s});
+export function LanguageProvider({children}:{children:ReactNode}){
+ const [language,setLanguage]=useState<Language>('ar');
+ useEffect(()=>{try{const saved=localStorage.getItem('pharaoh-language');if(saved==='ar'||saved==='en'||saved==='fr')setLanguage(saved)}catch{}},[]);
+ useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=language==='ar'?'شطرنج الفراعنة':language==='en'?'Pharaoh Chess':'Échecs des Pharaons'},[language]);
+ function change(l:Language){setLanguage(l);try{localStorage.setItem('pharaoh-language',l)}catch{}}
+ const t:Translator=useCallback(text=>language==='ar'?text:dictionary[text]?.[language]??text,[language]);
+ return <LanguageContext.Provider value={{language,setLanguage:change,t}}>{children}</LanguageContext.Provider>
+}
+export const useI18n=()=>useContext(LanguageContext);
+const languageOptions=[{code:'en',label:'EN',name:'English'},{code:'fr',label:'FR',name:'Français'},{code:'ar',label:'ع',name:'العربية'}] as const;
+export function LanguagePicker({compact=false}:{compact?:boolean}={}){
+ const {language,setLanguage}=useI18n();
+ return <div className={'language-picker language-options'+(compact?' language-picker-compact':'')} role="group" aria-label="Language / Langue / اللغة" dir="ltr">{languageOptions.map(({code,label,name})=><button key={code} type="button" lang={code} aria-label={name} title={name} aria-pressed={language===code} onClick={()=>setLanguage(code)}>{label}</button>)}</div>
+}

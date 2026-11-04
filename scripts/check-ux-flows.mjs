@@ -1,0 +1,29 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import assert from 'node:assert/strict';
+const compile=path=>ts.transpileModule(fs.readFileSync(path,'utf8').replaceAll('import.meta.env.VITE_BACKEND_ORIGIN','undefined'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const nav={};vm.runInNewContext(compile('lib/app-navigation.ts'),{exports:nav,URLSearchParams});
+assert.equal(nav.parseAppRoute('').section,'home');assert.equal(nav.parseAppRoute('?room=abcdef123456').section,'play');assert.equal(nav.parseAppRoute(nav.appRoute('play').split('?')[1]).section,'play');
+const room='abcdef123456',tour='1234567890abcdef',pid='12345678-1234-1234-1234-1234567890ab';
+for(const section of nav.sections){const route=nav.parseAppRoute(nav.appRoute(section,room,tour,pid,'a'.repeat(32)).split('?')[1]);assert.equal(route.section,section);assert.equal(route.room,room);if(section==='tournaments'){assert.equal(route.tournament,tour);assert.equal(route.code,'a'.repeat(32))}if(section==='profile')assert.equal(route.profile,pid)}
+assert.equal(nav.parseAppRoute('?section=anything&room=wrong').room,'');assert.equal(nav.hasActiveSeat({joined:true,result:null},{color:'w'}),true);assert.equal(nav.hasActiveSeat({joined:true,result:null},null),false);assert.equal(nav.hasActiveSeat({joined:true,result:'agreement'},{color:'w'}),false);
+const historyModule={},ratingModule={};vm.runInNewContext(compile('lib/rating.ts'),{exports:ratingModule});vm.runInNewContext(compile('lib/match-history.ts'),{exports:historyModule,require:()=>ratingModule});
+for(const result of ['white-win','white-win-time','white-win-resign','white-win-disconnect']){assert.equal(historyModule.historyOutcome(result,'w'),'win');assert.equal(historyModule.historyOutcome(result,'b'),'loss')}
+for(const result of ['black-win','black-win-time','black-win-resign','black-win-disconnect']){assert.equal(historyModule.historyOutcome(result,'b'),'win');assert.equal(historyModule.historyOutcome(result,'w'),'loss')}
+for(const result of ['agreement','stalemate','repetition','material','fifty','timeout-material'])assert.equal(historyModule.historyOutcome(result,'b'),'draw');
+assert.equal(historyModule.historyOutcome('white-win',null),'unknown','legacy histories without a recorded color must not guess');assert.equal(historyModule.historyOutcome(null,'b'),'active');assert.equal(historyModule.historyOutcome('cancelled','w'),'cancelled');assert.equal(historyModule.ratingDeltaLabel(16),'+16');assert.equal(historyModule.ratingDeltaLabel(-16),'−16');assert.equal(historyModule.ratingDeltaLabel(-0),'0');
+const moderation={};vm.runInNewContext(compile('lib/moderation.ts'),{exports:moderation,Date,Intl});assert(moderation.csvFile([['=SUM(1,2)','normal','"quoted"']]).includes("\"'=SUM(1,2)\""));assert.equal(moderation.activityDay(Date.UTC(2026,9,28,23,30)),'2026-10-29');
+const transport={};vm.runInNewContext(compile('mobile/src/transport.ts'),{exports:transport,URL});
+for(const route of ['session','live','ratings','profile','social','matchmaking','tournaments','notifications','platform'])assert.equal(transport.apiDestination('/api/'+route,'capacitor://localhost/',transport.DEFAULT_ORIGIN),transport.DEFAULT_ORIGIN+'/api/'+route);
+const calls=[],listeners={};let nativeResponse={status:200,headers:{'Content-Type':'application/json'},data:'{"ok":true}'},fallback=0;
+const win={fetch:async()=>{fallback++;return new Response('fallback')}},doc={documentElement:{classList:{add(){}}},dispatchEvent(){}};
+const exports={};vm.runInNewContext(compile('mobile/src/native.ts'),{exports,require(name){if(name==='@capacitor/core')return {Capacitor:{isNativePlatform:()=>true},CapacitorHttp:{request:async options=>{calls.push(options);return nativeResponse}}};if(name==='@capacitor/app')return {App:{addListener:async(key,fn)=>{listeners[key]=fn},getLaunchUrl:async()=>null}};if(name==='./transport')return transport;if(name==='@capacitor/share')return {Share:{share:async()=>{}}};if(name==='@capacitor/haptics')return {Haptics:{impact:async()=>{}},ImpactStyle:{Light:'light'}};if(name==='@capacitor/filesystem')return {Filesystem:{},Directory:{Cache:'cache'},Encoding:{UTF8:'utf8'}};throw Error(name)},URL,Headers,Request,Response,DOMException,window:win,document:doc,location:{href:'https://localhost/'},Object});
+await exports.initializeNative();
+const request=new Request('https://localhost/api/game',{method:'POST',headers:{'Content-Type':'application/json','X-Client':'preserved'},body:JSON.stringify({action:'move',from:'e2',to:'e4'})});
+assert.deepEqual(await (await win.fetch(request,{headers:{'X-Extra':'override'}})).json(),{ok:true});assert.equal(calls[0].headers['x-client'],'preserved');assert.equal(calls[0].headers['x-extra'],'override');assert.equal(calls[0].headers.Origin,transport.DEFAULT_ORIGIN);assert.equal(calls[0].data.from,'e2');assert.equal(request.bodyUsed,false);
+nativeResponse={status:200,headers:{'content-type':'text/csv'},data:'name,score\nPlayer,3'};const csv=await win.fetch('/api/tournaments?export=csv');assert.equal(await csv.text(),'name,score\nPlayer,3');assert.equal(csv.headers.get('Content-Type'),'text/csv');
+nativeResponse={status:204,headers:{},data:''};assert.equal((await win.fetch('/api/platform')).status,204);
+const abort=new AbortController();abort.abort();await assert.rejects(()=>win.fetch('/api/live',{signal:abort.signal}),{name:'AbortError'});
+await win.fetch('https://third-party.test/api/game');assert.equal(fallback,1);assert.equal(calls.length,3,'aborted or foreign requests are not forwarded');
+console.log('PASS: stable navigation round trips, active-player versus spectator guards, Brussels activity dates, CSV formula escaping, native route isolation, Request headers/body preservation, text exports, empty responses and aborted requests.');
