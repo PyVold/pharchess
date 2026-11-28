@@ -1,67 +1,165 @@
 'use client';
 import {BotBadge} from './bot-badge';
-import {useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
+import {useContext,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Chess} from 'chess.js';
 import {readReviewTheme,reviewPalette,reviewThemes} from '../lib/review-appearance';
 import {ShareGameButton} from './share-game';
 import {Board} from './chess-board';
+import {BoardAccess} from './benefit-settings';
+import {Piece} from './chess-pieces';
+import {labels} from './chess-types';
 import {position} from './training';
 import {useI18n} from './i18n';
-import {gradeLabels,gradeSymbols,parseReviewGame,type GameReview,type MoveGrade} from '../lib/game-review';
+import {gradeLabels,gradeSymbols,parseReviewGame,reviewEngine,type GameReview,type MoveGrade} from '../lib/game-review';
 import {reviewColumnSize} from '../lib/review-layout';
 import {ReviewEngine} from '../lib/stockfish-review';
 import {center} from '../lib/annotations';
-type Quota={remaining:number;limit:number;resetsAt:number;bonus?:number;dailyRemaining?:number};
-type Api=Partial<Quota>&{review?:GameReview|null;id?:string;lease?:string;error?:string};
+type Api={review?:GameReview|null;id?:string;lease?:string;error?:string};
 async function api(body:unknown){const r=await fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const d=await r.json() as Api;if(!r.ok)throw new ReviewRequestError(d.error||'تعذر تحليل المباراة',r.status);return d}
 class ReviewRequestError extends Error{constructor(message:string,public status:number){super(message)}}
 const grades:MoveGrade[]=['brilliant','best','excellent','good','book','inaccuracy','mistake','blunder'];
 const gradeArabic:Record<MoveGrade,string>={book:'نقلة افتتاحية',brilliant:'نقلة عبقرية',best:'أفضل نقلة',excellent:'نقلة ممتازة',good:'نقلة جيدة',inaccuracy:'نقلة غير دقيقة',mistake:'خطأ',blunder:'خطأ فادح'};
-export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details}:{pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
+export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details,embedded=false,startOnOpen=false}:{startOnOpen?:boolean;embedded?:boolean;pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
  const {t,language}=useI18n(),parsed=useMemo(()=>{try{return parseReviewGame(pgn)}catch{return null}},[pgn,historical]);
- const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[quota,setQuota]=useState<Quota|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[filter,setFilter]=useState<MoveGrade|null>(null),[alternative,setAlternative]=useState<string[]>([]);
+ const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[filter,setFilter]=useState<MoveGrade|null>(null),[alternative,setAlternative]=useState<string[]>([]);
  const [theme,setTheme]=useState(historical?'antique':'royal'),[analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
- const palette=reviewPalette(theme),analysis=analysisVisible?review:null;
+ const [animatedFen,setAnimatedFen]=useState<string>();
+ const [trialBase,setTrialBase]=useState<number|null>(null),[trialSquare,setTrialSquare]=useState<string|null>(null);
+ const [trialPromotion,setTrialPromotion]=useState<{from:string;to:string}|null>(null);
+ const availableBoards=useContext(BoardAccess);
+ const themes=reviewThemes.filter(item=>!availableBoards||availableBoards.includes(item.id));
+ const palette=themes.find(item=>item.id===theme)??themes[0]??reviewPalette(theme);
+ const analysis=analysisVisible?review:null;
  useEffect(()=>{setTheme(readReviewTheme(historical))},[historical]);
  useEffect(()=>{const refresh=()=>setAccountTick(n=>n+1);window.addEventListener('pharaoh-account-changed',refresh);return()=>window.removeEventListener('pharaoh-account-changed',refresh)},[]);
  function changeTheme(id:string){const next=reviewPalette(id).id;setTheme(next);try{localStorage.setItem(historical?'pharchess-classic-board':'pharchess-review-board',next)}catch{}}
  const frame=useRef<HTMLDivElement>(null),engine=useRef<ReviewEngine|null>(null),reservation=useRef<{id:string;lease:string}|null>(null),mounted=useRef(true),moveList=useRef<HTMLDivElement>(null);
- const updateQuota=(d:Api)=>{if(typeof d.remaining==='number')setQuota({remaining:d.remaining,limit:d.limit??3,resetsAt:d.resetsAt||0,bonus:d.bonus||0,dailyRemaining:d.dailyRemaining??d.remaining})};
+ const autoStarted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;engine.current?.terminate();const held=reservation.current;if(held)void fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'release',...held}),keepalive:true}).catch(()=>{})}},[]);
- useEffect(()=>{let cancelled=false;setLoading(true);setError('');async function lookup(){try{const d=await api({action:'lookup',pgn});if(cancelled)return;setRequiresSignIn(false);updateQuota(d);setReview(d.review||null)}catch(e){if(!cancelled){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);setReview(null);setQuota(null)}else setError((e as Error).message)}}finally{if(!cancelled)setLoading(false)}}void lookup();return()=>{cancelled=true}},[pgn,accountTick]);
+ useEffect(()=>{let cancelled=false;setLoading(true);setError('');async function lookup(){try{const d=await api({action:'lookup',pgn});if(cancelled)return;setRequiresSignIn(false);setReview(d.review||null);
+ if(startOnOpen&&!autoStarted.current&&!d.review){
+  autoStarted.current=true;
+  void analyze();
+ }
+ }catch(e){if(!cancelled){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);setReview(null)}else setError((e as Error).message)}}finally{if(!cancelled)setLoading(false)}}void lookup();return()=>{cancelled=true}},[pgn,accountTick,startOnOpen]);
  useEffect(()=>{
   const el=frame.current,layout=el?.closest<HTMLElement>('.review-layout'),panel=el?.closest<HTMLElement>('.game-review-panel');if(!el||!layout||!panel)return;
   window.scrollTo({top:0,behavior:'instant'});let raf=0;
   const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
    const view=window.visualViewport,height=view?.height||window.innerHeight,offset=view?.offsetTop||0;
    const top=el.getBoundingClientRect().top+window.scrollY-offset;
-   const row=el.querySelector<HTMLElement>('.review-board-row');if(!row)return;
-   const chrome=Math.max(0,el.getBoundingClientRect().height-row.getBoundingClientRect().height);
+   const row=el.querySelector<HTMLElement>('.review-board-row');
+   const fixed=el.querySelector<HTMLElement>('.review-board-fixed');
+   if(!row||!fixed)return;
    const columns=getComputedStyle(layout).gridTemplateColumns.split(' ').map(Number.parseFloat);
+   const replay=layout.querySelector('.review-replay');
+   const replayHeight=columns.length===1&&replay?replay.getBoundingClientRect().height+16:0;
+   const chrome=Math.max(0,fixed.getBoundingClientRect().height-row.getBoundingClientRect().height)+replayHeight;
    const nav=document.querySelector<HTMLElement>('.mobile-bottom-nav'),navRect=nav?.getBoundingClientRect();
    const bottom=navRect?.height?Math.max(0,height+offset-navRect.top):0;
    const temple=row.querySelector<HTMLElement>('.review-temple');if(!temple)return;
    const rail=Math.max(0,row.getBoundingClientRect().width-temple.getBoundingClientRect().width);
-   const size=reviewColumnSize({width:columns[0]||layout.clientWidth,height,top,chrome,rail,bottom});
-   el.style.setProperty('--review-column-size',size.width+'px');panel.style.setProperty('--review-available-height',size.height+'px');
+   const size=reviewColumnSize({width:columns[0]||layout.clientWidth,height,top,chrome,rail,bottom,minWidth:embedded?240:1});
+   el.style.setProperty('--review-column-size',size.width+'px');panel.style.setProperty('--review-available-height',Math.max(embedded?240:1,size.height)+'px');
   })};
-  const observer=new ResizeObserver(fit);observer.observe(layout);el.querySelectorAll('.review-player,.replay-controls,.review-slider').forEach(node=>observer.observe(node));document.querySelectorAll('.top,.mobile-bottom-nav').forEach(node=>observer.observe(node));
+  const observer=new ResizeObserver(fit);observer.observe(layout);const importAction=panel.querySelector('.pgn-review-actions');if(importAction)observer.observe(importAction);layout.querySelectorAll('.review-player,.review-replay').forEach(node=>observer.observe(node));document.querySelectorAll('.top,.mobile-bottom-nav').forEach(node=>observer.observe(node));
   window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);fit();
   return()=>{cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('resize',fit);window.visualViewport?.removeEventListener('resize',fit)};
- },[!!parsed,language]);
+ },[!!parsed,language,embedded,startOnOpen]);
  useEffect(()=>{const list=moveList.current,item=list?.querySelector<HTMLElement>('[aria-current="step"]');if(list&&item){const top=item.offsetTop-list.offsetTop;if(top<list.scrollTop)list.scrollTop=top;else if(top+item.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+item.offsetHeight-list.clientHeight}},[ply]);
- function jump(next:number){setPly(next);setAlternative([]);setShowBest(false)}
- async function analyze(){if(!parsed||busy)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine();engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);updateQuota(claim);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))});const saved=await api({action:'complete',pgn,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true);updateQuota(saved);jump(Math.min(1,parsed.moves.length))}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{const d=await api({action:'release',...held});if(mounted.current)updateQuota(d)}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
- useEffect(()=>{const key=(event:KeyboardEvent)=>{if((event.target as HTMLElement)?.closest('input,textarea,select,button')||!parsed)return;if(event.key==='ArrowRight'){event.preventDefault();setPly(v=>Math.min(parsed.moves.length,v+1));setAlternative([]);setShowBest(false)}if(event.key==='ArrowLeft'){event.preventDefault();setPly(v=>Math.max(0,v-1));setAlternative([]);setShowBest(false)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[parsed]);
- const chess=useMemo(()=>{if(!parsed)return new Chess();const c=new Chess(parsed.fens[ply]);for(const san of alternative)try{c.move(san)}catch{}return c},[parsed,ply,alternative]),game=position(chess);
+ function clearTrial(){setAnimatedFen(undefined);setTrialBase(null);setTrialSquare(null);setTrialPromotion(null);setAlternative([])}
+ function jump(next:number){
+  setPly(next);clearTrial();setShowBest(false);
+  if(next===ply+1&&!trialActive&&!showBest)setAnimatedFen(parsed?.fens[next]);
+ }
+ async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine();engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))});const saved=await api({action:'complete',pgn,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
+ useEffect(()=>{
+  const key=(event:KeyboardEvent)=>{
+   if((event.target as HTMLElement)?.closest('input,textarea,select,button')||!parsed)return;
+   if(event.key==='ArrowRight'){event.preventDefault();jump(Math.min(parsed.moves.length,ply+1));}
+   if(event.key==='ArrowLeft'){event.preventDefault();jump(Math.max(0,ply-1));}
+  };
+  window.addEventListener('keydown',key);
+  return()=>window.removeEventListener('keydown',key);
+ },[parsed,ply,trialBase,showBest]);
+ const chess=useMemo(()=>{if(!parsed)return new Chess();const c=new Chess(parsed.fens[trialBase??ply]);for(const san of alternative)try{c.move(san)}catch{}return c},[parsed,ply,trialBase,alternative]),game=position(chess);
  // position() starts from a FEN, so restore the reviewed move for board highlights.
- const last=alternative.length?chess.history({verbose:true}).at(-1):parsed?.moves[ply-1];if(last)game.last={from:last.from,to:last.to,captured:last.captured||null,color:last.color};
- const selected=analysis?.moves[ply-1],score=ply?selected?.after:analysis?.initial,grade=alternative.length?null:selected?.grade,marker=grade&&last?center(last.to,flipped):null;
+ const last=alternative.length?chess.history({verbose:true}).at(-1):parsed?.moves[(trialBase??ply)-1];if(last)game.last={from:last.from,to:last.to,captured:last.captured||null,color:last.color};
+ const selected=analysis?.moves[ply-1],score=trialBase!==null?undefined:ply?selected?.after:analysis?.initial,grade=trialBase!==null||alternative.length?null:selected?.grade,marker=grade&&last?center(last.to,flipped):null;
  const priorFen=parsed?.fens[Math.max(0,ply-1)],best=selected?.best,arrow=showBest&&best?{from:best.slice(0,2),to:best.slice(2,4)}:null;
  const boardGame=showBest&&priorFen?position(new Chess(priorFen)):game;
+ const trialActive=trialBase!==null;
+ const finalOutcome=!trialActive&&!showBest&&ply===parsed?.moves.length?parsed.outcome:null;
+ function playTrial(from:string,to:string,promotion?:string){
+  if(boardGame.result)return;
+  const choices=boardGame.legal.filter(move=>move.from===from&&move.to===to);
+  if(!choices.length)return;
+  if(!promotion&&choices.some(move=>move.promotion)){setTrialPromotion({from,to});return}
+  const move=new Chess(boardGame.fen).move({from,to,promotion});
+  if(!trialActive)setTrialBase(showBest?Math.max(0,ply-1):ply);
+  setAnimatedFen(move.after);
+  setAlternative(line=>showBest?[move.san]:[...line,move.san]);
+  setShowBest(false);setTrialSquare(null);setTrialPromotion(null);
+ }
+ function selectTrialSquare(square:string){
+  if(trialPromotion)return;
+  if(trialSquare&&boardGame.legal.some(move=>move.from===trialSquare&&move.to===square)){
+   playTrial(trialSquare,square);return;
+  }
+  setTrialSquare(square!==trialSquare&&boardGame.board.some(piece=>piece.square===square&&piece.color===boardGame.turn)?square:null);
+ }
  const scoreText=score?score.mate!==null?'M'+Math.abs(score.mate):(score.score>=0?'+':'')+(score.score/100).toFixed(2):'—';
  const whitePercent=score?Math.max(3,Math.min(97,50+50*Math.tanh(score.score/600))):50;
  const gradeName=(g:MoveGrade)=>language==='ar'?t(gradeArabic[g]):gradeLabels[g];
- const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button></div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={theme} onChange={e=>changeTheme(e.target.value)}>{reviewThemes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{review&&<button className='ghost-btn' aria-pressed={analysisVisible} onClick={()=>{setAnalysisVisible(v=>!v);setShowBest(false)}}>{t(analysisVisible?'إخفاء تحليل النقلات':'اعرض التحليل المحفوظ')}</button>}</div></>;
- return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>{!parsed?<>{controls}<p role="alert">{t('ملف المباراة غير صالح')}</p></>:<div className="review-layout"><div className="review-board-column" ref={frame}><div className="review-player"><strong>{flipped?parsed.headers.White||t('الأبيض'):parsed.headers.Black||t('الأسود')} <BotBadge computer={(flipped?parsed.headers.WhiteType:parsed.headers.BlackType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo})</small>}</strong>{analysis&&<span>{t('الدقة')} {analysis!.accuracy[flipped?'w':'b']}%</span>}</div><div className="review-board-row"><div className="review-eval" aria-label={t('تقييم الوضع')}><div style={{height:whitePercent+'%'}}/><span dir="ltr">{scoreText}</span></div><div className="temple review-temple"><div className="board-viewport"><Board game={boardGame} color={null} selected={null} onSquare={()=>{}} flipped={flipped} locked coordinates/><svg className="review-overlay" viewBox="0 0 800 800" aria-hidden="true">{arrow&&<><defs><marker id="review-best-arrow" markerWidth="3" markerHeight="3" refX="2.4" refY="1.5" orient="auto"><path d="M0 0 3 1.5 0 3Z" fill="#8acb65"/></marker></defs><line x1={center(arrow.from,flipped).x} y1={center(arrow.from,flipped).y} x2={center(arrow.to,flipped).x} y2={center(arrow.to,flipped).y} stroke="#8acb65" strokeWidth="17" strokeLinecap="round" markerEnd="url(#review-best-arrow)"/></>}{marker&&!showBest&&grade&&<g className={'review-marker grade-'+grade} transform={`translate(${Math.min(773,marker.x+32)},${Math.max(27,marker.y-32)})`}><circle r="25"/><text textAnchor="middle" dominantBaseline="central">{gradeSymbols[grade]}</text></g>}</svg></div></div></div><div className="review-player"><strong>{flipped?parsed.headers.Black||t('الأسود'):parsed.headers.White||t('الأبيض')} <BotBadge computer={(flipped?parsed.headers.BlackType:parsed.headers.WhiteType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo})</small>}</strong><span>{parsed.headers.Result}</span></div><div className="replay-controls" dir="ltr">{[[0,'|‹'],[Math.max(0,ply-1),'‹'],[Math.min(parsed.moves.length,ply+1),'›'],[parsed.moves.length,'›|']].map(([n,label],i)=><button key={i} aria-label={[t('أول وضع'),t('النقلة السابقة'),t('النقلة التالية'),t('آخر وضع')][i]} onClick={()=>jump(Number(n))}>{label}</button>)}<button aria-label={t('اقلب الرقعة')} onClick={()=>setFlipped(v=>!v)}>⇅</button></div><input className="review-slider" aria-label={t('النقلة')} type="range" min={0} max={parsed.moves.length} value={ply} onChange={e=>jump(Number(e.target.value))}/></div><aside className="review-sidebar">{details}{controls}{<div className="review-quota"><strong>{t('تحليلاتك اليومية')}</strong><span>{quota?`${quota.dailyRemaining} / ${quota.limit} + ${quota.bonus}`:'—'}</span><small>{t('يتجدد الرصيد منتصف الليل بتوقيت بلجيكا')}</small></div>}{!review&&<><button className="gold-btn wide" onClick={analyze} disabled={busy||loading||quota?.remaining===0}>{busy?t('جاري تحليل المباراة…'):t(requiresSignIn?'سجّل الدخول لتحليل المباراة':'حلّل المباراة من رصيدي')}</button>{quota?.remaining===0&&<p>{t('رصيد التحليل خلص. تقدر تفتح تحليلاتك المحفوظة.')}</p>}{historical&&<p className='small'>{t('التحليل اختياري وبيخصم تحليل واحد من حسابك. مشاهدة المباراة مجانية، وإعادة فتح التحليل المحفوظ بدون خصم.')}</p>}<p className="small">{t('الحد اليومي حسب عضويتك. الرصيد الإضافي منفصل. التحليل المحفوظ بدون خصم، والتحليل الفاشل بيرجع رصيدك.')}</p></>}{busy&&<div role="status"><progress max={100} value={progress}/><span>{progress}%</span></div>}{error&&<p className="error" role="alert">{t(error)}</p>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} className={'grade-count grade-'+g} aria-pressed={filter===g} onClick={()=>{setFilter(filter===g?null:g);const first=analysis!.moves.find(m=>m.grade===g);if(first&&filter!==g)jump(first.ply)}}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div>{selected&&<div className={'review-explanation grade-'+selected.grade} aria-live="polite"><strong><span dir="ltr">{selected.san}</span> · {gradeName(selected.grade)}</strong><p>{t(selected.grade==='book'?'النقلة موجودة في قائمة الافتتاحيات.':selected.grade==='brilliant'?'تضحية سليمة حافظت على قوة الوضع حسب المحرك.':selected.grade==='best'?'دي أفضل نقلة اختارها المحرك.':selected.grade==='excellent'?'نقلة قريبة جدا من أفضل اختيار.':selected.grade==='good'?'نقلة سليمة، وفيه بديل أقوى.':'النقلة ضيعت جزء من أفضلية الوضع. شوف البديل المقترح.')}</p>{selected.bestSan&&<><button className="ghost-btn" aria-pressed={showBest} onClick={()=>{setAlternative([]);setShowBest(v=>!v)}}>{t(showBest?'ارجع للنقلة الملعوبة':'شوف أفضل بديل')} <b dir="ltr">{selected.bestSan}</b></button><small>{t('عمق البحث')}: {selected.before.depth}</small></>}</div>}{score&&<div className="review-line"><span>{t('الخط المقترح')}</span><div dir="ltr">{(()=>{const c=new Chess(parsed.fens[ply]);return score.pv.flatMap((uci,i)=>{try{const move=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]}),sans=c.history();return [<button key={i} className="text-action" onClick={()=>{setShowBest(false);setAlternative(sans)}}>{move.san}</button>]}catch{return []}})})()}</div>{alternative.length>0&&<button className="ghost-btn" onClick={()=>setAlternative([])}>{t('ارجع للمباراة')}</button>}</div>}</>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} hidden={!!filter&&r?.grade!==filter} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">Stockfish 19 Lite · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</aside></div>}</section>
+ const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial();setFilter(null)};
+ const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>changeTheme(e.target.value)}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
+ const reviewAction=<>
+  {!review&&<button className="gold-btn wide" onClick={requiresSignIn?()=>window.dispatchEvent(new Event('pharaoh-login-required')):analyze} disabled={busy||loading}>
+   {t(busy?'جاري تحليل المباراة…':requiresSignIn?'سجّل الدخول لتحليل المباراة':'ابدأ التحليل')}
+  </button>}
+  {busy&&<div role="status"><progress max={100} value={progress}/><span>{progress}%</span></div>}
+  {error&&<p className="error" role="alert">{t(error)}</p>}
+ </>;
+ const outcome=parsed?.outcome;
+ const winner=outcome?.winner;
+ const playerName=winner==='w'?parsed?.headers.White:winner==='b'?parsed?.headers.Black:null;
+ const winnerName=playerName?.trim()&&!/^[?-]$/.test(playerName.trim())?playerName:null;
+ const loserWhite=winner==='b';
+ const resultLabel=winner==='w'?'اللاعب الأبيض انتصر':winner==='b'?'اللاعب الأسود انتصر':'انتهت المباراة بالتعادل';
+ const reasons={
+  mate:'كش مات',resign:loserWhite?'الأبيض انسحب':'الأسود انسحب',
+  time:winner?(loserWhite?'وقت الأبيض خلص':'وقت الأسود خلص'):'انتهى الوقت',
+  'timeout-material':'الوقت خلص، والخصم لا يملك قطعًا تكفي للمات',
+  disconnect:'انقطع اتصال أحد اللاعبين',stalemate:'تعادل بالخنق',repetition:'تكرار الوضع ٣ مرات',
+  material:'قطع غير كافية للكش مات',fifty:'قاعدة الـ٥٠ نقلة',agreement:'تعادل باتفاق اللاعبين',
+  abandoned:'أحد اللاعبين غادر المباراة',rules:'مخالفة القواعد',adjudication:'النتيجة بقرار الحكم',
+ };
+ const outcomeSummary=outcome&&<div className="review-outcome">
+  <strong>{winnerName?<><bdi>{winnerName}</bdi> {t('فاز بالمباراة')} <small>· {t(winner==='w'?'الأبيض':'الأسود')}</small></>:t(resultLabel)}</strong>
+  <bdi className="review-result-score" dir="ltr">{outcome.result}</bdi>
+  <span>{outcome.reason?t(reasons[outcome.reason]):outcome.detail?<bdi>{outcome.detail}</bdi>:t('سبب النهاية مش مذكور في ملف PGN')}</span>
+ </div>;
+ const direction=language==='ar'?'rtl':'ltr';
+ return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>{!parsed?<>{controls}<p role="alert">{t('ملف المباراة غير صالح')}</p>{embedded&&details}</>:<div className="review-layout"><div className="review-board-column" dir={direction} ref={frame}><div className="review-board-fixed"><div className="review-player"><strong>{flipped?parsed.headers.White||t('الأبيض'):parsed.headers.Black||t('الأسود')} <BotBadge computer={(flipped?parsed.headers.WhiteType:parsed.headers.BlackType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo})</small>}</strong>{analysis&&<span>{t('الدقة')} {analysis!.accuracy[flipped?'w':'b']}%</span>}</div><div className="review-board-row"><div className="review-eval" aria-label={t('تقييم الوضع')}><div style={{height:whitePercent+'%'}}/><span dir="ltr">{scoreText}</span></div><div className="temple review-temple"><div className="board-viewport"><Board game={boardGame} resultWinner={finalOutcome?finalOutcome.winner??'draw':null} animateLastMove={animatedFen===boardGame.fen} color={boardGame.turn} selected={trialSquare} onSquare={selectTrialSquare} onSelect={setTrialSquare} onDrop={trialPromotion?undefined:playTrial} flipped={flipped} locked={!!trialPromotion} coordinates/><svg className="review-overlay" viewBox="0 0 800 800" aria-hidden="true">{arrow&&<><defs><marker id="review-best-arrow" markerWidth="3" markerHeight="3" refX="2.4" refY="1.5" orient="auto"><path d="M0 0 3 1.5 0 3Z" fill="#8acb65"/></marker></defs><line x1={center(arrow.from,flipped).x} y1={center(arrow.from,flipped).y} x2={center(arrow.to,flipped).x} y2={center(arrow.to,flipped).y} stroke="#8acb65" strokeWidth="17" strokeLinecap="round" markerEnd="url(#review-best-arrow)"/></>}{marker&&!showBest&&grade&&<g className={'review-marker grade-'+grade} transform={`translate(${Math.min(773,marker.x+32)},${Math.max(27,marker.y-32)})`}><circle r="25"/><text textAnchor="middle" dominantBaseline="central">{gradeSymbols[grade]}</text></g>}</svg></div></div></div><div className="review-player"><strong>{flipped?parsed.headers.Black||t('الأسود'):parsed.headers.White||t('الأبيض')} <BotBadge computer={(flipped?parsed.headers.BlackType:parsed.headers.WhiteType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo})</small>}</strong><span>{parsed.headers.Result}</span></div></div></div><aside className="review-sidebar" dir={direction}>{startOnOpen&&<div className="pgn-review-actions">
+  <div className="pgn-import-actions">
+   <button type="button" className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>
+   {loading?<span role="status">{t('جاري تحميل التحليل…')}</span>:review?<span role="status">{t('التحليل جاهز')}</span>:null}
+  </div>
+  {reviewAction}
+ </div>}<div className="review-tools">{outcomeSummary}<div className="review-replay"><div className="replay-controls" dir="ltr">{[[0,'|‹'],[Math.max(0,ply-1),'‹'],[Math.min(parsed.moves.length,ply+1),'›'],[parsed.moves.length,'›|']].map(([n,label],i)=><button key={i} aria-label={[t('أول وضع'),t('النقلة السابقة'),t('النقلة التالية'),t('آخر وضع')][i]} onClick={()=>jump(Number(n))}>{label}</button>)}<button aria-label={t('اقلب الرقعة')} onClick={()=>setFlipped(v=>!v)}>⇅</button></div><input className="review-slider" aria-label={t('النقلة')} type="range" min={0} max={parsed.moves.length} value={ply} onChange={e=>jump(Number(e.target.value))}/></div><div className="review-near-board">
+   {(trialActive||trialPromotion)&&<div className="review-trial-controls">
+    {trialActive&&<>
+     <strong>{t('وضع تجربة النقلات')}</strong>
+     <button className="ghost-btn" disabled={!alternative.length} onClick={()=>{setAnimatedFen(undefined);setAlternative(line=>line.slice(0,-1));setTrialSquare(null);setTrialPromotion(null)}}>{t('تراجع نقلة')}</button>
+     <button className="ghost-btn" onClick={clearTrial}>{t('ارجع للمباراة')}</button>
+    </>}
+     {trialPromotion&&<div className="promotion" role="group" aria-label={t('ترقية البيدق')}>
+      {['q','r','b','n'].map(piece=><button key={piece} className="ghost-btn" aria-label={t('ترقية إلى ')+t(labels[piece])} onClick={()=>playTrial(trialPromotion.from,trialPromotion.to,piece)}><Piece type={piece} color={boardGame.turn}/></button>)}
+      <button className="ghost-btn" onClick={()=>{setTrialPromotion(null);setTrialSquare(null)}}>{t('إلغاء')}</button>
+     </div>}
+   </div>}
+   {review&&!analysisVisible&&<button className="ghost-btn" onClick={toggleAnalysis}>{t('اعرض التحليل المحفوظ')}</button>}
+   {!startOnOpen&&reviewAction}
+   {selected&&!trialActive&&<div className={'review-explanation grade-'+selected.grade} aria-live="polite"><div className="review-move-summary"><strong><span dir="ltr">{selected.san}</span> · {gradeName(selected.grade)}</strong>{selected.bestSan&&<><button className="ghost-btn" aria-pressed={showBest} onClick={()=>{clearTrial();setShowBest(v=>!v)}}>{t(showBest?'ارجع للنقلة الملعوبة':'شوف أفضل بديل')} <b dir="ltr">{selected.bestSan}</b></button><small>{t('عمق البحث')}: {selected.before.depth}</small></>}</div><p>{t(selected.grade==='book'?'النقلة موجودة في قائمة الافتتاحيات.':selected.grade==='brilliant'?'تضحية سليمة حافظت على قوة الوضع حسب المحرك.':selected.grade==='best'?'دي أفضل نقلة اختارها المحرك.':selected.grade==='excellent'?'نقلة قريبة جدا من أفضل اختيار.':selected.grade==='good'?'نقلة سليمة، وفيه بديل أقوى.':'النقلة ضيعت جزء من أفضلية الوضع. شوف البديل المقترح.')}</p></div>}{score&&<div className="review-line"><span>{t('الخط المقترح')}</span><div dir="ltr">{(()=>{const c=new Chess(parsed.fens[ply]);return score.pv.flatMap((uci,i)=>{try{const move=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]}),sans=c.history();return [<button key={i} className="text-action" onClick={()=>{clearTrial();setShowBest(false);setAlternative(sans)}}>{move.san}</button>]}catch{return []}})})()}</div>{alternative.length>0&&<button className="ghost-btn" onClick={clearTrial}>{t('ارجع للمباراة')}</button>}</div>}
+  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} className={'grade-count grade-'+g} aria-pressed={filter===g} onClick={()=>{setFilter(filter===g?null:g);const first=analysis!.moves.find(m=>m.grade===g);if(first&&filter!==g)jump(first.ply)}}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} hidden={!!filter&&r?.grade!==filter} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngine} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
 }

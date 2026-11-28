@@ -3,16 +3,34 @@ import {validEmblem,validMetal} from '../../../lib/winner-emblems';
 import {env} from 'cloudflare:workers';
 import {getAdminAccess,can} from '../../../lib/admin-access';
 import {response,limited} from '../../../lib/community';
-import {benefitPolicy,benefits} from '../../../lib/benefits';
+import {benefitPolicy,benefits,signupAnalysisOffer,signupOfferKey,signupPieceHistoryPrefix,validateSignupAnalysisOffer} from '../../../lib/benefits';
 import {validatePolicy,isSet} from '../../../lib/benefit-catalog';
-import {auditStatement} from '../../../lib/admin-console';
+import {auditStatement,humanPlayerFilter} from '../../../lib/admin-console';
 export const dynamic='force-dynamic';
-async function target(db:ReturnType<NonNullable<typeof env.DB>['withSession']>,code:string){return db.prepare('SELECT s.user_id,s.public_id,p.display_name name,s.friend_code FROM social_profiles s JOIN player_profiles p ON p.user_id=s.user_id WHERE s.public_id=? OR s.friend_code=?').bind(code.toLowerCase(),code.toUpperCase()).first<{user_id:string;public_id:string;name:string;friend_code:string}>()}
-export async function GET(request:Request){const access=await getAdminAccess();if(!can(access,'benefits'))return response({error:'غير مسموح'},403);try{const db=env.DB!.withSession('first-primary'),code=new URL(request.url).searchParams.get('player');if(!code)return response({policy:await benefitPolicy(db),titles:await titleCatalog(db)});const user=await target(db,code.trim());if(!user)return response({error:'اللاعب مش موجود'},404);return response({player:{id:user.public_id,name:user.name,code:user.friend_code},...await benefits(db,user.user_id)})}catch{return response({error:'Unable to load benefits'},503)}}
+async function target(db:ReturnType<NonNullable<typeof env.DB>['withSession']>,code:string){return db.prepare('SELECT s.user_id,s.public_id,p.display_name name,s.friend_code FROM social_profiles s JOIN player_profiles p ON p.user_id=s.user_id WHERE (s.public_id=? OR s.friend_code=?) AND '+humanPlayerFilter).bind(code.toLowerCase(),code.toUpperCase()).first<{user_id:string;public_id:string;name:string;friend_code:string}>()}
+export async function GET(request:Request){const access=await getAdminAccess();if(!can(access,'benefits'))return response({error:'غير مسموح'},403);try{const db=env.DB!.withSession('first-primary'),code=new URL(request.url).searchParams.get('player');if(!code)return response({policy:await benefitPolicy(db),titles:await titleCatalog(db),signupOffer:await signupAnalysisOffer(db)});const user=await target(db,code.trim());if(!user)return response({error:'اللاعب مش موجود'},404);return response({player:{id:user.public_id,name:user.name,code:user.friend_code},...await benefits(db,user.user_id)})}catch{return response({error:'Unable to load benefits'},503)}}
 export async function POST(request:Request){const access=await getAdminAccess();if(!can(access,'benefits'))return response({error:'غير مسموح'},403);try{
  if(request.headers.get('Origin')!==new URL(request.url).origin)return response({error:'طلب غير مسموح'},403);const raw=await request.text();if(raw.length>20000)throw Error('Request too large');const data=JSON.parse(raw),db=env.DB!.withSession('first-primary'),now=Date.now();if(await limited(db,'admin-benefits:'+access!.user.userId,40))return response({error:'Try again shortly'},429);
  const reason=typeof data.reason==='string'?data.reason.trim().slice(0,500):'';if(reason.length<3)throw Error('اكتب سبب التغيير');
- if(data.action==='policy'){const policy=validatePolicy(data.policy),before=await benefitPolicy(db);await db.batch([db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('benefit_policy',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(JSON.stringify(policy),now),auditStatement(db,access!.user.userId,'benefit-policy','site',{before,policy,reason})]);return response({policy})}
+ if(data.action==='signup-offer'){
+  const offer=validateSignupAnalysisOffer(data.offer),before=await signupAnalysisOffer(db);
+  await db.batch([
+   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated")
+    .bind(signupOfferKey,JSON.stringify(offer),now),
+   auditStatement(db,access!.user.userId,'benefit-signup-offer','site',{before,offer,reason}),
+  ]);
+  return response({signupOffer:offer});
+ }
+ if(data.action==='policy'){
+  const before=await benefitPolicy(db),policy=validatePolicy(data.policy);
+  await db.batch([
+   db.prepare("INSERT INTO platform_settings(key,value,updated) SELECT ?,?,? WHERE (SELECT json_extract(value,'$.appearance.signup') FROM platform_settings WHERE key='benefit_policy') IS NOT ?")
+    .bind(signupPieceHistoryPrefix+now+':'+crypto.randomUUID(),JSON.stringify(policy.appearance.signup),now,policy.appearance.signup),
+   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('benefit_policy',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(JSON.stringify(policy),now),
+   auditStatement(db,access!.user.userId,'benefit-policy','site',{before,policy,reason}),
+  ]);
+  return response({policy});
+ }
  if(data.action==='title-save'||data.action==='title-delete'){
   const before=await titleCatalog(db);if(data.revision!==before.revision)return response({error:'الألقاب اتغيرت. حدّث الصفحة وحاول تاني'},409);
   const id=typeof data.id==='string'&&data.id?data.id:'title_'+crypto.randomUUID().replaceAll('-','').slice(0,16),existing=before.items.find(t=>t.id===id);

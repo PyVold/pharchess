@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, integer, real, index, uniqueIndex, primaryKey } from 'drizzle-orm/sqlite-core';
 export const rooms = sqliteTable('rooms', {
   id: text('id').primaryKey(),
   state: text('state').notNull(),
@@ -25,12 +25,12 @@ export const matchResults=sqliteTable('match_results',{
  whiteUserId:text('white_user_id'),blackUserId:text('black_user_id'),
  result:text('result').notNull(),finished:integer('finished').notNull(),
  snapshot:text('snapshot').notNull(),
- category:text('category'),ratingNonce:text('rating_nonce'),whiteBefore:integer('white_before'),blackBefore:integer('black_before'),whiteDelta:integer('white_delta'),
+ category:text('category'),ratingNonce:text('rating_nonce'),whiteBefore:integer('white_before'),blackBefore:integer('black_before'),whiteDelta:integer('white_delta'),blackDelta:integer('black_delta'),ratingSystem:text('rating_system').notNull().default('elo'),
 },t=>[index('results_white_idx').on(t.whiteUserId),index('results_black_idx').on(t.blackUserId),index('results_finished_idx').on(t.finished)]);
 
 export const playerRatings=sqliteTable('player_ratings',{
  id:text('id').primaryKey(),userId:text('user_id').notNull(),category:text('category').notNull(),
- rating:integer('rating').notNull().default(1200),games:integer('games').notNull().default(0),
+ rating:integer('rating').notNull().default(1200),rd:real('rd'),lastRatedAt:integer('last_rated_at').notNull().default(0),games:integer('games').notNull().default(0),
  wins:integer('wins').notNull().default(0),draws:integer('draws').notNull().default(0),losses:integer('losses').notNull().default(0),
  version:integer('version').notNull().default(0),
 },t=>[index('ratings_user_idx').on(t.userId),index('ratings_category_idx').on(t.category,t.rating)]);
@@ -63,6 +63,10 @@ export const requestLimits=sqliteTable('request_limits',{
 export const pushSubscriptions=sqliteTable('push_subscriptions',{
  endpoint:text('endpoint').primaryKey(),userId:text('user_id').notNull(),p256dh:text('p256dh').notNull().default(''),auth:text('auth').notNull().default(''),created:integer('created').notNull(),
 },t=>[index('push_user_idx').on(t.userId)]);
+
+export const roomSpectators=sqliteTable('room_spectators',{
+ roomId:text('room_id').notNull(),viewer:text('viewer').notNull(),seen:integer('seen').notNull(),
+},t=>[primaryKey({columns:[t.roomId,t.viewer]}),index('spectators_room_seen_idx').on(t.roomId,t.seen),index('spectators_seen_idx').on(t.seen)]);
 
 export const roomPresence=sqliteTable('room_presence',{
  id:text('id').primaryKey(),roomId:text('room_id').notNull(),round:integer('round').notNull(),color:text('color').notNull(),seen:integer('seen').notNull(),
@@ -121,3 +125,31 @@ export const usageSearches=sqliteTable('usage_searches',{
 export const botPlayers=sqliteTable('bot_players',{
  userId:text('user_id').primaryKey(),strength:integer('strength').notNull(),enabled:integer('enabled').notNull().default(1),roomId:text('room_id'),lastPlayed:integer('last_played').notNull().default(0),
 },t=>[index('bot_players_available_idx').on(t.enabled,t.roomId,t.lastPlayed)]);
+
+export const teamRooms = sqliteTable('team_rooms', {
+  id: text('id').primaryKey(),
+  state: text('state').notNull(),
+  version: integer('version').notNull().default(0),
+});
+
+export const directMessages=sqliteTable('direct_messages',{
+ sequence:integer('sequence').primaryKey({autoIncrement:true}),
+ thread:text('thread').notNull(),
+ sender:text('sender').notNull(),
+ recipient:text('recipient').notNull(),
+ nonce:text('nonce').notNull(),
+ body:text('body').notNull(),
+ replyTo:integer('reply_to'),
+ created:integer('created').notNull(),
+},t=>[
+ index('direct_messages_thread_idx').on(t.thread,t.sequence),
+ index('direct_messages_recipient_idx').on(t.recipient,t.thread,t.sequence),
+ uniqueIndex('direct_messages_nonce_idx').on(t.sender,t.nonce),
+]);
+
+export const directMessageState=sqliteTable('direct_message_state',{
+ userId:text('user_id').notNull(),
+ thread:text('thread').notNull(),
+ lastRead:integer('last_read').notNull().default(0),
+ muted:integer('muted').notNull().default(0),
+},t=>[primaryKey({columns:[t.userId,t.thread]})]);

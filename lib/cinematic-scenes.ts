@@ -6,7 +6,7 @@ export function broadcastScenesForUpdate(old:Position|null,next:Position):Scene[
  const capture=next.last?.captured==='q'&&(next.clock?.initialMs??next.cinematicInitialMs??0)>=600000&&
   (same&&next.history.length>old.history.length||!old&&next.sceneUntil>next.serverNow);
  const scenes:Scene[]=[],key=`${next.id}-${next.round||1}-${next.history.length}`;
- if(capture)scenes.push({key:key+'-capture',kind:'vizier',color:next.last!.color==='w'?'b':'w',duration:5200});
+ if(capture)scenes.push({key:key+'-capture',kind:'vizier',attacker:next.board?.find(p=>p.square===next.last?.to)?.type||'q',color:next.last!.color==='w'?'b':'w',duration:5200});
  if(same&&!old.result&&next.result){const loser=next.result.startsWith('white-win')?'b':next.result.startsWith('black-win')?'w':null;
   const ending=endingScene(next.result,loser);if(ending)scenes.push({...ending,key:key+'-'+next.result,duration:5200});}
  return scenes;

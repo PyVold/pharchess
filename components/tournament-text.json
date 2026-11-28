@@ -529,6 +529,26 @@
     "Pairings paused",
     "Appariements suspendus"
   ],
+  "awaitingPlayers": [
+    "في انتظار اكتمال حضور اللاعبين",
+    "Waiting for enough players",
+    "En attente de joueurs"
+  ],
+  "tournament-walkover": [
+    "فوز بسبب غياب أو انسحاب الخصم",
+    "Win by forfeit",
+    "Victoire par forfait"
+  ],
+  "no-show-both": [
+    "غياب الطرفين · بدون نقاط",
+    "Both players absent · no points",
+    "Deux joueurs absents · aucun point"
+  ],
+  "noAttendance": [
+    "اتلغت البطولة تلقائيًا بعد ١٥ دقيقة من غير حضور أي لاعب.",
+    "Automatically cancelled after 15 minutes with no players in attendance.",
+    "Tournoi annulé automatiquement après 15 minutes sans aucun joueur présent."
+  ],
   "countdown": [
     "متبقي للبداية",
     "Starts in",

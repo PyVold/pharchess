@@ -4,7 +4,7 @@ import {apply,state,newClock} from '../lib/game.ts';
 import {exportPgn} from '../lib/pgn.ts';
 const r={id:'abcdef123456',names:{w:'لاعب أبيض',b:'لاعب أسود'},secrets:{w:'a',b:'b'},history:['e4','e5','Nf3'],created:1700000000000,updated:1700000000000,ended:null,draw:null,rematch:[],round:1,visibility:'private',clock:newClock(300)};
 const g=state(r,3),pgn=exportPgn(g),loaded=new Chess();loaded.loadPgn(pgn);assert.equal(loaded.fen(),g.fen);assert.equal(loaded.getHeaders().White,r.names.w);assert.equal(loaded.getHeaders().Result,'*');assert.equal(loaded.getHeaders().TimeControl,'300+0');assert.equal(loaded.getHeaders().Date,'2023.11.14');
-const finished=apply(r,'b','resign',{});const end=exportPgn(state(finished,4));const decoded=new Chess();decoded.loadPgn(end);assert.equal(decoded.getHeaders().Result,'1-0');
+const finished=apply(r,'b','resign',{});const end=exportPgn(state(finished,4));const decoded=new Chess();decoded.loadPgn(end);assert.equal(decoded.getHeaders().Result,'1-0');assert.equal(decoded.getHeaders().PharChessTermination,'white-win-resign');
 assert.equal(state(r,0).visibility,'private');assert(!('secrets' in g));assert.equal(g.round,1);
 const unjoined={...r,secrets:{w:'a',b:''},history:[],visibility:'public'};const cancelled=apply(unjoined,'w','cancel',{});assert.equal(cancelled.ended,'cancelled');assert.equal(state(cancelled,1).result,'cancelled');
 const mate={...r,history:['f3','e5','g4','Qh4#']};assert.equal(state(mate,4).result,'black-win');

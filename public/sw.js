@@ -1,11 +1,11 @@
-// Release:b8fd0996e55d7b98
+// Release:a9edf71125b06f6a
 // Release:d3e654d9c6712119
 /* Static assets only. Live games, account data and auth always use the network. */
 const CACHE='pharaoh-mobile-royals-v2';
 const ASSETS=['/pieces/egyptian-royals-v2.png','/offline.html','/icons/tut-icon-192.png','/icons/tut-icon-512.png','/icons/tut-icon-180.png','/icons/tut-maskable-512.png','/pieces/pharaoh-sculpted-v1.webp','/art/nile-sunset-v1.webp'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)))});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('pharaoh-mobile-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})())});
-// A waiting update is activated only by the player's explicit update action.
+// A waiting update is activated by an app tab once it can safely refresh.
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting()});
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);

@@ -1,5 +1,6 @@
 import {Chess,type Move} from 'chess.js';
 export const reviewVersion='stockfish19-v1';
+export const reviewEngine='Stockfish 19 Full';
 export type MoveGrade='book'|'brilliant'|'best'|'excellent'|'good'|'inaccuracy'|'mistake'|'blunder';
 export const gradeSymbols:Record<MoveGrade,string>={book:'B',brilliant:'!!',best:'★',excellent:'!',good:'✓',inaccuracy:'?!',mistake:'?',blunder:'??'};
 export const gradeLabels:Record<MoveGrade,string>={book:'Book',brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
@@ -32,7 +33,49 @@ const lines=[
 'c4 e5 Nc3 Nf6 g3 d5',
 'Nf3 d5 g3 Nf6 Bg2 g6 O-O Bg7'
 ].map(s=>s.split(' '));
-export function parseReviewGame(pgn:string){const c=new Chess();c.loadPgn(pgn);const moves=c.history({verbose:true});if(!moves.length||moves.length>600)throw Error('المباراة لازم تحتوي من ١ إلى ٦٠٠ نقلة');const initial=moves[0].before;return {headers:c.getHeaders(),moves,initial,fens:[initial,...moves.map(m=>m.after)]}}
+type OutcomeReason='mate'|'resign'|'time'|'timeout-material'|'disconnect'|'stalemate'|'repetition'|'material'|'fifty'|'agreement'|'abandoned'|'rules'|'adjudication';
+const pharChessReasons:Record<string,OutcomeReason>={
+ 'white-win':'mate','black-win':'mate','white-win-resign':'resign','black-win-resign':'resign',
+ 'white-win-no-show':'adjudication','black-win-no-show':'adjudication',
+ 'white-win-time':'time','black-win-time':'time','white-win-disconnect':'disconnect','black-win-disconnect':'disconnect',
+ 'timeout-material':'timeout-material',stalemate:'stalemate',repetition:'repetition',material:'material',fifty:'fifty',agreement:'agreement',
+};
+const terminationPatterns:Array<[RegExp,OutcomeReason]>=[
+ [/time(?:out| (?:forfeit|expired|limit))|(?:won|wins|lost|loses) on time|ran out of time|flag fell/i,'time'],
+ [/(?:resignation|resign(?:ed|s)?)$/i,'resign'],
+ [/checkmate$/i,'mate'],
+ [/stalemate$/i,'stalemate'],
+ [/repetition$/i,'repetition'],
+ [/insufficient (?:mating )?material$/i,'material'],
+ [/(?:50|fifty)[ -]move rule$/i,'fifty'],
+ [/agreement$|agreed draw$/i,'agreement'],
+ [/disconnected$|disconnect(?:ion)?$/i,'disconnect'],
+ [/abandoned$|abandonment$/i,'abandoned'],
+ [/rules infraction$|disqualification$/i,'rules'],
+ [/adjudicat(?:ion|ed)$/i,'adjudication'],
+];
+
+function gameOutcome(chess:Chess,headers:Record<string,string>){
+ const result=headers.Result;
+ if(result!=='1-0'&&result!=='0-1'&&result!=='1/2-1/2')return null;
+ const winner=result==='1-0'?'w':result==='0-1'?'b':null;
+ const termination=headers.Termination?.trim();
+ const nativeReason=Object.hasOwn(pharChessReasons,headers.PharChessTermination)?pharChessReasons[headers.PharChessTermination]:undefined;
+ const reason=nativeReason??terminationPatterns.find(([pattern])=>pattern.test(termination||''))?.[1]
+  ??(winner&&chess.isCheckmate()?'mate':!winner&&chess.isStalemate()?'stalemate'
+  :!winner&&chess.isThreefoldRepetition()?'repetition':!winner&&chess.isInsufficientMaterial()?'material'
+  :!winner&&chess.isDrawByFiftyMoves()?'fifty':null);
+ const unspecified=/^(?:normal|unknown|unterminated|\?|-)$/i;
+ return {result,winner,reason,detail:!reason&&termination&&!unspecified.test(termination)?termination.slice(0,160):null} as const;
+}
+export function parseReviewGame(pgn:string){
+ const chess=new Chess();
+ chess.loadPgn(pgn);
+ const moves=chess.history({verbose:true}),headers=chess.getHeaders();
+ if(!moves.length||moves.length>600)throw Error('المباراة لازم تحتوي من ١ إلى ٦٠٠ نقلة');
+ const initial=moves[0].before;
+ return {headers,moves,initial,fens:[initial,...moves.map(m=>m.after)],outcome:gameOutcome(chess,headers)};
+}
 export function bookMove(moves:Move[],ply:number){return moves[0]?.before===new Chess().fen()&&lines.some(line=>ply<=line.length&&moves.slice(0,ply).every((m,i)=>m.san===line[i]))}
 const values:Record<string,number>={p:100,n:320,b:330,r:500,q:900,k:0};
 export function sacrifice(m:Move){if(m.piece==='k'||m.piece==='p'||m.promotion)return false;const c=new Chess(m.after);for(const capture of c.moves({verbose:true}).filter(x=>x.to===m.to&&x.captured)){const d=new Chess(m.after);d.move(capture);const recapture=d.moves({verbose:true}).some(x=>x.to===m.to&&x.captured);const loss=values[m.piece]-(recapture?values[capture.piece]:0)-(m.captured?values[m.captured]:0);if(loss>=180)return true}return false}
@@ -51,7 +94,7 @@ export function assembleReview(moves:Move[],positions:PositionReview[]):GameRevi
  if(positions.length!==moves.length+1)throw Error('Incomplete review');
  const reviewed=moves.map((m,i)=>{const before=positions[i],after=positions[i+1];let bestSan:string|null=null;if(before.best)try{bestSan=new Chess(m.before).move({from:before.best.slice(0,2),to:before.best.slice(2,4),promotion:before.best[4]}).san}catch{}return {ply:i+1,san:m.san,from:m.from,to:m.to,color:m.color,...classifyMove(m,before,after,bookMove(moves,i+1)),best:before.best,bestSan,before,after}});
  const accuracy=(color:'w'|'b')=>{const selected=reviewed.filter(m=>m.color===color);return selected.length?Math.round(selected.reduce((n,m)=>n+m.accuracy,0)/selected.length):100};
- return {version:reviewVersion,engine:'Stockfish 19 Lite',initial:positions[0],moves:reviewed,accuracy:{w:accuracy('w'),b:accuracy('b')}};
+ return {version:reviewVersion,engine:reviewEngine,initial:positions[0],moves:reviewed,accuracy:{w:accuracy('w'),b:accuracy('b')}};
 }
 export function reviewDay(now=Date.now()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function reviewReset(now=Date.now()){let low=now,high=now+27*3600000;const day=reviewDay(now);while(high-low>1000){const mid=Math.floor((low+high)/2);if(reviewDay(mid)===day)low=mid;else high=mid}return high}

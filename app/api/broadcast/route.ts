@@ -1,3 +1,4 @@
+import {isSet} from '../../../lib/benefit-catalog';
 import {boardPalette} from '../../../lib/preferences';
 import {env} from 'cloudflare:workers';
 import {getAdminAccess} from '../../../lib/admin-access';
@@ -32,7 +33,7 @@ export async function POST(request:Request){try{
  if(await limited(db,'broadcast:'+access!.user.userId,15))return error('BROADCAST_RATE_LIMIT',429);
  if(data.action==='preview'){
   const kind=data.kind==='tournament'?'tournament':'room',source=String(data.source||'');if(!(kind==='room'?/^[a-f0-9]{12}$/:/^[a-f0-9]{16}$/).test(source))return error('BROADCAST_INVALID_SOURCE');
-  const s:BroadcastSession={id:crypto.randomUUID().replaceAll('-','').slice(0,24),owner:access!.user.userId,ownerRoot:access!.owner,ownerEmailHash:await hash(access!.user.email.toLowerCase()),kind,source,title:typeof data.title==='string'?data.title.trim().slice(0,100)||'PharChess Live':'PharChess Live',pieceStyle:['ramesside','amarna','theban','classic','sculpted','engraved'].includes(String(data.pieceStyle))?data.pieceStyle as 'ramesside'|'amarna'|'theban'|'classic'|'sculpted'|'engraved':'egyptian',boardTheme:boardPalette(data.boardTheme).id,flipped:data.flipped===true,boards:kind==='tournament'&&data.boards===4?4:1,created:now,updated:now,expires:now+4*3600000,status:'ready',destinations:[]};
+  const s:BroadcastSession={id:crypto.randomUUID().replaceAll('-','').slice(0,24),owner:access!.user.userId,ownerRoot:access!.owner,ownerEmailHash:await hash(access!.user.email.toLowerCase()),kind,source,title:typeof data.title==='string'?data.title.trim().slice(0,100)||'PharChess Live':'PharChess Live',pieceStyle:isSet(data.pieceStyle)?data.pieceStyle:'egyptian',boardTheme:boardPalette(data.boardTheme).id,flipped:data.flipped===true,boards:kind==='tournament'&&data.boards===4?4:1,created:now,updated:now,expires:now+4*3600000,status:'ready',destinations:[]};
   if(kind==='room'){const row=await db.prepare('SELECT state FROM rooms WHERE id=?').bind(source).first<{state:string}>();if(row){const room:Room=JSON.parse(row.state);s.sourceRound=room.round||1;s.sourceSeries=room.series?.epoch||1}}
   const frame=await broadcastFrame(db,s),cleanUrl=await sourceUrl(new URL(request.url).origin,s,cfg);
   await db.batch([db.prepare('INSERT INTO platform_settings(key,value,updated) VALUES(?,?,?)').bind(broadcastKey(s.id),JSON.stringify(s),now),auditStatement(db,access!.user.userId,'broadcast-preview',s.id,{kind,source})]);

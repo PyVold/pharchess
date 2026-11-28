@@ -13,6 +13,13 @@ The Worker records 5xx and exceptions with the route path and duration, without
 query strings, bodies, credentials or player names. Inspect Sites Worker logs.
 No external uptime alerting service is configured.
 
+## Live move latency
+Game POSTs and SSE subscriptions do not start unrelated bot-pool or tournament maintenance.
+Those tasks still run from their catalog and scheduler paths. Read-only game positions and
+PGNs share an eight-room cache keyed by room, round and the full SAN history. Mutable
+engines always replay independently, preserving move validation and repetition detection.
+Capture clips preload for games of at least ten minutes when cinematics are enabled.
+
 ## Owner administration
 `SITE_ADMIN_EMAIL` is a server-only Sites secret containing the verified owner's
 sign-in email. Administration requires the trusted Sites sign-in identity matching

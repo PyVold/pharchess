@@ -1,14 +1,14 @@
 'use client';
 import {WinnerBadge} from './winner-badge';
 import {useState} from 'react';
-import {MoreHorizontal,UserRound,UserMinus,ShieldBan,X} from 'lucide-react';
+import {MoreHorizontal,UserRound,UserMinus,ShieldBan,X,MessageSquare} from 'lucide-react';
 import {DialogFrame} from './action-dialog';
 import {PlayerAvatar} from './player-avatar';
 import {CountryFlag} from './country';
 import {useI18n} from './i18n';
 import type {Friend} from './social-state';
 
-export function FriendCard({friend:f,busy,onProfile,onChallenge,onAction}:{friend:Friend;busy:boolean;onProfile:(id:string)=>void;onChallenge:(friend:Friend)=>void;onAction:(action:string,target:string)=>Promise<boolean>}){
+export function FriendCard({friend:f,busy,onProfile,onChallenge,onMessage,onAction}:{friend:Friend;busy:boolean;onProfile:(id:string)=>void;onChallenge:(friend:Friend)=>void;onMessage:(id:string)=>void;onAction:(action:string,target:string)=>Promise<boolean>}){
  const {t}=useI18n(),[options,setOptions]=useState(false),[confirm,setConfirm]=useState<'remove'|'block'|null>(null),[error,setError]=useState(false);
  const incoming=f.status==='pending'&&!f.outgoing;
  const close=()=>{setOptions(false);setConfirm(null);setError(false)};
@@ -21,6 +21,7 @@ export function FriendCard({friend:f,busy,onProfile,onChallenge,onAction}:{frien
    </button>
    <div className="friend-card-actions">
     {f.status==='accepted'?<button className="gold-btn" disabled={busy} onClick={()=>onChallenge(f)}>{t('تحدّي صديق')}</button>:incoming?<button className="gold-btn" disabled={busy} onClick={()=>act('accept')}>{t('قبول')}</button>:<button className="ghost-btn" disabled={busy} onClick={()=>act('remove')}>{t('إلغاء الطلب')}</button>}
+    {f.status==='accepted'&&<button className="ghost-btn friend-message" aria-label={t('راسل')+' · '+f.name} title={t('راسل')} onClick={()=>onMessage(f.public_id)}><MessageSquare size={17}/></button>}
     <button className="friend-more" disabled={busy} aria-label={t('خيارات الصديق')+' · '+f.name} aria-haspopup="dialog" onClick={()=>setOptions(true)}><MoreHorizontal size={21}/></button>
    </div>
   </article>

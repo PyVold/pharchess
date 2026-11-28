@@ -7,7 +7,7 @@ const dir=fs.mkdtempSync(path.resolve('.auth-test-'));
 try{
  let hosted=null,user=null,error=null,hasCookie=false,calls=0;
  globalThis.__authTest={hosted:()=>hosted,cookies:()=>({getAll:()=>hasCookie?[{name:'sb-project-auth-token',value:'untrusted'}]:[]}),client:()=>({auth:{getUser:async()=>{calls++;return {data:{user},error}}}})};
- fs.writeFileSync(path.join(dir,'mock.mjs'),`export const getChatGPTUser=async()=>globalThis.__authTest.hosted();export const cookies=async()=>globalThis.__authTest.cookies();export const authClient=async()=>globalThis.__authTest.client();`);
+ fs.writeFileSync(path.join(dir,'mock.mjs'),`export const headers=async()=>new Headers();export const env={};export const nativePlayer=async()=>null;export const nativeSessionHeader='X-PharChess-Session';export const getChatGPTUser=async()=>globalThis.__authTest.hosted();export const cookies=async()=>globalThis.__authTest.cookies();export const authClient=async()=>globalThis.__authTest.client();`);
  let source=fs.readFileSync('app/player-auth.ts','utf8').replace(/from ['"][^'"]+['"]/g,"from './mock.mjs'");
  fs.writeFileSync(path.join(dir,'auth.mjs'),ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText);
  const {getPlayerUser}=await import(pathToFileURL(path.join(dir,'auth.mjs')));

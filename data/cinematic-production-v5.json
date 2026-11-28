@@ -1,0 +1,1183 @@
+{
+  "version": 5,
+  "created": "2026-11-17",
+  "model": "fal-ai/wan/v2.2-a14b/image-to-video/turbo",
+  "publishedClipSeconds": 5.042,
+  "originalApproved": {
+    "set": "ottoman",
+    "color": "w",
+    "kind": "victory",
+    "request_id": "01a1eae6-7ec3-7090-95ab-2eb182874282",
+    "seed": 197028316
+  },
+  "successful": [
+    {
+      "set": "amarna",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaef-363c-7b70-b5bc-2044f173b433",
+      "seed": 1694671015,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8c/VX49L1dUh_1-ksDLomXOl_amarna-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd99/lwEv6ar2hilgfPpvVh13X_Me26GqiU.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaef-3623-7e41-a394-cec0d50a5226",
+      "seed": 1482782366,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8c/VX49L1dUh_1-ksDLomXOl_amarna-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd98/iQj19ARhr_liKcoMmImrg_uf9lkN6c.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaef-3671-7f32-9b5d-0da5c09d13cd",
+      "seed": 1854740245,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8c/VX49L1dUh_1-ksDLomXOl_amarna-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd99/hNQeim68N8rL63CLE002W_s9IXt3pI.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaef-367e-7312-8b94-e81ab83f86a7",
+      "seed": 615781257,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8b/qIHPjADh1p6BgmsZrQ91-_amarna-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd9a/crsR25Emd6ftfw8Em4bz2_Y7gnP0YE.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaef-367a-7930-8fb3-7c7b59eec6b0",
+      "seed": 199086571,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8b/qIHPjADh1p6BgmsZrQ91-_amarna-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd9c/BamlFcK8YdtFvH64h0OWz_X9lZw8oI.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaef-3676-7a60-b9eb-57033394669e",
+      "seed": 1350406535,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8b/qIHPjADh1p6BgmsZrQ91-_amarna-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dd9a/6q4etRIa3wEMssw_1GBdc_nswIICxG.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf3-b6bb-7600-a919-6a6acc26d00a",
+      "seed": 1824326095,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8e/LEqHy1mdeXROsjOzjbUYV_engraved-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddb7/6VJigVhrcCtQutHAbuluE_qNN3uWLd.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf3-b6f5-7560-b28e-13ad061d229d",
+      "seed": 1074080885,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8c/VX49L1dUh_1-ksDLomXOl_amarna-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddbd/aRKsJuvm19ItQO029v42j_7AAQZTtR.mp4"
+    },
+    {
+      "set": "amarna",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf3-b6ff-7c41-a44c-e1c87062e91a",
+      "seed": 827765222,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8b/qIHPjADh1p6BgmsZrQ91-_amarna-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddba/KygyD0VvgmHWbuv56_Wzx_bHpnl4gL.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf3-b6f8-7623-9276-f4ac573b64a7",
+      "seed": 129589900,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8e/LEqHy1mdeXROsjOzjbUYV_engraved-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddb8/qzLocekt-xOe6O7FuFykR_Nq3r7dIJ.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf3-b6bc-7c22-bb61-d8306a260a3b",
+      "seed": 268361211,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8e/LEqHy1mdeXROsjOzjbUYV_engraved-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddb8/xiJbIeb7blg67A5WfNIqP_nQ6lVER0.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf3-b6bc-7b63-958f-86aeffcded8a",
+      "seed": 1498276097,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8d/2lXYGQXE8d6X3sKQMVp4n_engraved-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddbb/C6mTDXzg3SdQjRw1klBKn_JELUqwKR.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf3-b6bc-7e12-bc1f-55821f186803",
+      "seed": 1647264800,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8d/2lXYGQXE8d6X3sKQMVp4n_engraved-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddbd/SHNlGUGXGuCG-yntGDoh2_1fpJbodU.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf3-d80f-74b3-a502-40b9b3285cd0",
+      "seed": 1841572929,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8d/2lXYGQXE8d6X3sKQMVp4n_engraved-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddbf/DAuEpe8PQraT7PYR1CvOD_4VIHgibk.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf3-d818-78e0-9eba-dbb77b3d5f7c",
+      "seed": 678190806,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/2qZ4trQILIXQAdGx5pQcn_classic-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddbf/ygLfvFPFdBld6grjRX98i_Yx4OHeUO.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf3-d866-7140-9f07-d24c6959d9a9",
+      "seed": 362397591,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8d/2lXYGQXE8d6X3sKQMVp4n_engraved-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc3/yZOhrdaVnEGuoDVAV3oF5_sOybVdjT.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf3-da07-7332-9f72-8dbb1c12d9e7",
+      "seed": 2101045475,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/2qZ4trQILIXQAdGx5pQcn_classic-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc5/nJzn_JIsE77B2YvzSjQLk_u0NzLgBN.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf3-d861-7403-a550-9285a475e3d5",
+      "seed": 448292307,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/2qZ4trQILIXQAdGx5pQcn_classic-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc1/4jWasnXwbduOSmgmrBOVE_oXh8OSGI.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf3-d860-78d3-b369-c994a6f104d5",
+      "seed": 669940267,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/2qZ4trQILIXQAdGx5pQcn_classic-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The female queen at RIGHT calmly looks toward the king, places one hand over her heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY the female queen, and her complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the queen has completely vanished, leaving her position empty. The male king at LEFT stays fully visible and standing and follows the light with a solemn expression. Gentle magical transition of a game character. Locked camera, unchanged palace and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc1/ZVt8sPQ66UeYu5b2WiqSS_2vFfwJKt.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf3-d87c-7953-97d8-3db087c6aabd",
+      "seed": 364612115,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd99/naVh6pX9FSChi8sgz1LP7_classic-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc4/eZl48YgAWWZVmvOwDGvdG_IVLjoGTT.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf3-d864-72b0-b558-035421146b03",
+      "seed": 1446355804,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd99/naVh6pX9FSChi8sgz1LP7_classic-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc4/xnq3CscENrdoT-C0NpR38_YVhLwEpp.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf4-12ef-7fa2-9046-f474dbd378f9",
+      "seed": 1679929498,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9a/nBbtnPj1lyX0Q4RBeGDny_egyptian-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc8/haxERKYwankGbaeBK_p8T_xTtvFrIW.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf4-133c-78d3-8649-0506a752b499",
+      "seed": 1543222773,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9a/nBbtnPj1lyX0Q4RBeGDny_egyptian-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddca/ONT8YV2AcIibLLaUjooX7_7pwA0lNf.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf4-13a8-7042-bfe0-7722347650fd",
+      "seed": 32212720,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/nkxzK_jLghKIpWOAAiwUK_sculpted-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddcb/MrtqabrAZBo9W4kUqnai7_tdH2ZHjs.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-13b7-7440-b4f9-b29a6d70efbb",
+      "seed": 411498432,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/nkxzK_jLghKIpWOAAiwUK_sculpted-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddcd/71yNp9TUbDqyFKCDLYm90_jGphnciu.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf4-13b6-7953-bff8-859c2e6329ae",
+      "seed": 210007604,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/nkxzK_jLghKIpWOAAiwUK_sculpted-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddcc/Vcq44x4l7UzxIgn36O96Y_LNk7gryD.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf4-131f-73c3-809f-10ed1b421835",
+      "seed": 1599517233,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9e/nkxzK_jLghKIpWOAAiwUK_sculpted-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc8/sQFj-eRlUwZbJXewH8Vhx_DMDIDnMT.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf4-13b4-7d30-854c-da1b91442c2c",
+      "seed": 1327262397,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9f/OSz8iIiJTtQwio800obou_sculpted-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddcc/jR2NbgSvXNYtqTKvp_Le6_6D4x6Nm8.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-137e-7680-a4d1-cd15288fa837",
+      "seed": 258875858,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9f/OSz8iIiJTtQwio800obou_sculpted-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddca/QWtDPYEoJ3gZ6XCcZ1BeD_8nIaGmfT.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf3-f629-7753-bbba-f3408014df1b",
+      "seed": 368852600,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9f/OSz8iIiJTtQwio800obou_sculpted-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddc7/CrU8VkDrmqZbq-n8pM6kP_E2r6EwS8.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf4-30fd-7ca2-8e9d-8bb20078d929",
+      "seed": 1405759879,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd99/naVh6pX9FSChi8sgz1LP7_classic-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd0/3a4vzjvrVpQ16Z2liwtE8_eL1CHIrw.mp4"
+    },
+    {
+      "set": "classic",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf4-30ba-7190-87e4-0b61569c831c",
+      "seed": 1806672089,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd99/naVh6pX9FSChi8sgz1LP7_classic-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The female queen at RIGHT calmly looks toward the king, places one hand over her heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY the female queen, and her complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the queen has completely vanished, leaving her position empty. The male king at LEFT stays fully visible and standing and follows the light with a solemn expression. Gentle magical transition of a game character. Locked camera, unchanged palace and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddcf/o3zYBb5tNquNd3baGVKbr_a3c4BLs4.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf4-30ce-7693-9e63-92ef2d86893f",
+      "seed": 727378538,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9b/vAMLhb6Xlen0vSMAHJl64_egyptian-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd0/pb3_3kIrOVcjbWTpRP62o_8EHzaR9O.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-3112-7d52-8846-eab7d3340143",
+      "seed": 382705684,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9b/vAMLhb6Xlen0vSMAHJl64_egyptian-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd1/IjpPP55SbFn_Kc8wnorV3_D96uy8KH.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf4-3116-7e92-9442-2a02ebae1b1c",
+      "seed": 26806696,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9b/vAMLhb6Xlen0vSMAHJl64_egyptian-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd3/JzL5cjjVGR_lWFqz_PQK7_iK2SmgWk.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf4-3114-77a1-a0ae-44005484cd05",
+      "seed": 699252532,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9b/vAMLhb6Xlen0vSMAHJl64_egyptian-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd3/A6Yjsm336pHjOBK4XraMH_amrpbWhd.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf4-30ee-74a1-8828-f8cbf65e3c50",
+      "seed": 1455333343,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9a/nBbtnPj1lyX0Q4RBeGDny_egyptian-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd1/HvXPnTXbui68hQRBqNg-L_qaH8IsZs.mp4"
+    },
+    {
+      "set": "egyptian",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-30d0-7dc1-b2a8-293a20a7069e",
+      "seed": 730399347,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9a/nBbtnPj1lyX0Q4RBeGDny_egyptian-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd0/9YM27-jjRjttISvnCg6Py_XfZKOGJ8.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf4-50a7-7572-b7fc-d4c464e08cd7",
+      "seed": 1535396856,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddac/URXr3ci8HYUJiCVktq9MP_ramesside-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd3/dfEndobZQyt_JA5jzhITF_Jfjiq3iY.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-50de-70a1-9d8c-4389b651ce62",
+      "seed": 397031515,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddac/URXr3ci8HYUJiCVktq9MP_ramesside-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd5/WRBuAIQXCDH_1oHMbm00T_4GJWlSvw.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf4-50e9-7743-b1e5-8fc781282382",
+      "seed": 1909204907,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddac/URXr3ci8HYUJiCVktq9MP_ramesside-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd6/co-8I41kUDFbZdcZWY1yi_aJXj2zr6.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf4-510a-74d3-b3b7-556f19bbfabd",
+      "seed": 1078252225,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddac/URXr3ci8HYUJiCVktq9MP_ramesside-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd7/v8qeg0pgMUO0iuStQF4iD_KY4PlF9x.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf4-50f2-77d0-ba63-01ec294d2476",
+      "seed": 508442231,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaa/r3lL0649EJdjw5vTu04YF_ramesside-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd6/bzV-KitkI6SDFbfDo0ZbI_EklVbWzi.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-50c3-78d2-afac-14358f8f069a",
+      "seed": 1897370169,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaa/r3lL0649EJdjw5vTu04YF_ramesside-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd3/Qs1MZZUryXR60WOBa3OI1_BGqyUT3P.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf4-50c9-7ae3-90d0-78255a530d38",
+      "seed": 820524729,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaa/r3lL0649EJdjw5vTu04YF_ramesside-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd6/esOfvMY7PBoknjEO4DB5M_hBMODmwe.mp4"
+    },
+    {
+      "set": "ramesside",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf4-50c8-7b21-ba05-7d364fa6b5d4",
+      "seed": 704005508,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaa/r3lL0649EJdjw5vTu04YF_ramesside-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd5/yoCLcOkGHoraSDYhIaFv-_PLUoaX7N.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "w",
+      "kind": "victory",
+      "request_id": "01a1eaf4-6e68-70e3-98d9-df7bf0d56fee",
+      "seed": 863941595,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddab/Jx2PJicRnhVOGggj4V_-8_theban-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddc/6d6kOKcQ9477SmAtyPSev_ilEnd1cO.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-6fd7-7390-92a8-5f183d74887e",
+      "seed": 1901341128,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddab/Jx2PJicRnhVOGggj4V_-8_theban-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddc/nazrdfzjrBi2Azlax9yhT_rQeB6Yim.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf4-6ddc-7d61-ac0e-9768ba564892",
+      "seed": 383996010,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddab/Jx2PJicRnhVOGggj4V_-8_theban-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd8/ELubVY2vkbLJvY3ub-6EG_7dDUBnd1.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf4-6de8-7812-9da2-3f09741eab6d",
+      "seed": 2096718937,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddab/Jx2PJicRnhVOGggj4V_-8_theban-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd9/-UjNioQUnTS6uULyF8QKQ_Qz0tV3FU.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf4-6ddb-7301-b98a-7435f4708c9e",
+      "seed": 1051454565,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddae/IjAHoMVRdCH9NIC-1fVOT_theban-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd8/RiOqnZ4-lX2qM1K1Jmgch_mReW9nLZ.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-6e4f-7a03-97be-5ab29bccb87f",
+      "seed": 30833309,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddae/IjAHoMVRdCH9NIC-1fVOT_theban-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddb/nib2jA95p99XP2myhgC9i_Ne1JnOAb.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf4-6dfc-71e3-901a-b4bb9edacb9a",
+      "seed": 1950342610,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddae/IjAHoMVRdCH9NIC-1fVOT_theban-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddd9/El5QawA4MwvLsH9RoiDlT_VTksuyjK.mp4"
+    },
+    {
+      "set": "theban",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf4-6dfd-7660-9d84-077c477b8952",
+      "seed": 1074085134,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddae/IjAHoMVRdCH9NIC-1fVOT_theban-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddb/3MMGaw2ernGXuMDMMYREr_BlNMsFbd.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf4-8bc2-7a02-98fd-2ffd3de30516",
+      "seed": 1849466093,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaf/ZWWQIhwJfOguwfwMfWrv9_ottoman-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddd/zw9VJjcvg62YFYz5ArMnD_KJA1wWct.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "w",
+      "kind": "resign",
+      "request_id": "01a1eaf4-8bc1-7c43-9a25-ebb6a30ec304",
+      "seed": 36164076,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd57/PZGDhyqABAeOkRBEQSBje_ottoman-regal-victory-start.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddd/9OpOTFdC_lPtwo3ILyKxS_4ZcJntKa.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "b",
+      "kind": "victory",
+      "request_id": "01a1eaf4-8bee-7041-adb3-c885f27692ba",
+      "seed": 1762111896,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaf/ZWWQIhwJfOguwfwMfWrv9_ottoman-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VICTORY: The male royal turns his head toward the female royal and gives her a subtle proud smile and respectful nod. She returns the nod and gracefully lifts her right forearm into a restrained victory salute with open hand. He places a hand over his heart and then opens it outward in calm triumph. They finish facing forward, standing tall with dignified confident smiles.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dde0/ANu26OBsdSJffpkQ4sX64_MDX4Pcrl.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "b",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-8bcb-7101-a467-8ea14c464144",
+      "seed": 1127626622,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaf/ZWWQIhwJfOguwfwMfWrv9_ottoman-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddf/UhKl71azvf6N3M4_JTu9F_nZ7n3lLJ.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "b",
+      "kind": "resign",
+      "request_id": "01a1eaf4-8bc7-7512-bd03-682e70dc8b82",
+      "seed": 624217598,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2ddaf/ZWWQIhwJfOguwfwMfWrv9_ottoman-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. VOLUNTARY RESIGNATION: The female royal draws a folded plain WHITE flag on a slender staff from beside her robe, raises it above her shoulder so its white cloth clearly unfurls, then bows her head with dignity while remaining standing. The male puts his right hand over his heart and bows respectfully. Their arms move clearly. Finish with the white surrender flag raised and gently fluttering, both standing and heads bowed. This is peaceful resignation, no falling.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dddf/lymlnK9IT2WG6YyDfAV4J_B8O3R0pN.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "w",
+      "kind": "defeat",
+      "request_id": "01a1eaf4-8bc5-7590-8cbd-d01c2e8aba06",
+      "seed": 1015775632,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd57/PZGDhyqABAeOkRBEQSBje_ottoman-regal-victory-start.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. CHECKMATE DEFEAT, NO FLAG: Both royal people visibly react with restrained disappointment. The male lowers his head and shoulders, places a hand on his chest and slowly sinks onto one knee. The female lowers her head, clasps her hands near her chest and also kneels gracefully beside him, royal garments flowing. They end with heads bowed and composed defeated expressions. Both remain fully visible. No injury and no surrender flag.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddde/OPEghPNwFydj2KsC55vj2_0ZZ7zOuL.mp4"
+    },
+    {
+      "set": "ottoman",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf4-8bc5-7ea3-af56-f5ebda62011f",
+      "seed": 1802709809,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd57/PZGDhyqABAeOkRBEQSBje_ottoman-regal-victory-start.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. MAGICAL CHESS REMOVAL: The male royal at LEFT calmly looks toward his companion, places one hand over his heart and makes a dignified farewell bow. A warm golden glow surrounds ONLY him, and his complete figure gradually dissolves into tiny sparkling golden light motes that drift upward and fade. At the end the male has completely vanished, leaving his position empty. The female royal at RIGHT remains clearly visible and standing, following the light with a calm solemn expression. Gentle magical transition of a game character, quiet royal dignity. Locked camera, unchanged room and lighting.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddde/HgEoJ73JUvq2qBu5LmVvu_nlswTg9b.mp4"
+    },
+    {
+      "set": "engraved",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf9-8601-7c92-a928-3e3af900f722",
+      "seed": 828058685,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd8e/LEqHy1mdeXROsjOzjbUYV_engraved-royal-start-w.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. DIGNIFIED EXIT: The adult male royal at LEFT places a hand over his heart and respectfully bows his head to his companion. He turns his body toward the left edge of the image and walks naturally out of frame to the LEFT, his long robe and cape moving with his steps. At the end he is fully outside the image and his former place is empty. The female royal at RIGHT remains standing gracefully in place and quietly follows his departure with her eyes and head. Normal peaceful walking and farewell gesture, solemn royal poise. Keep camera completely fixed and palace unchanged.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2dde1/Ms0KWOb-y2g2Zd0wq8_z3_maCVJh9v.mp4"
+    },
+    {
+      "set": "sculpted",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eafc-252b-7342-b891-fa1108aad9d1",
+      "seed": 178923659,
+      "input": {
+        "image_url": "https://v3b.fal.media/files/b/0ab2dd9f/OSz8iIiJTtQwio800obou_sculpted-royal-start-b.jpg",
+        "prompt": "One continuous sophisticated cinematic 3D animated historical chess game cutscene. Preserve the exact two adult royal people, natural human proportions, faces, crowns, headdresses, full garments, clothing COLORS and architecture from the starting image. Keep their full bodies, hands and feet visible in a locked wide shot. No cuts, no text, no toys, no chess bases, no comedy, no dancing, no extra people or extra limbs. Warm cinematic lighting, believable articulated arm, hand, head and knee motion, cloth and veils respond naturally. DIGNIFIED EXIT: The adult male royal at LEFT places a hand over his heart and respectfully bows his head to his companion. He turns his body toward the left edge of the image and walks naturally out of frame to the LEFT, his long robe and cape moving with his steps. At the end he is fully outside the image and his former place is empty. The female royal at RIGHT remains standing gracefully in place and quietly follows his departure with her eyes and head. Normal peaceful walking and farewell gesture, solemn royal poise. Keep camera completely fixed and palace unchanged.",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "enable_safety_checker": true,
+        "enable_output_safety_checker": true,
+        "acceleration": "regular",
+        "video_quality": "high"
+      },
+      "media": "https://v3b.fal.media/files/b/0ab2ddec/bVABtoyMFoy3jYe6RnX58_mjmNe201.mp4"
+    }
+  ],
+  "rejected": [
+    {
+      "set": "amarna",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaef-366f-76d0-9d50-aa9e564a8dca",
+      "reason": "provider content-policy refusal; no output"
+    },
+    {
+      "set": "amarna",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaef-3671-77b1-99eb-d14ebb48cbf4",
+      "reason": "provider content-policy refusal; no output"
+    },
+    {
+      "set": "engraved",
+      "color": "w",
+      "kind": "capture",
+      "request_id": "01a1eaf3-b6bf-7c11-b4c9-b8b9362e215a",
+      "reason": "provider content-policy refusal; no output"
+    },
+    {
+      "set": "sculpted",
+      "color": "b",
+      "kind": "capture",
+      "request_id": "01a1eaf3-f693-7242-b0ed-881afc7e7994",
+      "reason": "provider content-policy refusal; no output"
+    }
+  ],
+  "captureActionOverrides": {
+    "engraved-w": "dignified exit",
+    "sculpted-b": "dignified exit"
+  }
+}

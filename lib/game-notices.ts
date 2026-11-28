@@ -1,9 +1,9 @@
-import {clockView,engine,result,type Room} from './game';
+import {clockView,result,type Room} from './game';
 import type {Database} from './community';
 export function challengeTime(initialMs:number){return initialMs>=86400000?initialMs/86400000+' أيام لكل نقلة':initialMs>0?initialMs/60000+(initialMs/60000>1&&initialMs/60000<=10?' دقايق':' دقيقة'):'بدون وقت'}
 export async function queueGameNotices(db:Database,room:Room,now=Date.now()){
  if(result(room,undefined,now)||!room.secrets.w||!room.secrets.b||room.pc)return;
- const active=engine(room).turn(),daily=!!room.clock?.perMove,clock=clockView(room,now),remaining=clock?.remaining[active]||0;
+ const active=room.history.length%2?'b':'w',daily=!!room.clock?.perMove,clock=clockView(room,now),remaining=clock?.remaining[active]||0;
  const types:string[]=[];if(daily)types.push('turn');
  if(clock?.running&&remaining>0&&remaining<=(daily?Math.min(21600000,clock.initialMs*.1):Math.min(120000,clock.initialMs*.2)))types.push('time');
  if(!types.length)return;const recipient=await db.prepare('SELECT user_id FROM player_rooms WHERE room_id=? AND color=?').bind(room.id,active).first<{user_id:string}>();if(!recipient)return;

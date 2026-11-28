@@ -28,11 +28,25 @@ let refreshed=0;self.clients.matchAll=async()=>[{postMessage(m){if(m.type==='SOC
 let focused=0,opened=0,message;self.clients.matchAll=async()=>[{url:'https://chess.test/?room=existing',async focus(){focused++},postMessage(m){message=m}}];self.clients.openWindow=async()=>{opened++};let clicked,closed=0;handlers.notificationclick({notification:{close(){closed++}},waitUntil(p){clicked=p}});await clicked;assert.equal(focused,1);assert.equal(opened,0);assert.equal(closed,1);assert.equal(message.type,'OPEN_NOTIFICATION');assert.equal(message.url,'/?section=friends');
 console.log('Passed: visible push notification and notification click focuses an existing game without reloading it');
 
-// Update actions belong only to the header notice and must wait until a new build exists.
+// A detected release refreshes once, after gameplay is safe, without a banner.
 const ts=(await import('typescript')).default,updateSource=ts.transpileModule(fs.readFileSync('components/mobile-app.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-function renderAppNotice(hasUpdate,liveMatch=false){let index=0;const state=[true,true,true,false,false,false,null,false,hasUpdate,false],slot={id:'app-status-slot'},exports={};const jsx=(type,props)=>({type,...props});const require=name=>name==='react'?{useState:()=>[state[index++],()=>{}],useEffect:()=>{},useRef:value=>({current:value})}:name==='react/jsx-runtime'?{jsx,jsxs:jsx,Fragment:'fragment'}:name==='react-dom'?{createPortal:(children,target)=>({type:'portal',children,target})}:name==='./i18n'?{useI18n:()=>({t:x=>x})}:name.includes('build-version')?{BUILD_VERSION:'test'}:name.includes('client-runtime')?{nativeRuntime:()=>null}:new Proxy({},{get:(_,key)=>String(key)});vm.runInNewContext(updateSource,{exports,require,document:{getElementById:id=>id===slot.id?slot:null}});return exports.MobileApp({visible:true,liveMatch})}
-function allNodes(node){return !node?[]:Array.isArray(node)?node.flatMap(allNodes):typeof node==='object'?[node,...allNodes(node.children)]:[node]}
-const fresh=allNodes(renderAppNotice(false));assert(!fresh.some(n=>n?.className?.includes('app-update-banner')));assert(!fresh.includes('تحقّق من تحديث التطبيق'));
-const updated=allNodes(renderAppNotice(true));assert(updated.some(n=>n?.type==='portal'&&n.target.id==='app-status-slot'));assert(updated.includes('حدّث التطبيق'));assert(updated.some(n=>n?.className?.includes('app-update-banner')));
-const duringGame=allNodes(renderAppNotice(true,true));assert(duringGame.includes('تحديث جاهز بعد انتهاء المباراة'));assert(!duringGame.includes('حدّث التطبيق'));
-console.log('Passed: update-only header notice, no footer update control, and live-match activation guard');
+const attempted=new Map();
+let reloads=0;
+function renderAppUpdate(version,liveMatch=false,updatesPaused=false,offline=false){
+ let index=0;
+ const state=[true,true,true,false,false,false,null,offline,version,false],effects=[],exports={};
+ const jsx=(type,props)=>({type,...props});
+ const require=name=>name==='react'?{useState:()=>[state[index++],()=>{}],useEffect:fn=>effects.push(fn),useRef:value=>({current:value})}:name==='react/jsx-runtime'?{jsx,jsxs:jsx,Fragment:'fragment'}:name==='react-dom'?{createPortal:children=>children}:name==='./i18n'?{useI18n:()=>({t:x=>x})}:name.includes('build-version')?{BUILD_VERSION:'test'}:name.includes('client-runtime')?{nativeRuntime:()=>null}:new Proxy({},{get:(_,key)=>String(key)});
+ vm.runInNewContext(updateSource,{exports,require,document:{getElementById:()=>({})},navigator:{onLine:!offline},sessionStorage:{getItem:key=>attempted.get(key),setItem:(key,value)=>attempted.set(key,value)},location:{reload:()=>reloads++}});
+ const tree=exports.MobileApp({visible:true,liveMatch,updatesPaused});
+ effects.at(-1)();
+ assert(!JSON.stringify(tree).includes('app-update-banner'));
+}
+renderAppUpdate(null);assert.equal(reloads,0);
+renderAppUpdate('release',true);assert.equal(reloads,0);
+renderAppUpdate('release',false,true);assert.equal(reloads,0);
+renderAppUpdate('release',false,false,true);assert.equal(reloads,0);
+renderAppUpdate('release');assert.equal(reloads,1);
+renderAppUpdate('release');assert.equal(reloads,1);
+renderAppUpdate('next-release');assert.equal(reloads,2);
+console.log('Passed: silent refresh, live and loading guards, offline deferral, and one reload per release');

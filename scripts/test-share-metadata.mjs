@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const compile=p=>ts.transpileModule(fs.readFileSync(p,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
 const modules=new Map();
-function load(path){if(modules.has(path))return modules.get(path);const exports={};modules.set(path,exports);vm.runInNewContext(compile(path),{exports,require(p){if(p==='./historic-game-data')return load('lib/historic-game-data.ts');if(p==='./historic-games')return load('lib/historic-games.ts');if(p==='./shared-game')return load('lib/shared-game.ts');if(p.endsWith('historic-games.json'))return JSON.parse(fs.readFileSync('data/historic-games.json','utf8'));return require(p)},URL,structuredClone,crypto});return exports}
+function load(path){if(modules.has(path))return modules.get(path);const exports={};modules.set(path,exports);vm.runInNewContext(compile(path),{exports,require(p){if(p==='./app-navigation')return load('lib/app-navigation.ts');if(p==='./historic-game-data')return load('lib/historic-game-data.ts');if(p==='./historic-games')return load('lib/historic-games.ts');if(p==='./shared-game')return load('lib/shared-game.ts');if(p.endsWith('historic-games.json'))return JSON.parse(fs.readFileSync('data/historic-games.json','utf8'));return require(p)},URL,URLSearchParams,structuredClone,crypto});return exports}
 const {shareMetadata,pageShareMetadata,shareLogo}=load('lib/share-metadata.ts');
 const base=shareMetadata();assert.match(base.title,/PharChess/);assert.equal(base.openGraph.images[0].url,shareLogo);assert.equal(base.openGraph.images[0].width,512);assert.equal(base.twitter.images[0].url,shareLogo);assert.equal(base.metadataBase.origin,'https://pharchess.com');
 let rows={},queries=[];const db={prepare(sql){return {bind(id){queries.push({sql,id});return {async first(){return rows[id]||null}}}}}};
@@ -14,8 +14,33 @@ const historic=await pageShareMetadata({section:'classics',classic:'historic-18'
 const key='a'.repeat(32),pgn='[White "Alice"]\n[Black "Bob"]\n[Result "1-0"]\n\n1. e4 e5 1-0';rows[key]={pgn};const shared=await pageShareMetadata({section:'shared',share:key},db);assert.equal(shared.title,'Alice vs Bob | PharChess');assert.equal(shared.twitter.title,shared.title);assert(shared.openGraph.url.endsWith('share='+key));
 const room='abcdef123456';rows[room]={state:JSON.stringify({visibility:'private',names:{w:'Hidden White',b:'Hidden Black'}})};assert(!(await pageShareMetadata({room},db)).title.includes('Hidden'));
 rows[room]={state:JSON.stringify({visibility:'public',lock:{digest:'secret'},names:{w:'Hidden',b:'Locked'}})};assert(!(await pageShareMetadata({room},db)).title.includes('Hidden'));
-rows[room]={state:JSON.stringify({visibility:'public',names:{w:'Public A',b:'Public B'}})};assert.match((await pageShareMetadata({room},db)).title,/Public A vs Public B/);
+rows[room]={state:JSON.stringify({visibility:'public',secrets:{w:'a',b:'b'},names:{w:'Public A',b:'Public B'}})};assert.match((await pageShareMetadata({room},db)).title,/Public A vs Public B/);
+const watch=await pageShareMetadata({room},db);
 rows[room]={state:JSON.stringify({visibility:'public',tournamentId:'private-event',names:{w:'Secret A',b:'Secret B'}})};rows['private-event']={state:JSON.stringify({visibility:'private',status:'running'})};assert(!(await pageShareMetadata({room},db)).title.includes('Secret'));
+rows[room]={state:JSON.stringify({visibility:'public',secrets:{w:'secret-seat-token',b:''},names:{w:'Room Host',b:''},clock:{initialMs:300000,incrementMs:2000}})};
+const invitation=await pageShareMetadata({room,join:'1',token:'never-in-preview'},db);
+assert.match(watch.title,/مباراة مباشرة.*Public A vs Public B/);
+assert.match(invitation.title,/غرفة مفتوحة · شطرنج كلاسيكي/);
+assert.match(invitation.description,/5 دقيقة \+ 2 ثانية/);
+assert.equal(invitation.openGraph.url,'https://pharchess.com/?room='+room+'&join=1');
+assert(!/Room Host|secret-seat-token|never-in-preview/.test(JSON.stringify(invitation)));
+rows[room]={state:JSON.stringify({visibility:'private',secrets:{w:'a',b:''},names:{w:'Private Host',b:''}})};
+const privateInvite=await pageShareMetadata({room,join:'1'},db);
+assert.match(privateInvite.title,/غرفة مفتوحة/);
+assert(!JSON.stringify(privateInvite).includes('Private Host'));
+
+const team='b'.repeat(32);
+rows[team]={state:JSON.stringify({game:{secrets:{w:'',b:''},clock:{initialMs:600000}},secretKing:{pawns:{w:'e2'}},seats:{'w-move':{name:'Hidden Host',readKey:'hidden-key'}}})};
+const secret=await pageShareMetadata({section:'team-room',team},db);
+assert.match(secret.openGraph.title,/غرفة مفتوحة · الملك السري/);
+assert.equal(secret.openGraph.url,'https://pharchess.com/?section=team-room&team='+team);
+assert(!/e2|Hidden Host|hidden-key/.test(JSON.stringify(secret)));
+rows[team]={state:JSON.stringify({game:{secrets:{w:'team',b:'team'},ended:null}})};
+assert.match((await pageShareMetadata({section:'team-room',team},db)).title,/مباراة مباشرة · عيان وميت · ٢ ضد ٢/);
+rows[team]={state:JSON.stringify({game:{ended:'white-win'},secretKing:{}})};
+assert.match((await pageShareMetadata({section:'team-room',team},db)).title,/مباراة منتهية · الملك السري/);
+assert.match((await pageShareMetadata({section:'team-room',mode:'secret-king'},db)).title,/الملك السري/);
+assert.match((await pageShareMetadata({section:'team-room',team}, {prepare(){throw Error('offline')}})).title,/غرفة لعب/);
 queries=[];await pageShareMetadata({section:'shared',share:'bad<script>'},db);assert.equal(queries.length,0,'invalid share IDs never query data');
 const fallback=await pageShareMetadata({section:'shared',share:key},{prepare(){throw Error('database down')}});assert.equal(fallback.openGraph.images[0].url,shareLogo);
 const query={section:'classics',classic:'historic-03',token:'never-in-preview',auth_error:'never-in-preview'};const safe=await pageShareMetadata(query,db);assert(!JSON.stringify(safe).includes('never-in-preview'));

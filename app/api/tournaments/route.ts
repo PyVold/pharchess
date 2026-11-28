@@ -9,7 +9,7 @@ import {ensureProfile,limited,response} from '../../../lib/community';
 import {ratingCategory} from '../../../lib/rating';
 import {clockView,type Room} from '../../../lib/game';
 import {commitTournament,syncTournament,tourEvent,tourView,promoteWaitlist,startTournament,type TourRow} from '../../../lib/tournaments';
-import {validateTour,standings,canManage,canArbitrate,type Tournament,type TourEntry} from '../../../lib/tournament-engine';
+import {validateTour,standings,canManage,canArbitrate,tournamentAttendanceGrace,type Tournament,type TourEntry} from '../../../lib/tournament-engine';
 export const dynamic='force-dynamic';
 const valid=(id:string)=>/^[a-f0-9]{16}$/.test(id);
 function visible(t:Tournament,uid:string|undefined,root:boolean,code:string){return root||canArbitrate(t,uid)||t.entries.some(e=>e.uid===uid)||t.status!=='draft'&&(t.visibility==='public'||code===t.code)}
@@ -56,13 +56,13 @@ export async function POST(request:Request){try{
   }else if(action==='restore'){
    if(!t.archivedAt)throw Error('البطولة مش في الأرشيف');delete t.archivedAt;tourEvent(t,user.userId,'restored','',now);
   }else if(action==='join'){const restriction=await accessRestriction(db,user.userId,'play',false);if(restriction)throw Error(restriction);
-   if(t.status!=='open'||now>=t.startAt)throw Error('التسجيل مقفول');if(entry&&['active','registered','waitlist','pending','disqualified'].includes(entry.status))throw Error('أنت مسجل بالفعل أو غير مسموح لك بالمشاركة');
+   if(t.status!=='open'||now>=t.startAt+tournamentAttendanceGrace)throw Error('التسجيل مقفول');if(entry&&['active','registered','waitlist','pending','disqualified'].includes(entry.status))throw Error('أنت مسجل بالفعل أو غير مسموح لك بالمشاركة');
    const conflict=await db.prepare("SELECT tournaments.id FROM tournaments,json_each(state,'$.entries') e WHERE tournaments.id<>? AND json_extract(state,'$.status') IN ('open','running') AND json_extract(e.value,'$.uid')=? AND json_extract(e.value,'$.status') IN ('registered','active','pending') AND ABS(CAST(json_extract(state,'$.startAt') AS INTEGER)-?)<? LIMIT 1").bind(t.id,user.userId,t.startAt,t.settings.durationMinutes*60000).first();if(conflict)throw Error('عندك بطولة في نفس الفترة. انسحب منها الأول');
    const p=await ensureProfile(db,user.userId,user.fullName||'Player'),country=await db.prepare('SELECT country FROM social_profiles WHERE user_id=?').bind(user.userId).first<{country:string}>();const rating=await db.prepare('SELECT rating FROM player_ratings WHERE user_id=? AND category=?').bind(user.userId,ratingCategory({initialMs:t.settings.seconds*1000,incrementMs:t.settings.increment*1000})).first<{rating:number}>();const value=rating?.rating||1200;if(value<t.settings.minRating||value>t.settings.maxRating)throw Error('تقييمك خارج النطاق المسموح');
    const team=String(data.team||'').trim();if(team.length>30||(t.mode==='teams'&&team.length<2))throw Error('اكتب اسم فريق من حرفين لـ30 حرف');
    const occupied=t.entries.filter(e=>['registered','active','pending'].includes(e.status)).length,status=occupied>=t.settings.maxPlayers?'waitlist':t.settings.approval?'pending':'registered';const newEntry:TourEntry={uid:user.userId,pid:p!.public_id,name:p!.display_name,country:country?.country||'',rating:value,joined:now,checked:t.settings.checkinMinutes===0,status,team,ready:false,seed:0,group:0};t.entries=t.entries.filter(e=>e.uid!==user.userId);t.entries.push(newEntry);tourEvent(t,user.userId,'joined',status,now);
   }else if(action==='checkin'){
-   if(!entry||entry.status!=='registered'||t.status!=='open')throw Error('التسجيل المؤكد مطلوب');if(now<t.startAt-t.settings.checkinMinutes*60000||now>=t.startAt)throw Error('تأكيد الحضور خارج موعده');entry.checked=true;tourEvent(t,user.userId,'checkin','',now);
+   if(!entry||entry.status!=='registered'||t.status!=='open')throw Error('التسجيل المؤكد مطلوب');if(!t.settings.checkinMinutes||now<t.startAt-t.settings.checkinMinutes*60000||now>=t.startAt+tournamentAttendanceGrace)throw Error('تأكيد الحضور خارج موعده');entry.checked=true;tourEvent(t,user.userId,'checkin','',now);
   }else if(action==='withdraw'){
    if(!entry||['finished','cancelled'].includes(t.status))throw Error('لا توجد مشاركة قابلة للانسحاب');entry.status='withdrawn';entry.ready=false;promoteWaitlist(t);tourEvent(t,user.userId,'withdrawn','',now);
   }else if(action==='ready'){
@@ -100,9 +100,9 @@ export async function POST(request:Request){try{
   }else if(action==='hide-message'){
    await db.prepare('UPDATE tournament_messages SET deleted=1 WHERE id=? AND tournament_id=?').bind(String(data.message),t.id).run();tourEvent(t,user.userId,'message-hidden',String(data.message),now);
   }else if(action==='clone'){
-   const nextId=crypto.randomUUID().replaceAll('-','').slice(0,16),next:Tournament={...t,id:nextId,owner:user.userId,status:'draft',code:crypto.randomUUID().replaceAll('-',''),startAt:now+86400000,created:now,updated:now,startedAt:0,finishedAt:0,entries:[],fixtures:[],roles:{},announcements:[],events:[],appeals:[],round:0,stage:t.mode==='groups'?'groups':'main',paused:false,nextAt:0,nextId:undefined,archivedAt:undefined};tourEvent(next,user.userId,'cloned',t.id,now);await db.prepare('INSERT INTO tournaments(id,state,version,created) VALUES(?,?,0,?)').bind(nextId,JSON.stringify(next),now).run();return response({id:nextId});
+   const nextId=crypto.randomUUID().replaceAll('-','').slice(0,16),next:Tournament={...t,id:nextId,owner:user.userId,status:'draft',code:crypto.randomUUID().replaceAll('-',''),startAt:now+86400000,created:now,updated:now,startedAt:0,finishedAt:0,entries:[],fixtures:[],roles:{},announcements:[],events:[],appeals:[],round:0,stage:t.mode==='groups'?'groups':'main',paused:false,nextAt:0,nextId:undefined,archivedAt:undefined,hasAttendance:undefined,cancelReason:undefined,reminded:undefined};tourEvent(next,user.userId,'cloned',t.id,now);await db.prepare('INSERT INTO tournaments(id,state,version,created) VALUES(?,?,0,?)').bind(nextId,JSON.stringify(next),now).run();return response({id:nextId});
   }else throw Error('الإجراء غير معروف');
-  t.updated=now;if(await commitTournament(db,t,row,[],edits)){if(['start','ready','withdraw','disqualify','next-round'].includes(action)){const updated=await db.prepare('SELECT id,state,version FROM tournaments WHERE id=?').bind(t.id).first<TourRow>();if(updated)await syncTournament(db,updated,now,action==='next-round')}return response({ok:true,id:t.id})}
+  t.updated=now;if(await commitTournament(db,t,row,[],edits)){if(['start','join','checkin','approve','ready','withdraw','disqualify','next-round'].includes(action)){const updated=await db.prepare('SELECT id,state,version FROM tournaments WHERE id=?').bind(t.id).first<TourRow>();if(updated)await syncTournament(db,updated,now,action==='next-round')}return response({ok:true,id:t.id})}
  }
  return response({error:'وصل تحديث جديد. حاول تاني'},409);
  }catch(error){return response({error:error instanceof Error?error.message:'تعذر تنفيذ الإجراء'},400)}}

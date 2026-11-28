@@ -1,4 +1,6 @@
-Stockfish.js 19.0.1, lite single-threaded build, unmodified.
+Stockfish.js 19.0.1, full and legacy lite single-threaded builds, unmodified.
+The full WASM is compressed and split for delivery, then reconstructed
+by stockfish-full-worker.js before compilation.
 Copyright Stockfish contributors and Nathan Rugg. GPL-3.0.
 Source and build instructions for this exact release:
 https://github.com/nmrugg/stockfish.js/tree/v19.0.1

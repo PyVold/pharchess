@@ -1,12 +1,60 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {createContext,useEffect,useRef,useState} from 'react';
 import {useI18n} from './i18n';
 import {Piece} from './chess-pieces';
-import {baseStyle,pieceSets,type BenefitView} from '../lib/benefit-catalog';
-import type {Preferences} from '../lib/preferences';
-export function PieceAccessPicker({value,onChange}:{value:Preferences;onChange:(v:Preferences)=>void}){
- const {t}=useI18n(),[data,setData]=useState<BenefitView|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{let stop=false;const load=()=>fetch('/api/benefits',{cache:'no-store'}).then(async r=>{const d=await r.json() as BenefitView&{error?:string};if(!r.ok)throw Error(d.error);if(!stop){setData(d);setError('')}}).catch(e=>{if(!stop)setError(e.message)});void load();window.addEventListener('focus',load);return()=>{stop=true;window.removeEventListener('focus',load)}},[]);
- async function select(id:string){if(!data)return;setBusy(true);setError('');try{const r=await fetch('/api/benefits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({set:id})}),d=await r.json() as BenefitView&{error?:string};if(!r.ok)throw Error(d.error);setData(d);onChange({...value,pieceStyle:baseStyle(id)});window.dispatchEvent(new Event('pharaoh-rewards-changed'))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- return <section className="benefit-panel"><h2>{t('الأطقم المتاحة لحسابك')}</h2>{data&&<p>{t('العضوية')}: {t(data.tier.name)} · {t('تحليلات يومية')}: {data.tier.daily} · {t('رصيد إضافي')}: {data.bonus}</p>}<div className="piece-style-options">{pieceSets.map(s=>{const available=data?.available.includes(s.id),rule=data?.policy.sets[s.id],active=data?.activeSet===s.id||!data?.activeSet&&value.pieceStyle===s.id;return <button key={s.id} disabled={busy||!available} aria-pressed={active} onClick={()=>void select(s.id)}><span className="piece-style-preview" data-piece-style={baseStyle(s.id)} data-reward-skin={['gold','lapis','bronze'].includes(s.id)?s.id:undefined}><Piece type="k" color="w"/><Piece type="q" color="b"/><Piece type="n" color="w"/></span>{t(s.label)}{!available&&<small>{t(rule?.mode==='members'?'حسب العضوية':rule?.mode==='disabled'?'غير متاح حاليا':'يفتح بجائزة أو منحة')}</small>}</button>})}</div>{!data&&!error&&<p role="status">{t('جاري التحميل…')}</p>}{error&&<p role="alert">{t(error)}</p>}</section>
+import {pieceSets,type BenefitView,type SetId} from '../lib/benefit-catalog';
+import type {ReviewThemeId} from '../lib/review-appearance';
+
+export const BoardAccess=createContext<readonly ReviewThemeId[]|undefined>(undefined);
+
+export function useBenefits(signedIn:boolean){
+ const [loaded,setLoaded]=useState<{signedIn:boolean;data:BenefitView}|null>(null);
+ const [error,setError]=useState('');
+ const controller=useRef<AbortController|null>(null);
+ useEffect(()=>{
+  async function load(){
+   controller.current?.abort();
+   const request=new AbortController();
+   controller.current=request;
+   try{
+    const response=await fetch('/api/benefits',{cache:'no-store',signal:request.signal});
+    const data=await response.json() as BenefitView&{error?:string};
+    if(!response.ok)throw Error(data.error);
+    if(!request.signal.aborted){setLoaded({signedIn,data});setError('')}
+   }catch(error){if(!request.signal.aborted)setError((error as Error).message)}
+  }
+  void load();
+  const timer=setInterval(()=>{if(!document.hidden)void load()},60000);
+  window.addEventListener('focus',load);
+  window.addEventListener('pharaoh-rewards-changed',load);
+  return()=>{controller.current?.abort();clearInterval(timer);window.removeEventListener('focus',load);window.removeEventListener('pharaoh-rewards-changed',load)};
+ },[signedIn]);
+ return {data:loaded?.signedIn===signedIn?loaded.data:null,error,setData:(data:BenefitView)=>{controller.current?.abort();setLoaded({signedIn,data});setError('')}};
+}
+
+export function PieceAccessPicker({selected,data,error,signedIn,onSelect,onSaved}:{selected:SetId;data:BenefitView|null;error:string;signedIn:boolean;onSelect:(id:SetId)=>void;onSaved:(data:BenefitView)=>void}){
+ const {t}=useI18n(),[saveError,setSaveError]=useState(''),[busy,setBusy]=useState(false);
+ async function select(id:SetId){
+  if(!signedIn){onSelect(id);return}
+  setBusy(true);
+  setSaveError('');
+  try{
+   const response=await fetch('/api/benefits',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({set:id})});
+   const updated=await response.json() as BenefitView&{error?:string};
+   if(!response.ok)throw Error(updated.error);
+   onSaved(updated);
+   onSelect(id);
+  }catch(error){setSaveError((error as Error).message)}finally{setBusy(false)}
+ }
+ return <section className="benefit-panel"><h2>{t('الأطقم المتاحة لحسابك')}</h2>
+  {signedIn&&data&&<p>{t('العضوية')}: {t(data.tier.name)} · {t('تحليل مجاني بلا حدود')}</p>}
+  {data&&<div className="piece-style-options">{pieceSets.map(set=>{
+   const available=data.available.includes(set.id),rule=data.policy.sets[set.id];
+   return <button key={set.id} disabled={busy||!available} aria-pressed={selected===set.id} onClick={()=>void select(set.id)}>
+    <span className="piece-style-preview" data-piece-style={set.id}><Piece type="k" color="w"/><Piece type="q" color="b"/><Piece type="n" color="w"/></span>
+    {t(set.label)}{!available&&<small>{t(rule.mode==='members'?'حسب العضوية':rule.mode==='disabled'?'غير متاح حاليا':'يفتح بجائزة أو منحة')}</small>}
+   </button>
+  })}</div>}
+  {!data&&!error&&<p role="status">{t('جاري التحميل…')}</p>}{(saveError||error)&&<p role="alert">{t(saveError||error)}</p>}
+ </section>
 }

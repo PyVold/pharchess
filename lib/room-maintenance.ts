@@ -1,3 +1,4 @@
+import {openVariantRoomSql,roomInviteLifetime} from './pending-games';
 import {searchCleanup} from './usage';
 import type {Database} from './community';
 import {finishRoom,type RoomRow,settleRating} from './results';
@@ -27,12 +28,16 @@ export async function maintainRooms(db:Database,now=Date.now(),limit=30){
  // Only transient references are removed. Keep rooms, games and player history.
  await db.batch([
   searchCleanup(db,now),
+  db.prepare('DELETE FROM room_spectators WHERE seen<?').bind(now-60000),
   db.prepare('DELETE FROM match_offers WHERE expires<?').bind(now-86400000),
   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('maintenance_room_issues',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(JSON.stringify(issues),now),
   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('maintenance_ratings_cursor',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(ratings.results.length===30?ratings.results.at(-1)!.id:'',now),
   db.prepare("DELETE FROM matchmaking WHERE (room_id IS NULL AND (seen<=? OR created<=?)) OR (room_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM rooms r WHERE r.id=matchmaking.room_id AND json_extract(r.state,'$.ended') IS NULL))").bind(now-15000,now-120000),
   db.prepare("DELETE FROM challenges WHERE NOT EXISTS(SELECT 1 FROM rooms r WHERE r.id=challenges.room_id AND json_extract(r.state,'$.ended') IS NULL AND (json_extract(r.state,'$.secrets.w')='' OR json_extract(r.state,'$.secrets.b')=''))"),
-  db.prepare("UPDATE invitations SET status='dismissed' WHERE status='pending' AND NOT EXISTS(SELECT 1 FROM rooms r WHERE r.id=invitations.room_id AND json_extract(r.state,'$.ended') IS NULL AND (json_extract(r.state,'$.secrets.w')='' OR json_extract(r.state,'$.secrets.b')=''))"),
+  db.prepare(`UPDATE invitations SET status='dismissed' WHERE status='pending'
+    AND NOT EXISTS(SELECT 1 FROM rooms r WHERE r.id=invitations.room_id AND json_extract(r.state,'$.ended') IS NULL
+      AND (json_extract(r.state,'$.secrets.w')='' OR json_extract(r.state,'$.secrets.b')=''))
+    AND NOT (created>? AND EXISTS(SELECT 1 FROM team_rooms r WHERE r.id=invitations.room_id AND ${openVariantRoomSql}))`).bind(now-roomInviteLifetime),
   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('maintenance_rooms_cursor',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(rows.results.length===limit?rows.results.at(-1)!.id:'',now),
   db.prepare("INSERT INTO platform_settings(key,value,updated) VALUES('maintenance_rooms_report',?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated").bind(JSON.stringify(report),now)
  ]);

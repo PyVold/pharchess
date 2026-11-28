@@ -12,9 +12,9 @@ let nextBotMaintenance = 0;
 const worker = {
   fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     if(env.DB&&env.BUCKET&&new URL(request.url).pathname==='/')ctx.waitUntil(dailyBackup(env.DB,env.BUCKET).catch(()=>console.error('Daily backup failed: check admin backup status')));
-    if(env.DB&&/^\/api\/(game|tournaments|matchmaking)/.test(new URL(request.url).pathname))ctx.waitUntil(runTournamentMaintenance(env.DB,env));
+    if(env.DB&&/^\/api\/(tournaments|matchmaking)/.test(new URL(request.url).pathname))ctx.waitUntil(runTournamentMaintenance(env.DB,env));
     if(env.DB&&['/','/api/email/campaigns'].includes(new URL(request.url).pathname))ctx.waitUntil(processEmailQueue(env.DB,env));
-    if(env.DB&&['/','/api/live','/api/game','/api/watch','/api/matchmaking','/api/broadcast','/api/tournaments','/api/news','/api/platform'].includes(new URL(request.url).pathname)&&Date.now()>=nextBotMaintenance){
+    if(env.DB&&['/','/api/live','/api/matchmaking','/api/broadcast','/api/tournaments','/api/news','/api/platform'].includes(new URL(request.url).pathname)&&Date.now()>=nextBotMaintenance){
       nextBotMaintenance=Date.now()+2000;
       ctx.waitUntil(runBotMaintenance(env.DB).catch(()=>console.error('Computer player maintenance lease unavailable')));
     }

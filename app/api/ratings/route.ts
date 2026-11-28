@@ -23,7 +23,7 @@ export async function GET(request:Request){
     const white=record?.white_user_id===user_id,participant=white||record?.black_user_id===user_id;
     const settled=!!record?.rating_nonce&&record.category===category&&participant;
     const eligible=current.ended&&current.ended!=='cancelled'&&current.rated&&current.history.length>=2;
-    const change=settled?(white?record!.white_delta!:-(record!.white_delta||0)):current.ended&&!eligible?0:null;
+    const change=settled?(white?record!.white_delta!:(record!.black_delta??-(record!.white_delta||0))):current.ended&&!eligible?0:null;
     const before=settled?(white?record!.white_before:record!.black_before):null;
     return {...p,rating:before!=null&&change!=null?before+change:p.rating,change,status:!current.ended?'playing':settled?'rated':eligible?'pending':'unrated'};
    });

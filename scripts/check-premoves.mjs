@@ -86,5 +86,5 @@ checked.move('Re2+');const afterCheck=snapshot(checked);
 assert.equal(retainSelection('h1',beforeCheck,afterCheck,'w'),'h1','check keeps selection while authoritative legal moves restrict destinations');
 assert(!afterCheck.legal.some(m=>m.from==='h1'));
 const {readFileSync}=await import('node:fs');
-assert(readFileSync('app/home-client.tsx','utf8').includes('setSelected(current=>retainSelection(current,old,g,seatRef.current?.color||null))'),'live snapshots reconcile selection rather than unconditionally clearing it');
+assert(readFileSync('app/home-client.tsx','utf8').includes('setSelected(current=>retainSelection(current,old?projectPremoves(old,premoveRef.current):null,projectPremoves(g,premoveRef.current),seatRef.current?.color||null))'),'live snapshots reconcile selection rather than unconditionally clearing it');
 console.log('Passed: selected piece survives opponent moves for both colors and metadata updates, clears on capture/end/room/round changes, and obeys new legal moves in check.');

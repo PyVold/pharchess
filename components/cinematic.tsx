@@ -1,19 +1,28 @@
 'use client';
 import {useI18n} from './i18n';
-import {useEffect,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {Preferences} from '../lib/preferences';
 export type Scene={key:string;kind:'queen'|'vizier'|'victory'|'resign';color?:'w'|'b';attacker?:string;duration:number};
+export const CINEMATIC_CLIP_SECONDS=5.03125;
+export function cinematicMedia(pieceStyle:Preferences['pieceStyle'],kind:Scene['kind'],color:'w'|'b'){
+ const outcome=kind==='queen'?'defeat':kind==='vizier'?'capture':kind;
+ const stem=`/cinematics/sets-v5/${pieceStyle}/${outcome}-${color}`;
+ return {movie:stem+'.mp4',poster:stem+'.jpg'};
+}
 export function Cinematic({scene,onEnd,pieceStyle='sculpted',rewardSkin=''}:{scene:Scene;onEnd:()=>void;pieceStyle?:Preferences['pieceStyle'];rewardSkin?:string}){
  const {t}=useI18n(),[reduced,setReduced]=useState(false),[videoFailed,setVideoFailed]=useState(false),color=scene.color||'w';
- const movieKind=scene.kind==='queen'?'defeat':scene.kind==='vizier'?'capture':scene.kind;
- const movie='/cinematics/royal-'+movieKind+'-'+color+'-v4.mp4',atlas='/cinematics/'+(movieKind==='victory'?'egyptian-victory-v1':'royal-'+movieKind+'-v4')+'.png';
- useEffect(()=>{setVideoFailed(false);setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches);const end=setTimeout(onEnd,Math.max(600,scene.duration));return()=>clearTimeout(end)},[scene.key,scene.duration,onEnd]);
- const title=scene.kind==='victory'?t('انتصار ملكي'):scene.kind==='resign'?t('استسلام الملكة'):scene.kind==='queen'?t('هزيمة ملكية'):t('سقط الملك');
- const description=scene.kind==='victory'?t('توت عنخ آمون ونفرتيتي يحتفلان بالنصر'):scene.kind==='resign'?t('نفرتيتي تنحني وترفع راية الاستسلام'):scene.kind==='queen'?t('توت عنخ آمون ونفرتيتي ينحنيان بعد الهزيمة'):t('توت عنخ آمون يسقط بعد أخذه من الرقعة');
+ const {movie,poster}=cinematicMedia(pieceStyle,scene.kind,color),duration=Math.max(600,scene.duration);
+ const onEndRef=useRef(onEnd),deadline=useRef<number|null>(null);onEndRef.current=onEnd;
+ useEffect(()=>{setVideoFailed(false);setReduced(matchMedia('(prefers-reduced-motion: reduce)').matches)},[scene.key,movie]);
+ // Only the authoritative scene changes its deadline; a new callback or a
+ // failed/slow video must never prolong the server's paused-clock interval.
+ useEffect(()=>{deadline.current=Date.now()+duration;const end=setTimeout(()=>onEndRef.current(),duration);return()=>clearTimeout(end)},[scene.key,duration]);
+ const title=scene.kind==='victory'?t('انتصار ملكي'):scene.kind==='resign'?t('استسلام ملكي'):scene.kind==='queen'?t('هزيمة ملكية'):t(pieceStyle==='classic'?'أُخذت الملكة':'أُخذ الملك');
+ const description=scene.kind==='victory'?t('الملك والملكة يحتفلان بالنصر'):scene.kind==='resign'?t('انحناءة وراية استسلام'):scene.kind==='queen'?t('انحناءة بعد الهزيمة'):t('أخذ القطعة من الرقعة');
  return <div className={'cinematic cinematic-'+scene.kind+' cinematic-set-'+pieceStyle+' full-body-cinematic'} data-piece-style={pieceStyle} data-reward-skin={rewardSkin||undefined} data-scene-color={color} role="status" aria-label={description}>
-  <div key={scene.key+'-'+color} className={'royal-movie-stage'+(reduced?' reduced':'')} aria-hidden="true" style={{'--scene-duration':Math.max(600,scene.duration)+'ms'} as CSSProperties}>
-   <div className="royal-atlas-fallback" style={{backgroundImage:`url(${atlas})`,backgroundPositionY:color==='w'?'0%':'100%'}}/>
-   {!reduced&&!videoFailed&&<video className="royal-movie" key={movie} src={movie} autoPlay muted playsInline preload="auto" disablePictureInPicture onCanPlay={e=>{const video=e.currentTarget;video.playbackRate=Math.min(8,5.208333/Math.max(.6,scene.duration/1000));void video.play().catch(()=>setVideoFailed(true))}} onError={()=>setVideoFailed(true)}/>}
+  <div key={scene.key+'-'+movie} className={'royal-movie-stage'+(reduced?' reduced':'')} aria-hidden="true">
+   <img className="royal-scene-poster" src={poster} alt=""/>
+   {!reduced&&!videoFailed&&<video className="royal-movie" key={movie} src={movie} poster={poster} autoPlay muted playsInline preload="auto" disablePictureInPicture onCanPlay={e=>{const video=e.currentTarget,remaining=Math.max(.6,((deadline.current??Date.now()+duration)-Date.now())/1000);video.playbackRate=Math.min(8,Math.max(.25,(CINEMATIC_CLIP_SECONDS-video.currentTime)/remaining));void video.play().catch(()=>setVideoFailed(true))}} onError={()=>setVideoFailed(true)}/>}
   </div>
   <div className="cinematic-shade"/><div className="cinematic-caption"><span>{title} · {t(color==='w'?'الأبيض':'الأسود')}</span><strong>{description}</strong><small>{t('الرقعة هترجع تلقائيًا')}</small></div>
   <button className="cinematic-close" onClick={onEnd} type="button">{t('الرجوع للرقعة')}</button>

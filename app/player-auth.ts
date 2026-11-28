@@ -1,10 +1,14 @@
 import {getChatGPTUser,type ChatGPTUser} from './chatgpt-auth';
 import {authClient} from '../lib/supabase-auth';
-import {cookies} from 'next/headers';
+import {cookies,headers} from 'next/headers';
+import {env} from 'cloudflare:workers';
+import {nativePlayer,nativeSessionHeader} from '../lib/native-auth';
 export type PlayerUser=ChatGPTUser&{provider:'chatgpt'|'google'};
 class PlayerAuthUnavailable extends Error{}
 function transientAuthError(error:unknown){const e=error as {status?:number;name?:string;message?:string}|null;return !!e&&(Number(e.status)>=500||e.status===0||['AuthRetryableFetchError','TimeoutError','AbortError'].includes(e.name||'')||/fetch failed|network error|network request failed/i.test(e.message||''))}
 export async function getPlayerUser():Promise<PlayerUser|null>{
+ const nativeToken=(await headers()).get(nativeSessionHeader);
+ if(nativeToken)return nativePlayer(env.DB!.withSession('first-primary'),nativeToken);
  const hosted=await getChatGPTUser();if(hosted)return {...hosted,provider:'chatgpt'};
  // Guest requests should not contact the external Auth service.
  const jar=await cookies();if(!jar.getAll().some(c=>c.name.startsWith('sb-')&&c.name.includes('auth-token')))return null;

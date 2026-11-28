@@ -211,6 +211,34 @@
       "when": 1793750072715,
       "tag": "0029_new_moon_knight",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1794254542180,
+      "tag": "0030_nifty_wonder_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1794936365080,
+      "tag": "0031_glicko_ratings",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1795018508510,
+      "tag": "0032_direct_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1795183237164,
+      "tag": "0033_fuzzy_giant_girl",
+      "breakpoints": true
     }
   ]
 }

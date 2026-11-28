@@ -2,3 +2,7 @@ export const permissionLabels={benefits:'العضويات والأطقم وال�
 export type AdminPermission=keyof typeof permissionLabels;
 export const permissionKeys=Object.keys(permissionLabels) as AdminPermission[];
 export function validPermissions(value:unknown):value is AdminPermission[]{return Array.isArray(value)&&value.every(v=>typeof v==='string'&&Object.hasOwn(permissionLabels,v))&&new Set(value).size===value.length}
+
+export function canOpenHorusOffice(access:{owner:boolean;role?:string;permissions:AdminPermission[]}|null) {
+ return !!access&&(access.owner||access.role==='admin'&&access.permissions.includes('overview'));
+}

@@ -1,3 +1,4 @@
+import type {SetId} from './benefit-catalog';
 import {boardPalette,type BoardTheme} from './preferences';
 import type {Database} from './community';
 import {hash,state,type Room} from './game';
@@ -6,7 +7,7 @@ import type {Tournament} from './tournament-engine';
 import {standings} from './tournament-engine';
 
 export type BroadcastEnv={LIVEKIT_URL?:string;LIVEKIT_API_KEY?:string;LIVEKIT_API_SECRET?:string;BROADCAST_SIGNING_SECRET?:string;TOURNAMENT_CRON_SECRET?:string;SITE_ADMIN_EMAIL?:string};
-export type BroadcastSession={id:string;owner:string;ownerRoot:boolean;ownerEmailHash:string;kind:'room'|'tournament';source:string;sourceRound?:number;sourceSeries?:number;title:string;pieceStyle:'ramesside'|'amarna'|'theban'|'classic'|'egyptian'|'sculpted'|'engraved';boardTheme?:BoardTheme;flipped:boolean;boards:1|4;created:number;updated:number;expires:number;status:'ready'|'starting'|'live'|'stopping'|'stopped'|'failed';started?:number;egressId?:string;destinations:string[]};
+export type BroadcastSession={id:string;owner:string;ownerRoot:boolean;ownerEmailHash:string;kind:'room'|'tournament';source:string;sourceRound?:number;sourceSeries?:number;title:string;pieceStyle:SetId;boardTheme?:BoardTheme;flipped:boolean;boards:1|4;created:number;updated:number;expires:number;status:'ready'|'starting'|'live'|'stopping'|'stopped'|'failed';started?:number;egressId?:string;destinations:string[]};
 export const broadcastKey=(id:string)=>'broadcast:session:'+id;
 export const terminal=(s:BroadcastSession)=>s.status==='stopped'||s.status==='failed';
 export const broadcastConfigured=(env:BroadcastEnv)=>!!env.LIVEKIT_URL&&!!env.LIVEKIT_API_KEY&&!!env.LIVEKIT_API_SECRET;

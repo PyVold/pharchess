@@ -9,11 +9,33 @@ const layout=load('lib/review-layout.ts');
 for(const [width,height,top,bottom,chrome,rail] of [[358,844,78,74,112,22],[398,720,80,74,112,22],[335,568,72,68,108,22],[798,390,72,68,106,22],[1010,1080,94,0,116,28],[680,768,94,0,116,28],[1800,1440,94,0,116,28]]){
  const fitted=layout.reviewColumnSize({width,height,top,bottom,chrome,rail});assert(fitted.width<=width,'fits the available grid column');const entireBoard=fitted.width-rail+chrome;assert(entireBoard+top+bottom<=height,'names, board and controls fit before navigation');
 }
+for(const width of [215,360,900]) {
+ const fitted=layout.reviewColumnSize({width,height:936,top:1072,bottom:74,chrome:112,rail:22,minWidth:240});
+ assert.equal(fitted.width,Math.min(width,240),'embedded admin replays keep a visible board below tall controls');
+}
 const fullHD=layout.reviewColumnSize({width:1200,height:1080,top:90,bottom:0,chrome:110,rail:28}),large=layout.reviewColumnSize({width:1800,height:1440,top:90,bottom:0,chrome:110,rail:28});assert(fullHD.width>850,'full-HD review takes the available screen height');assert(large.width>1200,'large desktop grows beyond old board cap');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),preferences=load('lib/preferences.ts'),appearance=load('lib/review-appearance.ts',{'./preferences':preferences}),review=load('lib/game-review.ts');
-const component=load('components/game-review.tsx',{'./bot-badge':{BotBadge:()=>null},
- '../lib/review-appearance':appearance,'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:()=>React.createElement('div',{'data-test-board':'true'})},'./training':{position:c=>({fen:c.fen()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
+const component=load('components/game-review.tsx',{'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
+ '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
 });
 const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;
-for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');assert(html.includes('review-board-column'));}
+for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');const fixed=html.indexOf('review-board-fixed'),nearBoard=html.indexOf('review-near-board');
+assert(fixed<board&&board<sidebar&&sidebar<nearBoard,'analysis is outside the board sizing wrapper and inside the sidebar');
+const analyze=html.indexOf('ابدأ التحليل');assert(html.includes('data-test-interactive="true"')&&!html.includes('جرّب نقلات'),'board accepts clicks and drags directly in every replay');assert(sidebar<html.indexOf('replay-controls')&&nearBoard<analyze&&analyze<metadata,'replay and analysis controls share the sidebar and precede the details');}
 console.log('PASS: phone portrait/landscape, short screens, fixed navigation, large desktop scaling, and rendered board-before-details order in historical and regular reviews.');
+
+const importedPgn=load('lib/imported-pgn.ts',{'./game-review':review});
+const {ImportGame}=load('components/import-game.tsx',{
+ '../lib/imported-pgn':importedPgn,
+ './game-review':component,
+ './i18n':{useI18n:()=>({t:s=>s})},
+});
+const renderImport=(signedIn,checking)=>renderToStaticMarkup(React.createElement(ImportGame,{signedIn,checking,onSignIn(){}}));
+const picker=renderImport(true,false);
+assert.match(picker,/type="file"/);
+assert(picker.includes('تحليل مجاني بلا حدود'));
+assert(renderImport(false,false).includes('التحليل مجاني وبلا حدود لكل الأعضاء المسجّلين.'));
+assert.doesNotMatch(renderImport(false,false),/type="file"/);
+assert.equal(renderImport(true,true),picker,'focusing the browser after choosing a PGN must keep the signed-in picker rendered during the session recheck');
+assert.doesNotMatch(renderImport(false,true),/type="file"/,'initial checks still require authentication');
+console.log('PASS: PGN file picker stays mounted while an existing session is rechecked.');

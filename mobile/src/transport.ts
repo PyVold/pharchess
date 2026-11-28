@@ -2,7 +2,7 @@ export const DEFAULT_ORIGIN='https://pharaoh-chess.osama-aboelfath.chatgpt.site'
 /** Fixed API destination; never forward credentials to a supplied third-party URL. */
 export function apiDestination(input:string,localOrigin:string,backendOrigin:string){
  const base=new URL(localOrigin),url=new URL(input,base);
- if((url.protocol!==base.protocol||url.host!==base.host)||!/^\/api\/(game|chat|lobby|account|session|live|ratings|profile|social|matchmaking|tournaments|notifications|platform)(\?|$)/.test(url.pathname+url.search))return null;
+ if((url.protocol!==base.protocol||url.host!==base.host)||!/^\/api\/(game|team-room|chat|lobby|account|session|live|ratings|profile|social|matchmaking|tournaments|notifications|platform)(\?|$)/.test(url.pathname+url.search))return null;
  const backend=new URL(backendOrigin);if(backend.protocol!=='https:'||backend.pathname!=='/'||backend.search||backend.hash)throw Error('Backend must be an HTTPS origin');
  return backend.origin+url.pathname+url.search;
 }

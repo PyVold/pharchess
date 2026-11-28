@@ -1,4 +1,432 @@
 {
+  "الرسائل": {
+    "en": "Messages",
+    "fr": "Messages"
+  },
+  "راسل": {
+    "en": "Message",
+    "fr": "Écrire"
+  },
+  "ابحث في المحادثات": {
+    "en": "Search conversations",
+    "fr": "Rechercher des conversations"
+  },
+  "رسائل غير مقروءة": {
+    "en": "unread messages",
+    "fr": "messages non lus"
+  },
+  "ابدأ محادثة": {
+    "en": "Start a conversation",
+    "fr": "Commencer une conversation"
+  },
+  "مفيش نتائج": {
+    "en": "No results",
+    "fr": "Aucun résultat"
+  },
+  "اختار محادثة": {
+    "en": "Choose a conversation",
+    "fr": "Choisir une conversation"
+  },
+  "المحادثة غير متاحة": {
+    "en": "Conversation unavailable",
+    "fr": "Conversation indisponible"
+  },
+  "المحادثة مكتومة": {
+    "en": "Conversation muted",
+    "fr": "Conversation en sourdine"
+  },
+  "كتم المحادثة": {
+    "en": "Mute conversation",
+    "fr": "Mettre en sourdine"
+  },
+  "إلغاء كتم المحادثة": {
+    "en": "Unmute conversation",
+    "fr": "Réactiver les notifications"
+  },
+  "رسائل أقدم": {
+    "en": "Older messages",
+    "fr": "Messages précédents"
+  },
+  "ابعت أول رسالة": {
+    "en": "Send the first message",
+    "fr": "Envoyer le premier message"
+  },
+  "رد على الرسالة": {
+    "en": "Reply to this message",
+    "fr": "Répondre au message"
+  },
+  "إلغاء الرد": {
+    "en": "Cancel reply",
+    "fr": "Annuler la réponse"
+  },
+  "اكتب رسالة": {
+    "en": "Write a message",
+    "fr": "Écrire un message"
+  },
+  "اتقرت": {
+    "en": "Read",
+    "fr": "Lu"
+  },
+  "اترسلت": {
+    "en": "Sent",
+    "fr": "Envoyé"
+  },
+  "تعذر تحميل الرسائل": {
+    "en": "Could not load messages",
+    "fr": "Impossible de charger les messages"
+  },
+  "اكتب رسالة لحد ١٠٠٠ حرف": {
+    "en": "Write a message of up to 1,000 characters",
+    "fr": "Écrivez un message de 1 000 caractères maximum"
+  },
+  "انضم لمجتمع شطرنج الفراعنة على واتساب": {
+    "en": "Join the PharChess community on WhatsApp",
+    "fr": "Rejoindre la communauté PharChess sur WhatsApp"
+  },
+  "عرض التحليل للأعضاء الجدد": {
+    "en": "New member analysis offer",
+    "fr": "Offre d’analyse pour les nouveaux membres"
+  },
+  "تفعيل عرض التسجيل": {
+    "en": "Enable signup offer",
+    "fr": "Activer l’offre d’inscription"
+  },
+  "الحد اليومي في العرض": {
+    "en": "Offer daily analysis limit",
+    "fr": "Limite quotidienne d’analyses de l’offre"
+  },
+  "أول يوم في العرض": {
+    "en": "First day of offer",
+    "fr": "Premier jour de l’offre"
+  },
+  "آخر يوم في العرض (اختياري)": {
+    "en": "Last day of offer (optional)",
+    "fr": "Dernier jour de l’offre (facultatif)"
+  },
+  "العرض للحسابات المجانية اللي اتسجلت من أول يوم في العرض. عند إيقافه أو انتهاء آخر يوم، يرجع الحد اليومي للخطة. المواعيد بتوقيت بلجيكا.": {
+    "en": "The offer applies to free accounts created from the first day of the offer. When disabled or after the last day, the plan’s daily limit applies. Dates use Belgium time.",
+    "fr": "L’offre s’applique aux comptes gratuits créés à partir du premier jour. Si elle est désactivée ou après le dernier jour, la limite quotidienne du forfait s’applique. Les dates suivent l’heure belge."
+  },
+  "سبب تعديل العرض": {
+    "en": "Reason for changing the offer",
+    "fr": "Motif de modification de l’offre"
+  },
+  "احفظ عرض التسجيل": {
+    "en": "Save signup offer",
+    "fr": "Enregistrer l’offre d’inscription"
+  },
+  "راجع عدد تحليلات العرض وتواريخ البداية والنهاية.": {
+    "en": "Check the offer’s analysis limit and start and end dates.",
+    "fr": "Vérifiez la limite d’analyses et les dates de début et de fin de l’offre."
+  },
+  "الأعضاء الجدد ليهم {count} تحليل مجاني كل يوم.": {
+    "en": "New members get {count} free analyses every day.",
+    "fr": "Les nouveaux membres bénéficient de {count} analyses gratuites par jour."
+  },
+  "فاز بالمباراة": {
+    "en": "won the game",
+    "fr": "a gagné la partie"
+  },
+  "انتهى الوقت": {
+    "en": "Time expired",
+    "fr": "Temps écoulé"
+  },
+  "انقطع اتصال أحد اللاعبين": {
+    "en": "A player disconnected",
+    "fr": "Un joueur a été déconnecté"
+  },
+  "أحد اللاعبين غادر المباراة": {
+    "en": "A player abandoned the game",
+    "fr": "Un joueur a quitté la partie"
+  },
+  "مخالفة القواعد": {
+    "en": "Rules infraction",
+    "fr": "Infraction aux règles"
+  },
+  "النتيجة بقرار الحكم": {
+    "en": "Adjudicated result",
+    "fr": "Résultat fixé par arbitrage"
+  },
+  "سبب النهاية مش مذكور في ملف PGN": {
+    "en": "The PGN doesn’t specify the reason",
+    "fr": "Le PGN ne précise pas le motif"
+  },
+  "التحليلات المستخدمة اليوم": {
+    "en": "Analyses used today",
+    "fr": "Analyses utilisées aujourd’hui"
+  },
+  "التحليلات المتبقية": {
+    "en": "Analyses remaining",
+    "fr": "Analyses restantes"
+  },
+  "ابدأ التحليل": {
+    "en": "Start analysis",
+    "fr": "Lancer l’analyse"
+  },
+  "ملف PGN جاهز. اختار ماتش واضغط ابدأ التحليل.": {
+    "en": "PGN file ready. Choose a game and select Start analysis.",
+    "fr": "Fichier PGN prêt. Choisissez une partie et lancez l’analyse."
+  },
+  "جاري التحقق من رصيد التحليل…": {
+    "en": "Checking analysis credits…",
+    "fr": "Vérification du crédit d’analyses…"
+  },
+  "التحليل جاهز": {
+    "en": "Analysis ready",
+    "fr": "Analyse prête"
+  },
+  "حلّل مباراة من ملف PGN": {
+    "en": "Analyze a game from PGN",
+    "fr": "Analyser une partie depuis un PGN"
+  },
+  "صدّر مباراة شطرنج عادي منتهية من موقعك أو تطبيقك بصيغة PGN، وارفعها هنا عشان تراجعها مع Stockfish.": {
+    "en": "Export a completed standard chess game from your site or app as PGN, then upload it here to review with Stockfish.",
+    "fr": "Exportez une partie d’échecs classique terminée au format PGN, puis importez-la ici pour l’analyser avec Stockfish."
+  },
+  "اختار ملف PGN": {
+    "en": "Choose a PGN file",
+    "fr": "Choisir un fichier PGN"
+  },
+  "لحد ٥٠ مباراة في الملف · ٥١٢ كيلوبايت": {
+    "en": "Up to 50 games per file · 512 KB",
+    "fr": "Jusqu’à 50 parties par fichier · 512 Ko"
+  },
+  "جاري قراءة ملف PGN…": {
+    "en": "Reading the PGN file…",
+    "fr": "Lecture du fichier PGN…"
+  },
+  "مباراة غير صالحة للتحليل": {
+    "en": "Game unavailable for analysis",
+    "fr": "Partie non analysable"
+  },
+  "الأعضاء الجدد ليهم ١٠ تحليلات مجانية كل يوم.": {
+    "en": "New members get 10 free analyses every day.",
+    "fr": "Les nouveaux membres ont droit à 10 analyses gratuites par jour."
+  },
+  "سجّل مجانًا": {
+    "en": "Sign up for free",
+    "fr": "Inscrivez-vous gratuitement"
+  },
+  "اختار ملف PGN حجمه ٥١٢ كيلوبايت أو أقل": {
+    "en": "Choose a PGN file of 512 KB or less",
+    "fr": "Choisissez un fichier PGN de 512 Ko maximum"
+  },
+  "الملف مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل": {
+    "en": "This file has no completed standard chess game that can be analyzed",
+    "fr": "Ce fichier ne contient aucune partie d’échecs classique terminée et analysable"
+  },
+  "الملف فيه أكتر من ٥٠ مباراة": {
+    "en": "This file contains more than 50 games",
+    "fr": "Ce fichier contient plus de 50 parties"
+  },
+  "تعذر قراءة ملف PGN": {
+    "en": "Could not read the PGN file",
+    "fr": "Impossible de lire le fichier PGN"
+  },
+  "١٠ تحليلات مجانية يوميًا للأعضاء الجدد. ارفع ماتشك بصيغة PGN.": {
+    "en": "10 free analyses every day for new members. Import your PGN.",
+    "fr": "10 analyses gratuites par jour pour les nouveaux membres. Importez votre PGN."
+  },
+  "التصميم الافتراضي": {
+    "en": "Default design",
+    "fr": "Visuel par défaut"
+  },
+  "احذف الصورة المخصصة": {
+    "en": "Remove custom image",
+    "fr": "Supprimer l’image personnalisée"
+  },
+  "الموقع بيختار التصميم حسب اللغة والجهاز. لو مفيش تصميم للغة، بيظهر التصميم الافتراضي.": {
+    "en": "The site selects artwork by language and device. If a language has no design, it shows the default.",
+    "fr": "Le site sélectionne le visuel selon la langue et l’appareil. En l’absence de visuel pour une langue, il affiche le visuel par défaut."
+  },
+  "صورة الكمبيوتر": {
+    "en": "Desktop image",
+    "fr": "Image pour ordinateur"
+  },
+  "صورة الموبايل (اختياري)": {
+    "en": "Mobile image (optional)",
+    "fr": "Image pour mobile (facultative)"
+  },
+  "استخدم صورة الكمبيوتر على الموبايل": {
+    "en": "Use the desktop image on mobile",
+    "fr": "Utiliser l’image pour ordinateur sur mobile"
+  },
+  "المقاس المقترح ٦٫٢:١ للكمبيوتر و٥:٢ للموبايل · PNG أو JPG أو WebP · حتى 2 ميجابايت للصورة": {
+    "en": "Recommended ratios: 6.2:1 desktop and 5:2 mobile · PNG, JPG or WebP · Up to 2 MB per image",
+    "fr": "Formats conseillés : 6,2:1 sur ordinateur et 5:2 sur mobile · PNG, JPG ou WebP · 2 Mo par image"
+  },
+  "أرشفة": {
+    "en": "Archive",
+    "fr": "Archiver"
+  },
+  "احفظ": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "انتهى": {
+    "en": "Ended",
+    "fr": "Terminée"
+  },
+  "تعديل": {
+    "en": "Edit",
+    "fr": "Modifier"
+  },
+  "مؤرشف": {
+    "en": "Archived",
+    "fr": "Archivée"
+  },
+  "مجدول": {
+    "en": "Scheduled",
+    "fr": "Planifiée"
+  },
+  "استنى دقيقة": {
+    "en": "Wait a minute",
+    "fr": "Patientez une minute"
+  },
+  "الصلاحية غير متاحة لحسابك": {
+    "en": "Your account does not have permission",
+    "fr": "Votre compte ne dispose pas de cette autorisation"
+  },
+  "الطلب غير صالح": {
+    "en": "Invalid request",
+    "fr": "Requête invalide"
+  },
+  "البانرات": {
+    "en": "Banners",
+    "fr": "Bannières"
+  },
+  "بانرات الصفحة الرئيسية": {
+    "en": "Homepage banners",
+    "fr": "Bannières de la page d’accueil"
+  },
+  "بانر جديد": {
+    "en": "New banner",
+    "fr": "Nouvelle bannière"
+  },
+  "يظهر بانر واحد في كل مرة. لو فيه أكتر من بانر شغال، الظهور بيتوزع حسب الأوزان. مثال: ٧٠ و٣٠ تعني حوالي ٧٠٪ و٣٠٪.": {
+    "en": "One banner shows at a time. Active banners share visibility by weight. For example, 70 and 30 mean roughly 70% and 30%.",
+    "fr": "Une bannière s’affiche à la fois. La diffusion suit les poids des bannières actives. Par exemple, 70 et 30 donnent environ 70 % et 30 %."
+  },
+  "تحديث الإحصائيات": {
+    "en": "Update statistics",
+    "fr": "Actualiser les statistiques"
+  },
+  "تعديل البانر": {
+    "en": "Edit banner",
+    "fr": "Modifier la bannière"
+  },
+  "صورة البانر": {
+    "en": "Banner image",
+    "fr": "Image de la bannière"
+  },
+  "مقاس مقترح ٣:١ · PNG أو JPG أو WebP · حتى 2 ميجابايت": {
+    "en": "Recommended ratio 3:1 · PNG, JPG or WebP · Up to 2 MB",
+    "fr": "Format conseillé 3:1 · PNG, JPG ou WebP · Jusqu’à 2 Mo"
+  },
+  "اسم البانر": {
+    "en": "Banner name",
+    "fr": "Nom de la bannière"
+  },
+  "رابط البانر": {
+    "en": "Banner link",
+    "fr": "Lien de la bannière"
+  },
+  "وزن الظهور": {
+    "en": "Display weight",
+    "fr": "Poids de diffusion"
+  },
+  "بداية الظهور": {
+    "en": "Start showing",
+    "fr": "Début de diffusion"
+  },
+  "نهاية الظهور": {
+    "en": "Stop showing",
+    "fr": "Fin de diffusion"
+  },
+  "الجدولة بتوقيت جهازك": {
+    "en": "Schedule in your device’s time zone",
+    "fr": "Programmation dans le fuseau de votre appareil"
+  },
+  "سيب الموعد فاضي لو عايز البانر يبدأ فورًا أو يستمر بدون نهاية.": {
+    "en": "Leave the start blank to show immediately, or the end blank to run indefinitely.",
+    "fr": "Laissez le début vide pour un affichage immédiat, ou la fin vide pour une diffusion sans limite."
+  },
+  "البانر مفعّل": {
+    "en": "Banner enabled",
+    "fr": "Bannière activée"
+  },
+  "ظاهر الآن": {
+    "en": "Live now",
+    "fr": "En diffusion"
+  },
+  "مرات الظهور": {
+    "en": "Impressions",
+    "fr": "Impressions"
+  },
+  "الضغطات": {
+    "en": "Clicks",
+    "fr": "Clics"
+  },
+  "نسبة الضغط (CTR)": {
+    "en": "Click-through rate (CTR)",
+    "fr": "Taux de clics (CTR)"
+  },
+  "حصة الظهور الآن": {
+    "en": "Current display share",
+    "fr": "Part de diffusion actuelle"
+  },
+  "بدون بداية محددة": {
+    "en": "No start date",
+    "fr": "Sans date de début"
+  },
+  "بدون نهاية محددة": {
+    "en": "No end date",
+    "fr": "Sans date de fin"
+  },
+  "أكد الأرشفة": {
+    "en": "Confirm archive",
+    "fr": "Confirmer l’archivage"
+  },
+  "استرجع البانر": {
+    "en": "Restore banner",
+    "fr": "Restaurer la bannière"
+  },
+  "تم حفظ البانر": {
+    "en": "Banner saved",
+    "fr": "Bannière enregistrée"
+  },
+  "تعذر تحميل البانرات": {
+    "en": "Unable to load banners",
+    "fr": "Chargement des bannières impossible"
+  },
+  "تعذر حفظ البانر": {
+    "en": "Unable to save banner",
+    "fr": "Enregistrement de la bannière impossible"
+  },
+  "البانرات اتغيرت. حدّث البيانات وحاول تاني": {
+    "en": "The banners changed. Refresh and try again.",
+    "fr": "Les bannières ont changé. Actualisez et réessayez."
+  },
+  "البانر مش موجود": {
+    "en": "Banner not found",
+    "fr": "Bannière introuvable"
+  },
+  "حد أقصى ٤٠ بانر": {
+    "en": "Up to 40 banners",
+    "fr": "40 bannières au maximum"
+  },
+  "راجع اسم البانر والرابط ونسبة الظهور": {
+    "en": "Check the banner name, link and display weight",
+    "fr": "Vérifiez le nom, le lien et le poids de diffusion"
+  },
+  "موعد النهاية لازم يكون بعد البداية": {
+    "en": "The end must be after the start",
+    "fr": "La fin doit suivre le début"
+  },
+  "اختار صورة البانر": {
+    "en": "Choose a banner image",
+    "fr": "Choisissez une image de bannière"
+  },
   "تعذر الاتصال. حاول تاني": {
     "en": "Unable to connect. Try again.",
     "fr": "Connexion impossible. Réessayez."
@@ -230,6 +658,10 @@
   "غرفة خاصة مع صاحبك، أو تحدّي مفتوح مع لاعب جديد. اختار وقتك وابدأ اللعب.": {
     "en": "A private room with a friend, or an open challenge. Choose your time and start playing.",
     "fr": "Un salon privé avec un ami ou un défi ouvert. Choisissez votre cadence et jouez."
+  },
+  "ادخل كضيف": {
+    "en": "Join as a guest",
+    "fr": "Rejoindre en tant qu’invité"
   },
   "اسمك على الرقعة": {
     "en": "Your name at the board",
@@ -506,6 +938,10 @@
   "إنت بتلعب بـ": {
     "en": "You play ",
     "fr": "Vous jouez les "
+  },
+  "عدد المشاهدين": {
+    "en": "Live spectators",
+    "fr": "Spectateurs en direct"
   },
   "إنت بتتفرج على الرقعة": {
     "en": "You are watching",
@@ -2119,6 +2555,10 @@
     "en": "Disconnecting for 60 seconds counts as automatic resignation.",
     "fr": "Une déconnexion de 60 secondes entraîne un abandon automatique."
   },
+  "فوز بسبب غياب الخصم": {
+    "en": "Win by opponent no-show",
+    "fr": "Victoire par absence de l’adversaire"
+  },
   "الأسود خسر بانقطاع الاتصال": {
     "en": "Black lost by disconnection",
     "fr": "Les noirs ont perdu par déconnexion"
@@ -2938,6 +3378,10 @@
   "الفائز": {
     "en": "Winner",
     "fr": "Vainqueur"
+  },
+  "الخاسر": {
+    "en": "Loser",
+    "fr": "Perdant"
   },
   "ريماتش": {
     "en": "Rematch",
@@ -6034,5 +6478,773 @@
   "سكور الريماتش": {
     "en": "Rematch score",
     "fr": "Score de la série"
+  },
+  "العب كزائر في مباراة ودية.": {
+    "en": "Play a casual game as a guest.",
+    "fr": "Jouez une partie amicale en tant qu’invité."
+  },
+  "المباراة مع زائر ودية ومن غير تغيير في التقييم.": {
+    "en": "Games against guests are casual and do not affect your rating.",
+    "fr": "Les parties contre les invités sont amicales et ne changent pas votre classement."
+  },
+  "لو مفيش خصم بشري مناسب، هتلعب مع بوت متاح من PharChess بعد ١٥ ثانية.": {
+    "en": "If no suitable human opponent is found, you’ll play an available PharChess bot after 15 seconds.",
+    "fr": "Sans adversaire humain compatible, vous jouerez contre un bot PharChess disponible après 15 secondes."
+  },
+  "سجّل عشان تلعب مباريات مصنفة وتحلل لعبك": {
+    "en": "Sign in to play rated games and analyze your play",
+    "fr": "Connectez-vous pour jouer des parties classées et analyser votre jeu"
+  },
+  "اختار وقت من دقيقة لساعة للعب كزائر": {
+    "en": "Choose a time control between one minute and one hour to play as a guest.",
+    "fr": "Choisissez une cadence d’une minute à une heure pour jouer en tant qu’invité."
+  },
+  "تحليل مبدئي": {
+    "en": "Quick analysis",
+    "fr": "Analyse rapide"
+  },
+  "دقة تقديرية من عينة نقلات": {
+    "en": "Estimated accuracy from sampled moves",
+    "fr": "Précision estimée à partir d’un échantillon de coups"
+  },
+  "تعذر عرض التحليل المبدئي": {
+    "en": "Quick analysis unavailable",
+    "fr": "Analyse rapide indisponible"
+  },
+  "بنحسب التحليل المبدئي…": {
+    "en": "Calculating quick analysis…",
+    "fr": "Analyse rapide en cours…"
+  },
+  "وضع تجربة النقلات": {
+    "en": "Trying moves",
+    "fr": "Essai de coups"
+  },
+  "جرّب نقلات": {
+    "en": "Try moves",
+    "fr": "Essayer des coups"
+  },
+  "عيان وميت": {
+    "en": "Ayan & Mayet",
+    "fr": "Ayan et Mayet"
+  },
+  "غرفة خاصة · ٢ ضد ٢": {
+    "en": "Private room · 2 vs 2",
+    "fr": "Salle privée · 2 contre 2"
+  },
+  "غير مصنفة": {
+    "en": "Unrated",
+    "fr": "Non classée"
+  },
+  "المختار": {
+    "en": "Picker",
+    "fr": "Sélection"
+  },
+  "المحرّك": {
+    "en": "Mover",
+    "fr": "Déplacement"
+  },
+  "أنت": {
+    "en": "You",
+    "fr": "Toi"
+  },
+  "أكد انسحاب الفريق": {
+    "en": "Confirm team resignation",
+    "fr": "Confirmer l’abandon de l’équipe"
+  },
+  "أماكن الفريقين": {
+    "en": "Team seats",
+    "fr": "Places dans les équipes"
+  },
+  "ابدأ المباراة": {
+    "en": "Start game",
+    "fr": "Lancer la partie"
+  },
+  "اختار رابط الدعوة وانسخه": {
+    "en": "Select and copy the invite link",
+    "fr": "Sélectionne et copie le lien d’invitation"
+  },
+  "اختار نوع القطعة": {
+    "en": "Pick a piece type",
+    "fr": "Choisis un type de pièce"
+  },
+  "افتح غرفة ٢ ضد ٢": {
+    "en": "Create a 2 vs 2 room",
+    "fr": "Créer une salle 2 contre 2"
+  },
+  "اقعد هنا": {
+    "en": "Take this seat",
+    "fr": "Prends cette place"
+  },
+  "الفريق الأبيض كسب": {
+    "en": "White team wins",
+    "fr": "L’équipe blanche gagne"
+  },
+  "الفريق الأسود كسب": {
+    "en": "Black team wins",
+    "fr": "L’équipe noire gagne"
+  },
+  "انسخ رابط الدعوة": {
+    "en": "Copy invite link",
+    "fr": "Copier le lien d’invitation"
+  },
+  "بتشاهد مباراة الفريقين": {
+    "en": "You’re watching the teams play",
+    "fr": "Tu regardes la partie des équipes"
+  },
+  "بدّل الأدوار في الريماتش": {
+    "en": "Swap roles in the rematch",
+    "fr": "Inverser les rôles pour la revanche"
+  },
+  "تم نسخ الرابط": {
+    "en": "Link copied",
+    "fr": "Lien copié"
+  },
+  "حرّك واحدة من القطع المحددة على الرقعة": {
+    "en": "Move one of the highlighted pieces",
+    "fr": "Déplace une des pièces en surbrillance"
+  },
+  "دور الفريق التاني": {
+    "en": "Other team’s turn",
+    "fr": "Tour de l’autre équipe"
+  },
+  "رابط الدعوة": {
+    "en": "Invite link",
+    "fr": "Lien d’invitation"
+  },
+  "زميلك اختار": {
+    "en": "Your teammate picked",
+    "fr": "Ton partenaire a choisi"
+  },
+  "سجّل الدخول عشان تلعب في غرفة الفريق": {
+    "en": "Sign in to play in a team room",
+    "fr": "Connecte-toi pour jouer en équipe"
+  },
+  "سيب مكانك": {
+    "en": "Leave your seat",
+    "fr": "Libérer ta place"
+  },
+  "شارك الرابط عشان تكمل الأربع أماكن": {
+    "en": "Share the link to fill all four seats",
+    "fr": "Partage le lien pour remplir les quatre places"
+  },
+  "صاحب الغرفة يبدأ المباراة": {
+    "en": "The host starts the game",
+    "fr": "L’hôte lance la partie"
+  },
+  "كل فريق فيه لاعب يختار نوع القطعة ولاعب يحدد النقلة.": {
+    "en": "One player picks the piece type and the other makes the move.",
+    "fr": "Un joueur choisit le type de pièce et l’autre joue le coup."
+  },
+  "مستني زميلك يحرّك": {
+    "en": "Waiting for your teammate to move",
+    "fr": "Ton partenaire doit jouer"
+  },
+  "مستني زميلك يختار": {
+    "en": "Waiting for your teammate to pick",
+    "fr": "Ton partenaire doit choisir"
+  },
+  "وقت الفريق": {
+    "en": "Time per team",
+    "fr": "Temps par équipe"
+  },
+  "أحد اللاعبين مش متاح للعب دلوقتي": {
+    "en": "One of the players can’t play right now",
+    "fr": "Un des joueurs ne peut pas jouer pour le moment"
+  },
+  "اختار مكان في الفريق الأول": {
+    "en": "Choose a team seat first",
+    "fr": "Choisis d’abord une place"
+  },
+  "اختار وقت الفريق": {
+    "en": "Choose a time per team",
+    "fr": "Choisis le temps par équipe"
+  },
+  "الأدوار ثابتة بعد بداية المباراة": {
+    "en": "Roles are fixed once the game starts",
+    "fr": "Les rôles sont fixes après le début de la partie"
+  },
+  "الغرفة اتحدثت. جرّب تاني": {
+    "en": "The room changed. Try again.",
+    "fr": "La salle a changé. Réessaie."
+  },
+  "اللعب مع اللاعب ده غير متاح": {
+    "en": "You can’t play with this player",
+    "fr": "Tu ne peux pas jouer avec ce joueur"
+  },
+  "المكان ده مش متاح": {
+    "en": "That seat is unavailable",
+    "fr": "Cette place est indisponible"
+  },
+  "رابط الغرفة غير صحيح": {
+    "en": "Invalid room link",
+    "fr": "Lien de salle invalide"
+  },
+  "صاحب الغرفة لازم يفضل في فريق": {
+    "en": "The host must stay on a team",
+    "fr": "L’hôte doit rester dans une équipe"
+  },
+  "وصلت لحد إنشاء الغرف. استنى دقيقة": {
+    "en": "Room creation limit reached. Wait a minute.",
+    "fr": "Limite de création de salles atteinte. Attends une minute."
+  },
+  "الخطوة دي مش متاحة لدورك": {
+    "en": "That action isn’t available for your role",
+    "fr": "Cette action ne correspond pas à ton rôle"
+  },
+  "المباراة لسه مبدأتش": {
+    "en": "The game hasn’t started",
+    "fr": "La partie n’a pas encore commencé"
+  },
+  "النوع ده ملوش نقلة قانونية": {
+    "en": "That piece type has no legal move",
+    "fr": "Ce type de pièce n’a aucun coup légal"
+  },
+  "حرّك قطعة من النوع اللي زميلك اختاره": {
+    "en": "Move a piece of the type your teammate picked",
+    "fr": "Déplace une pièce du type choisi par ton partenaire"
+  },
+  "صاحب الغرفة يقدر يبدأ لما الأربع أماكن تتملي": {
+    "en": "The host can start once all four seats are filled",
+    "fr": "L’hôte peut lancer la partie quand les quatre places sont prises"
+  },
+  "خروج من الغرفة": {
+    "en": "Exit room",
+    "fr": "Quitter la salle"
+  },
+  "تقفل الغرفة وتخرج؟": {
+    "en": "Close the room and exit?",
+    "fr": "Fermer la salle et quitter ?"
+  },
+  "وسّع القائمة الجانبية": {
+    "en": "Expand sidebar",
+    "fr": "Développer le menu latéral"
+  },
+  "اطوِ القائمة الجانبية": {
+    "en": "Collapse sidebar",
+    "fr": "Réduire le menu latéral"
+  },
+  "الأصدقاء النشطون": {
+    "en": "Active friends",
+    "fr": "Amis actifs"
+  },
+  "وضع اللعب السريع": {
+    "en": "Quick play",
+    "fr": "Partie rapide"
+  },
+  "البطولات القادمة": {
+    "en": "Upcoming tournaments",
+    "fr": "Prochains tournois"
+  },
+  "ابحث عن لاعب أو قسم": {
+    "en": "Search players or sections",
+    "fr": "Rechercher un joueur ou une rubrique"
+  },
+  "ذهبي فرعوني": {
+    "en": "Pharaonic gold",
+    "fr": "Or pharaonique"
+  },
+  "الملك السري": {
+    "en": "Secret King",
+    "fr": "Roi secret"
+  },
+  "غرفة خاصة · لاعبين": {
+    "en": "Private room · Two players",
+    "fr": "Salon privé · Deux joueurs"
+  },
+  "افتح غرفة الملك السري": {
+    "en": "Create a Secret King room",
+    "fr": "Créer un salon Roi secret"
+  },
+  "اختار بيدقك السري": {
+    "en": "Choose your secret pawn",
+    "fr": "Choisis ton pion secret"
+  },
+  "أكد اختيار البيدق": {
+    "en": "Confirm pawn",
+    "fr": "Confirmer le pion"
+  },
+  "مستني اختيار اللاعبين": {
+    "en": "Waiting for both players to choose",
+    "fr": "En attente du choix des deux joueurs"
+  },
+  "اختار بيدق يفضل مخفي لحد ما يتحرك حركة الملك أو يعمل كش.": {
+    "en": "Choose a pawn. It stays hidden until it uses a queen move or gives check.",
+    "fr": "Choisis un pion. Il reste caché jusqu’à ce qu’il se déplace comme une dame ou donne échec."
+  },
+  "شارك الرابط مع خصمك": {
+    "en": "Share the link with your opponent",
+    "fr": "Partage le lien avec ton adversaire"
+  },
+  "اختار مكانك الأول": {
+    "en": "Choose your seat first",
+    "fr": "Choisis d’abord ta place"
+  },
+  "صاحب الغرفة يقدر يبدأ لما الاتنين يكونوا موجودين": {
+    "en": "The host can start when both players are seated",
+    "fr": "L’hôte peut lancer la partie quand les deux joueurs sont prêts"
+  },
+  "اختار بيدق من صفك": {
+    "en": "Choose a pawn from your starting rank",
+    "fr": "Choisis un pion sur ta rangée de départ"
+  },
+  "اختيارك اتأكد": {
+    "en": "Your choice is locked in",
+    "fr": "Ton choix est confirmé"
+  },
+  "استنى لما كل لاعب يختار بيدقه": {
+    "en": "Wait until both players choose their pawn",
+    "fr": "Attends que les deux joueurs choisissent leur pion"
+  },
+  "بتشاهد المباراة": {
+    "en": "Watching the game",
+    "fr": "Tu regardes la partie"
+  },
+  "دور خصمك": {
+    "en": "Opponent’s turn",
+    "fr": "Au tour de ton adversaire"
+  },
+  "الملك السري ظهر": {
+    "en": "Secret King revealed",
+    "fr": "Roi secret révélé"
+  },
+  "اللاعبين": {
+    "en": "Players",
+    "fr": "Joueurs"
+  },
+  "أكد الانسحاب": {
+    "en": "Confirm resignation",
+    "fr": "Confirmer l’abandon"
+  },
+  "ادعُ لاعب للغرفة": {
+    "en": "Invite a player",
+    "fr": "Invite un joueur"
+  },
+  "اختار من الأصدقاء": {
+    "en": "Choose from friends",
+    "fr": "Choisis parmi tes amis"
+  },
+  "اختار صديق": {
+    "en": "Choose a friend",
+    "fr": "Choisis un ami"
+  },
+  "أو اكتب كود الصداقة": {
+    "en": "Or enter a friend code",
+    "fr": "Ou saisis un code ami"
+  },
+  "ابعت الدعوة": {
+    "en": "Send invitation",
+    "fr": "Envoyer l’invitation"
+  },
+  "انضم للغرفة": {
+    "en": "Join the room",
+    "fr": "Rejoindre le salon"
+  },
+  "افتح غرفة فيها مكان متاح الأول": {
+    "en": "Open a room with an available seat first",
+    "fr": "Ouvre d’abord un salon avec une place libre"
+  },
+  "السراي العثماني": {
+    "en": "Ottoman Palace",
+    "fr": "Palais ottoman"
+  },
+  "المظهر الافتراضي": {
+    "en": "Default appearance",
+    "fr": "Apparence par défaut"
+  },
+  "طقم القطع الافتراضي للزوار": {
+    "en": "Default piece set for visitors",
+    "fr": "Jeu de pièces par défaut des visiteurs"
+  },
+  "طقم القطع الافتراضي للحسابات الجديدة": {
+    "en": "Default piece set for new accounts",
+    "fr": "Jeu de pièces par défaut des nouveaux comptes"
+  },
+  "الإعداد الافتراضي للموقع": {
+    "en": "Site default",
+    "fr": "Réglage par défaut du site"
+  },
+  "اختيار الحسابات الجديدة يطبق من وقت الحفظ. اللاعب يقدر يغيّر الطقم من الإعدادات.": {
+    "en": "The default applies to accounts created after saving. Players can change their piece set in Settings.",
+    "fr": "Le choix s’applique aux comptes créés après l’enregistrement. Les joueurs peuvent changer leurs pièces dans les paramètres."
+  },
+  "إتاحة الرقعات": {
+    "en": "Board access",
+    "fr": "Accès aux échiquiers"
+  },
+  "احفظ الخطط وإعدادات المظهر": {
+    "en": "Save plans and appearance settings",
+    "fr": "Enregistrer les abonnements et l’apparence"
+  },
+  "إتاحة الرقعة غير صالحة": {
+    "en": "Invalid board access",
+    "fr": "Accès à l’échiquier invalide"
+  },
+  "اختار طقم افتراضي متاح للزوار": {
+    "en": "Choose a default piece set that visitors can use",
+    "fr": "Choisissez un jeu de pièces par défaut accessible aux visiteurs"
+  },
+  "اختار طقم افتراضي متاح للحسابات المجانية": {
+    "en": "Choose a default piece set that free accounts can use",
+    "fr": "Choisissez un jeu de pièces par défaut accessible aux comptes gratuits"
+  },
+  "خلي طقم واحد على الأقل متاح لكل نوع عضوية وللزوار": {
+    "en": "Keep at least one piece set available to visitors and each membership plan",
+    "fr": "Laissez au moins un jeu de pièces accessible aux visiteurs et à chaque formule"
+  },
+  "خلي رقعة واحدة على الأقل متاحة لكل نوع عضوية وللزوار": {
+    "en": "Keep at least one play board available to visitors and each membership plan",
+    "fr": "Laissez au moins un échiquier de jeu accessible aux visiteurs et à chaque formule"
+  },
+  "الزوار": {
+    "en": "Visitors",
+    "fr": "Visiteurs"
+  },
+  "السلطانة": {
+    "en": "Sultana",
+    "fr": "Sultane"
+  },
+  "السلطان": {
+    "en": "Sultan",
+    "fr": "Sultan"
+  },
+  "برج القلعة": {
+    "en": "Fortress tower",
+    "fr": "Tour de forteresse"
+  },
+  "القبعة المشقوقة": {
+    "en": "Notched hat",
+    "fr": "Coiffe fendue"
+  },
+  "الجندي الإنكشاري": {
+    "en": "Janissary",
+    "fr": "Janissaire"
+  },
+  "قطع عاجية وبرونزية بزخارف فيروزي.": {
+    "en": "Ivory and bronze pieces with turquoise details.",
+    "fr": "Pièces ivoire et bronze aux motifs turquoise."
+  },
+  "المستوى يحدد قوة المحرك والتقييم يتغير بنتائج المباريات. التعديلات تطبق على المباريات الجديدة. الإيقاف يترك المباراة الجارية تكتمل.": {
+    "en": "Level controls engine strength; rating changes with game results. Edits apply to new games. Paused bots finish their current game.",
+    "fr": "Le niveau détermine la force du moteur et le classement évolue selon les résultats. Les modifications concernent les nouvelles parties. Les robots suspendus terminent leur partie en cours."
+  },
+  "الأولوية للاعبين الحقيقيين. حورس PC يظل البديل عند عدم توفر منافس مناسب.": {
+    "en": "Human players have priority. Horus PC remains the fallback when no suitable opponent is available.",
+    "fr": "Les joueurs humains sont prioritaires. Horus PC reste la solution de repli sans adversaire adapté."
+  },
+  "اختيار": {
+    "en": "Select",
+    "fr": "Sélectionner"
+  },
+  "بحث بالاسم أو المستوى": {
+    "en": "Search by name or level",
+    "fr": "Rechercher par nom ou niveau"
+  },
+  "متوسط للزوار": {
+    "en": "Medium for guests",
+    "fr": "Niveau moyen pour visiteurs"
+  },
+  "المحدد": {
+    "en": "Selected",
+    "fr": "Sélectionnés"
+  },
+  "تفعيل المحدد": {
+    "en": "Enable selected",
+    "fr": "Activer la sélection"
+  },
+  "إيقاف المحدد": {
+    "en": "Pause selected",
+    "fr": "Suspendre la sélection"
+  },
+  "مستوى المحدد": {
+    "en": "Selected bots level",
+    "fr": "Niveau de la sélection"
+  },
+  "تطبيق المستوى": {
+    "en": "Apply level",
+    "fr": "Appliquer le niveau"
+  },
+  "مسح الاختيار": {
+    "en": "Clear selection",
+    "fr": "Effacer la sélection"
+  },
+  "اختيار كل النتائج": {
+    "en": "Select all results",
+    "fr": "Sélectionner tous les résultats"
+  },
+  "حفظ": {
+    "en": "Save",
+    "fr": "Enregistrer"
+  },
+  "تقييم Glicko مستقل للموقع، يبدأ من 1200 ويتغير حسب نتيجة المباراة وتقييم الخصم ومدى استقرار التقييم. علامة ? تعني أقل من 10 مباريات مصنفة.": {
+    "en": "Independent Glicko rating starting at 1200. Changes depend on the result, opponent rating and rating confidence. ? means fewer than 10 rated games.",
+    "fr": "Classement Glicko propre au site, à partir de 1200. Il évolue selon le résultat, le classement adverse et sa fiabilité. ? indique moins de 10 parties classées."
+  },
+  "استسلام ملكي": {
+    "en": "Royal surrender",
+    "fr": "Reddition royale"
+  },
+  "سقطت الملكة": {
+    "en": "The queen has fallen",
+    "fr": "La reine est tombée"
+  },
+  "الملك والملكة يحتفلان بالنصر": {
+    "en": "The king and queen celebrate their victory",
+    "fr": "Le roi et la reine célèbrent leur victoire"
+  },
+  "انحناءة وراية استسلام": {
+    "en": "A bow and a flag of surrender",
+    "fr": "Une révérence et un drapeau de reddition"
+  },
+  "انحناءة بعد الهزيمة": {
+    "en": "A bow after defeat",
+    "fr": "Une révérence après la défaite"
+  },
+  "سقوط القطعة بعد أخذها من الرقعة": {
+    "en": "The captured piece falls",
+    "fr": "La pièce capturée tombe"
+  },
+  "مشهد أخذ القطعة": {
+    "en": "Captured-piece scene",
+    "fr": "Scène de capture de la pièce"
+  },
+  "أُخذ الملك": {
+    "en": "The king was captured",
+    "fr": "Le roi a été capturé"
+  },
+  "أُخذت الملكة": {
+    "en": "The queen was captured",
+    "fr": "La reine a été capturée"
+  },
+  "اختفاء القطعة بعد أخذها من الرقعة": {
+    "en": "The captured piece disappears in golden light",
+    "fr": "La pièce capturée disparaît dans une lumière dorée"
+  },
+  "أخذ القطعة من الرقعة": {
+    "en": "The piece is captured from the board",
+    "fr": "La pièce est capturée sur l’échiquier"
+  },
+  "مكتب حورس": {
+    "en": "Horus Office",
+    "fr": "Bureau d’Horus"
+  },
+  "حورس": {
+    "en": "Horus",
+    "fr": "Horus"
+  },
+  "أنوبيس": {
+    "en": "Anubis",
+    "fr": "Anubis"
+  },
+  "التشغيل": {
+    "en": "Operations",
+    "fr": "Exploitation"
+  },
+  "جودة البحث عن منافس": {
+    "en": "Matchmaking quality",
+    "fr": "Qualité du matchmaking"
+  },
+  "جاهز": {
+    "en": "Ready",
+    "fr": "Prêt"
+  },
+  "شغّال": {
+    "en": "Running",
+    "fr": "En cours"
+  },
+  "خلص": {
+    "en": "Done",
+    "fr": "Terminé"
+  },
+  "حصل خطأ": {
+    "en": "Error",
+    "fr": "Erreur"
+  },
+  "آخر 24 ساعة": {
+    "en": "Last 24 hours",
+    "fr": "Dernières 24 heures"
+  },
+  "آخر 7 أيام": {
+    "en": "Last 7 days",
+    "fr": "7 derniers jours"
+  },
+  "البيانات غير متاحة": {
+    "en": "Data unavailable",
+    "fr": "Données indisponibles"
+  },
+  "آخر تشغيل": {
+    "en": "Last run",
+    "fr": "Dernière exécution"
+  },
+  "فترة التقرير": {
+    "en": "Reporting period",
+    "fr": "Période du rapport"
+  },
+  "شغّل التقرير": {
+    "en": "Run report",
+    "fr": "Lancer le rapport"
+  },
+  "جاري إرسال الطلب…": {
+    "en": "Sending request…",
+    "fr": "Envoi de la demande…"
+  },
+  "تعذر تحميل تقرير المكتب": {
+    "en": "Could not load the office report.",
+    "fr": "Impossible de charger le rapport du bureau."
+  },
+  "تعذر تشغيل تقرير المكتب": {
+    "en": "Could not run the office report.",
+    "fr": "Impossible de lancer le rapport du bureau."
+  },
+  "تعذر حساب مؤشرات المهمة": {
+    "en": "Could not calculate these metrics.",
+    "fr": "Impossible de calculer ces indicateurs."
+  },
+  "افتح النتيجة": {
+    "en": "Open result",
+    "fr": "Afficher le résultat"
+  },
+  "الماتشات اللي بدأت": {
+    "en": "Games started",
+    "fr": "Parties commencées"
+  },
+  "جولات اللعب على السيرفر حسب توقيت أول نقلة مسجلة.": {
+    "en": "Server game rounds by the timestamp of the first recorded move.",
+    "fr": "Manches jouées sur le serveur, selon l’heure du premier coup enregistré."
+  },
+  "بشر ضد بشر": {
+    "en": "Human vs human",
+    "fr": "Humain contre humain"
+  },
+  "الجولات اللي كل المشاركين فيها بشر، بما فيها مباريات الفرق.": {
+    "en": "Rounds with only human participants, including team games.",
+    "fr": "Manches avec uniquement des joueurs humains, y compris en équipe."
+  },
+  "بشر ضد حسابات البوتات": {
+    "en": "Human vs bot account",
+    "fr": "Humain contre compte bot"
+  },
+  "الجولات بين لاعب بشري وحساب بوت.": {
+    "en": "Rounds between a human and a bot account.",
+    "fr": "Manches entre un joueur humain et un compte bot."
+  },
+  "بشر ضد Horus PC": {
+    "en": "Human vs Horus PC",
+    "fr": "Humain contre Horus PC"
+  },
+  "الجولات بين لاعب بشري وخصم Horus PC.": {
+    "en": "Rounds between a human and Horus PC.",
+    "fr": "Manches entre un joueur humain et Horus PC."
+  },
+  "بوت ضد بوت": {
+    "en": "Bot vs bot",
+    "fr": "Bot contre bot"
+  },
+  "الجولات بين حسابين من البوتات.": {
+    "en": "Rounds between two bot accounts.",
+    "fr": "Manches entre deux comptes bots."
+  },
+  "بحث انتهى من غير خصم": {
+    "en": "Searches ended without an opponent",
+    "fr": "Recherches terminées sans adversaire"
+  },
+  "مجموع الإلغاءات وانتهاء المهلة والبحث اللي اتساب، حسب توقيت الإغلاق المسجل.": {
+    "en": "Cancellations, timeouts and abandoned searches by recorded close time.",
+    "fr": "Annulations, délais expirés et abandons, selon l’heure de clôture enregistrée."
+  },
+  "إلغاء يدوي": {
+    "en": "Manually cancelled",
+    "fr": "Annulations manuelles"
+  },
+  "اللاعب ألغى البحث قبل تعيين خصم.": {
+    "en": "The player cancelled before an opponent was assigned.",
+    "fr": "Le joueur a annulé avant l’attribution d’un adversaire."
+  },
+  "انتهاء المهلة": {
+    "en": "Timed out",
+    "fr": "Délais expirés"
+  },
+  "السيرفر سجّل انتهاء مهلة البحث بدون خصم.": {
+    "en": "The server recorded that the search timed out without an opponent.",
+    "fr": "Le serveur a enregistré l’expiration de la recherche sans adversaire."
+  },
+  "بحث اتساب": {
+    "en": "Abandoned",
+    "fr": "Abandons"
+  },
+  "البحث اختفى من الطابور أو توقف تحديثه قبل تسجيل إلغاء أو مطابقة.": {
+    "en": "The search left the queue or stopped updating before a cancellation or match was recorded.",
+    "fr": "La recherche a quitté la file ou a cessé d’être actualisée avant une annulation ou une attribution."
+  },
+  "جولات من غير توقيت لأول نقلة، خارج الإجمالي": {
+    "en": "Rounds excluded because the first move has no timestamp",
+    "fr": "Manches exclues faute d’horodatage du premier coup"
+  },
+  "أول توقيت متاح للأوضاع الخاصة في الفترة": {
+    "en": "First recorded move for a special mode in this period",
+    "fr": "Premier coup enregistré en mode spécial sur cette période"
+  },
+  "وسيط انتظار الضيوف": {
+    "en": "Median guest wait",
+    "fr": "Attente médiane des invités"
+  },
+  "الوقت من بدء البحث لحد تعيين الخصم، للمطابقات الناجحة فقط. نصف العينة انتظر المدة دي أو أقل.": {
+    "en": "Time from search start to opponent assignment, for successful matches. Half the sample waited this long or less.",
+    "fr": "Temps entre le début de la recherche et l’attribution d’un adversaire. La moitié des recherches abouties ont duré ce temps ou moins."
+  },
+  "انتظار الضيوف P95": {
+    "en": "P95 guest wait",
+    "fr": "Attente des invités au 95e centile"
+  },
+  "٩٥٪ على الأقل من العينة انتظروا المدة دي أو أقل.": {
+    "en": "At least 95% of the sample waited this long or less.",
+    "fr": "Au moins 95 % de l’échantillon a attendu ce temps ou moins."
+  },
+  "حجم عينة الانتظار": {
+    "en": "Wait sample size",
+    "fr": "Taille de l’échantillon"
+  },
+  "عمليات بحث الضيوف الناجحة اللي لها وقت بداية ومطابقة صالحين.": {
+    "en": "Successful guest searches with valid start and match timestamps.",
+    "fr": "Recherches abouties des invités avec des horodatages valides."
+  },
+  "تكرار نفس البوت 3 مرات متتالية": {
+    "en": "Same bot 3 times in a row",
+    "fr": "Même bot 3 fois de suite"
+  },
+  "كل سلسلة من 3 مطابقات متتالية أو أكتر لنفس معرّف الضيف ونفس حساب البوت تتحسب مرة واحدة.": {
+    "en": "Each streak of at least 3 consecutive pairings between the same guest ID and bot account counts once.",
+    "fr": "Chaque série d’au moins 3 appariements consécutifs entre le même identifiant invité et le même compte bot compte une fois."
+  },
+  "مطابقات كمبيوتر من غير معرّف بوت مؤكد": {
+    "en": "Computer matches without a confirmed bot ID",
+    "fr": "Matchs contre un ordinateur sans identifiant de bot confirmé"
+  },
+  "سجل البحث متاح من": {
+    "en": "Search tracking since",
+    "fr": "Suivi des recherches depuis"
+  },
+  "تحليل مجاني بلا حدود": {
+    "en": "Free unlimited analysis",
+    "fr": "Analyse gratuite et illimitée"
+  },
+  "التحليل مجاني وبلا حدود لكل الأعضاء المسجّلين.": {
+    "en": "Free unlimited analysis for all registered members.",
+    "fr": "Analyse gratuite et illimitée pour tous les membres inscrits."
+  },
+  "جاري تحميل التحليل…": {
+    "en": "Loading analysis…",
+    "fr": "Chargement de l’analyse…"
+  },
+  "خطط العضوية": {
+    "en": "Membership plans",
+    "fr": "Formules d’adhésion"
+  },
+  "تمثال الفوز يظهر جنب الاسم لمدة ٣٠ يوم افتراضيا.": {
+    "en": "The winner’s emblem appears next to their name for 30 days by default.",
+    "fr": "Le trophée apparaît à côté du nom du gagnant pendant 30 jours par défaut."
+  },
+  "تحليلات بلا حدود": {
+    "en": "Unlimited analyses",
+    "fr": "Analyses illimitées"
   }
 }

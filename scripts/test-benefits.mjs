@@ -14,7 +14,7 @@ try{
  globalThis.__platformTest={env:{DB:db,BUCKET:bucket,SITE_ADMIN_EMAIL:'owner@example.test'},user:()=>context.getStore()||null};
  writeFileSync(join(temp,'env.mjs'),'export const env=globalThis.__platformTest.env;');mkdirSync(join(temp,'app'),{recursive:true});writeFileSync(join(temp,'app/chatgpt-auth.mjs'),'export async function getChatGPTUser(){return globalThis.__platformTest.user()}');
  writeFileSync(join(temp,'app/player-auth.mjs'),"export async function getPlayerUser(){const u=globalThis.__platformTest.user();return u?{...u,provider:u.provider||'chatgpt'}:null}");
- const files=['lib/bot-playing','lib/bot-identities','lib/bot-pool','lib/usage','lib/game-review','lib/benefits','app/api/game-review/route','app/api/benefits/route','app/api/winner-badges/route','app/api/admin-benefits/route','lib/preferences','lib/broadcast','lib/room-maintenance','lib/pending-games','lib/game-notices','app/api/avatar/route','lib/profile-matches','lib/pc-match','lib/rewards','lib/benefits','lib/winner-emblems','lib/title-catalog','lib/benefit-catalog','lib/reward-catalog','app/api/rewards/route','app/api/admin-notifications/route','app/api/notification-inbox/route','lib/email','lib/email-content','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/live/route','app/api/watch/route','app/api/maintenance/route','app/api/tournaments/route','app/api/account/route','app/api/notifications/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin/route','app/api/game/route'];
+ const files=['app/api/admin-console/route','lib/bot-playing','lib/bot-identities','lib/bot-pool','lib/usage','lib/game-review','lib/benefits','app/api/game-review/route','app/api/benefits/route','app/api/winner-badges/route','app/api/admin-benefits/route','lib/preferences','lib/broadcast','lib/room-maintenance','lib/pending-games','lib/game-notices','app/api/avatar/route','lib/profile-matches','lib/pc-match','lib/rewards','lib/benefits','lib/winner-emblems','lib/title-catalog','lib/review-appearance','lib/benefit-catalog','lib/reward-catalog','app/api/rewards/route','app/api/admin-notifications/route','app/api/notification-inbox/route','lib/email','lib/email-content','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/direct-messages','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/live/route','app/api/watch/route','app/api/maintenance/route','app/api/tournaments/route','app/api/account/route','app/api/notifications/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin/route','app/api/game/route'];
  for(const file of files){let s=readFileSync(file+'.ts','utf8').replace(/from ['"](\.{1,2}\/[^'"]+)['"]/g,(_,p)=>`from '${p.replace(/\.ts$/,'')}.mjs'`).replace(/from 'cloudflare:workers'/g,`from '${pathToFileURL(join(temp,'env.mjs'))}'`);const out=join(temp,file+'.mjs');mkdirSync(dirname(out),{recursive:true});writeFileSync(out,ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText)}
  const module=async p=>import(pathToFileURL(join(temp,p+'.mjs'))),social=await module('app/api/social/route'),profile=await module('app/api/profile/route'),queue=await module('app/api/matchmaking/route'),chat=await module('app/api/chat/route'),admin=await module('app/api/admin/route'),game=await module('app/api/game/route');
  const user=id=>id?{userId:id,email:id==='owner'?'owner@example.test':id+'@example.test',fullName:id}:null;
@@ -23,7 +23,20 @@ try{
 
  const manage=await module('app/api/admin-benefits/route'),equip=await module('app/api/benefits/route'),review=await module('app/api/game-review/route');
  const {benefits}=await module('lib/benefits'),{defaultPolicy,validatePolicy}=await module('lib/benefit-catalog'),{validateRewards}=await module('lib/reward-catalog');
- for(const id of ['owner','alice','bob','staff']){sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run(id,id,Date.now());sqlite.prepare('INSERT INTO social_profiles(user_id,public_id,friend_code) VALUES(?,?,?)').run(id,id+'-public',id==='alice'?'ABC234':id==='bob'?'BCD234':id==='staff'?'CDE234':'DEF234')}
+ for(const id of ['owner','alice','bob','staff']){sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run(id,id,Date.now()-60000);sqlite.prepare('INSERT INTO social_profiles(user_id,public_id,friend_code) VALUES(?,?,?)').run(id,id+'-public',id==='alice'?'ABC234':id==='bob'?'BCD234':id==='staff'?'CDE234':'DEF234')}
+ // Bot service profiles must not appear as human memberships, even with a human name.
+ const botCases=[['pharchess-bot:001','BOT234'],['service-computer','BOT235'],['pharchess-bot:unregistered','BOT236']];
+ for(const [uid,code] of botCases){sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run(uid,'alice',Date.now());sqlite.prepare('INSERT INTO social_profiles(user_id,public_id,friend_code,seen) VALUES(?,?,?,?)').run(uid,crypto.randomUUID(),code,Date.now());if(uid!=='pharchess-bot:unregistered')sqlite.prepare('INSERT INTO bot_players(user_id,strength,enabled) VALUES(?,?,?)').run(uid,1200,uid==='service-computer'?0:1)}
+ const consoleApi=await module('app/api/admin-console/route');
+ const consoleGet=async suffix=>data(await call(consoleApi,'owner',undefined,'https://site.test/api/admin-console?'+suffix));
+ const humans=await consoleGet('tab=players');assert.equal(humans.status,200);assert.equal(humans.total,4);assert.equal(humans.players.length,4);
+ const named=await consoleGet('tab=players&q=alice');assert.equal(named.total,1);assert.equal(named.players[0].name,'alice','real player sharing a bot name stays visible');
+ const humanOverview=await consoleGet('tab=overview');assert.equal(humanOverview.status,200);assert.equal(humanOverview.totals.players,4);assert.equal(humanOverview.totals.new_players,4);assert.equal(humanOverview.totals.online,0);
+ const exported=await (await call(consoleApi,'owner',undefined,'https://site.test/api/admin-console?tab=players&export=csv')).text();assert.equal(exported.trim().split('\n').length,5);
+ for(const [uid,code] of botCases){const bot=sqlite.prepare('SELECT public_id FROM social_profiles WHERE user_id=?').get(uid);assert(!exported.includes(bot.public_id));assert.equal((await consoleGet('tab=player&id='+bot.public_id)).status,404);for(const identifier of [code,bot.public_id]){assert.equal((await call(manage,'owner',undefined,'https://site.test/api/admin-benefits?player='+identifier)).status,404);assert.equal((await call(manage,'owner',{action:'membership',player:identifier,tier:'silver',reason:'Test filter'})).status,404)}}
+ assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM bot_players').get().n,2,'filtering preserves service accounts');
+ console.log('PASS: human-only admin list, search, counts, CSV and membership lookups; disabled and unregistered service bots excluded without hiding a human with the same name.');
+ sqlite.prepare('UPDATE player_profiles SET created=? WHERE user_id=?').run(Date.parse('2026-11-15T00:00:00Z'),'alice');
  const changeBenefits=(body,id='owner')=>call(manage,id,{reason:'Test entitlement',player:'ABC234',...body}).then(data);
  const read=async id=>data(await call(equip,id));
  const pgn=n=>`[Event "Benefits ${n}"]\n[Result "1-0"]\n\n1. e4 e5 1-0`;
@@ -33,28 +46,91 @@ try{
  sqlite.prepare('UPDATE admin_members SET permissions=? WHERE user_id=?').run('["benefits"]','staff');assert.equal((await call(manage,'staff',undefined,'https://site.test/api/admin-benefits')).status,200);
  let policy=structuredClone(defaultPolicy);policy.tiers[0].daily=1;policy.sets.sculpted={mode:'members',tiers:['silver']};policy.sets.ramesside={mode:'reward',tiers:[]};
  assert.equal((await changeBenefits({action:'policy',policy})).status,200);
+ assert((await read(null)).available.includes('classic'),'visitors can select the classic set');
+ assert((await read('alice')).available.includes('classic'),'free members can select the classic set');
+ assert.equal((await call(equip,'alice',{set:'classic'})).status,200);
+ assert.equal((await read('alice')).activeSet,'classic');
  assert.equal((await read('alice')).tier.daily,1);assert(!(await read('alice')).available.includes('sculpted'));
  assert.equal((await call(equip,'alice',{set:'sculpted'})).status,403,'locked sets enforced by server');
  assert.equal((await changeBenefits({action:'membership',tier:'silver',expires:Date.now()+60000})).status,200);
+ assert((await read('alice')).available.includes('classic'),'paid members can select the classic set');
  assert.equal((await read('alice')).tier.daily,10);assert((await read('alice')).available.includes('sculpted'));
  assert.equal((await call(equip,'alice',{set:'sculpted'})).status,200);
  sqlite.prepare('UPDATE player_memberships SET expires=1 WHERE user_id=?').run('alice');assert.equal((await read('alice')).tier.id,'free');assert.equal((await read('alice')).activeSet,'','expired membership unequips locked set');
  assert.equal((await changeBenefits({action:'grant',kind:'pieces',set:'ramesside'})).status,200);assert((await read('alice')).available.includes('ramesside'));assert.equal((await call(equip,'alice',{set:'ramesside'})).status,200);
  const pieceGrant=(await read('alice')).grants.find(g=>g.kind==='pieces');assert.equal((await changeBenefits({action:'revoke',id:pieceGrant.id})).status,200);assert(!(await read('alice')).available.includes('ramesside'));assert.equal((await read('alice')).activeSet,'');
  assert.equal((await changeBenefits({action:'grant',kind:'analysis',amount:2})).status,200);assert.equal((await read('alice')).bonus,2);
- const parallel=await Promise.all(Array.from({length:6},(_,i)=>analyze(i)));assert.equal(parallel.filter(r=>r.status===200).length,3);assert.equal(parallel.filter(r=>r.status===429).length,3,'daily + bonus atomic across simultaneous requests');
- const daily=parallel.find(r=>r.status===200),extra=parallel.filter(r=>r.status===200)[1];assert.equal((await read('alice')).bonus,0);assert.equal((await read('bob')).bonus,0);
- assert.equal((await call(review,'bob',{action:'release',id:extra.id,lease:extra.lease})).status,200);assert.equal((await read('alice')).bonus,0,'another account cannot refund');
- await call(review,'alice',{action:'release',id:extra.id,lease:extra.lease});assert.equal((await read('alice')).bonus,1,'failed bonus analysis refunds credit');assert.equal((await analyze(7)).status,200);
- const credit=(await read('alice')).grants.find(g=>g.kind==='analysis');await changeBenefits({action:'revoke',id:credit.id});assert.equal((await read('alice')).bonus,0);assert.equal((await analyze(8)).status,429);
- await call(review,'alice',{action:'release',id:daily.id,lease:daily.lease});assert.equal((await analyze(9)).status,200,'daily slot refunded separately');
- await changeBenefits({action:'grant',kind:'analysis',amount:7,expires:Date.now()+60000});sqlite.prepare("UPDATE benefit_grants SET expires=1 WHERE user_id='alice' AND revoked=0 AND kind='analysis'").run();assert.equal((await read('alice')).bonus,0,'expired grants excluded');
- policy.tiers[0].daily=0;await changeBenefits({action:'policy',policy});assert.equal((await analyze(10)).status,429,'zero daily limit supported');
+ const parallel=await Promise.all(Array.from({length:6},(_,i)=>analyze(i)));
+ assert(parallel.every(r=>r.status===200),'membership quotas do not cap reviews');
+ assert.equal((await read('alice')).bonus,2,'unlimited analyses leave historical grants intact');
+ assert.equal((await read('bob')).bonus,0);
+ const credit=(await read('alice')).grants.find(g=>g.kind==='analysis');
+ await changeBenefits({action:'revoke',id:credit.id});
+ assert.equal((await read('alice')).bonus,0);
+ await changeBenefits({action:'grant',kind:'analysis',amount:7,expires:Date.now()+60000});
+ sqlite.prepare("UPDATE benefit_grants SET expires=1 WHERE user_id='alice' AND revoked=0 AND kind='analysis'").run();
+ assert.equal((await read('alice')).bonus,0,'expired grants excluded');
+ policy.tiers[0].daily=0;await changeBenefits({action:'policy',policy});
+ assert.equal((await analyze(10)).status,200,'a legacy zero quota does not block registered members');
  assert.throws(()=>validatePolicy({...policy,sets:Object.fromEntries(Object.keys(policy.sets).map(id=>[id,{mode:'disabled',tiers:[]}]))}));
  assert.throws(()=>validatePolicy({...policy,tiers:[{id:'free',name:'free',daily:-1}]}));
  assert.equal(validateRewards([{rank:1,title:'pharaoh',skin:'classic',analysisCredits:8}])[0].analysisCredits,8);assert.throws(()=>validateRewards([{rank:1,title:'pharaoh',skin:'classic',analysisCredits:-1}]));
  assert(sqlite.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action LIKE 'benefit-%'").get().n>=8);
- console.log('PASS: membership policies, delegated permission checks, expired membership fallback, locked-set enforcement, grants/revocation/expiry, zero quotas, concurrent daily + bonus reservations, isolated refunds and audit.');
+ console.log('PASS: membership policies, delegated permission checks, expired membership fallback, locked-set enforcement, grants/revocation/expiry, unlimited analyses, historical grant preservation and audit.');
+ const appearancePolicy=structuredClone(policy);
+ appearancePolicy.appearance={visitor:'ottoman',signup:'classic'};
+ appearancePolicy.sets.ottoman={mode:'members',tiers:['silver'],visitors:true};
+ appearancePolicy.boards.blue={mode:'members',tiers:['silver'],visitors:false};
+ appearancePolicy.boards.ivory={mode:'disabled',tiers:[]};
+ const first=Date.now()-2000,realNow=Date.now;
+ const saveAppearance=async (policy,now)=>{
+  Date.now=()=>now;
+  try{return await changeBenefits({action:'policy',policy})}finally{Date.now=realNow}
+ };
+ assert.equal((await saveAppearance(appearancePolicy,first)).status,200);
+ assert.equal((await read(null)).defaultSet,'ottoman');
+ assert(!(await read(null)).availableBoards.includes('blue'));
+ assert(!(await read(null)).availableBoards.includes('ivory'));
+ assert.equal((await read('bob')).defaultSet,null,'existing accounts keep their original default');
+ sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run('new-player','new player',first+1);
+ assert.equal((await read('new-player')).defaultSet,'classic');
+ assert(!(await read('new-player')).available.includes('ottoman'));
+ assert.equal((await call(equip,'new-player',{set:'ottoman'})).status,403);
+ assert.equal((await call(equip,'new-player',{set:'egyptian'})).status,200);
+ assert.equal((await read('new-player')).activeSet,'egyptian');
+ assert.equal((await changeBenefits({action:'membership',tier:'silver'})).status,200);
+ assert((await read('alice')).availableBoards.includes('blue'));
+ assert((await read('alice')).available.includes('ottoman'));
+ const nextAppearance={...appearancePolicy,appearance:{visitor:'ottoman',signup:'egyptian'}};
+ assert.equal((await saveAppearance(nextAppearance,first+2)).status,200);
+ sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run('later-player','later player',first+3);
+ assert.equal((await read('later-player')).defaultSet,'egyptian');
+ assert.equal((await read('new-player')).defaultSet,'classic','later policy changes cannot rewrite signup defaults');
+ assert.equal((await changeBenefits({action:'policy',policy:{...appearancePolicy,appearance:{visitor:'classic',signup:'ottoman'}}})).status,400);
+ assert.equal((await changeBenefits({action:'policy',policy})).status,200);
+ assert.equal((await changeBenefits({action:'membership',tier:'free'})).status,200);
+ console.log('PASS: independent visitor and signup defaults, persisted signup history, player override, per-membership board and piece access, and locked default validation.');
+ const signupOffer={enabled:true,daily:16,startsOn:'2026-11-16',endsOn:'2026-11-17'};
+ const now=Date.parse('2026-11-17T22:59:59Z');
+ const applyOffer=(offer,id='owner')=>changeBenefits({action:'signup-offer',offer},id);
+ assert.equal((await applyOffer(signupOffer,'bob')).status,403);
+ assert.equal((await applyOffer({...signupOffer,startsOn:'2026-11-31'})).status,400);
+ assert.equal((await applyOffer({...signupOffer,endsOn:'2026-11-15'})).status,400);
+ assert.deepEqual((await applyOffer(signupOffer,'staff')).signupOffer,signupOffer);
+ assert.deepEqual((await data(await call(manage,'owner',undefined,'https://site.test/api/admin-benefits'))).signupOffer,signupOffer);
+ sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run('offer-new','New',Date.parse('2026-11-15T23:00:00Z'));
+ sqlite.prepare('INSERT INTO player_profiles VALUES(?,?,?)').run('offer-old','Old',Date.parse('2026-11-15T22:59:59Z'));
+ const {publicSignupDaily}=await module('lib/benefits');
+ assert.equal(await publicSignupDaily(db,now),16);
+ assert.equal((await benefits(db,'offer-new',now)).tier.daily,16);
+ assert.equal((await benefits(db,'offer-old',now)).tier.daily,0);
+ assert.equal((await benefits(db,'offer-new',now+1000)).tier.daily,0,'ends at midnight Brussels time');
+ assert.equal(await publicSignupDaily(db,now+1000),null);
+ assert.equal((await applyOffer({...signupOffer,enabled:false})).status,200);
+ assert.equal(await publicSignupDaily(db,now),null);
+ assert.equal((await benefits(db,'offer-new',now)).tier.daily,0);
+ assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM admin_audit WHERE action='benefit-signup-offer'").get().n,2);
+ console.log('PASS: independent signup offer controls, permission checks, Brussels dates, public value and audit.');
  const rewardsApi=await module('app/api/rewards/route'),publicBadges=await module('app/api/winner-badges/route'),{inventory}=await module('lib/rewards'),emblems=await module('lib/winner-emblems');
  const start=Date.now(),sample={id:'winner',rank:2,name:'Open tournament',finished:start,emblem:'nefertiti'};
  assert.equal(emblems.rewardEmblem(sample,start).metal,'silver');assert.equal(emblems.rewardEmblem(sample,start).expires,start+30*86400000);assert(emblems.rewardEmblem(sample,start+30*86400000-1));assert.equal(emblems.rewardEmblem(sample,start+30*86400000),null,'exact 30-day expiry');assert.equal(emblems.rewardEmblem({...sample,emblem:'none'},start),null);assert.equal(emblems.rewardEmblem({...sample,finished:0},start),null);
@@ -83,7 +159,7 @@ try{
  await changeBenefits({action:'grant',kind:'title',title:definition.id,days:2});assert((await inventory(db,'alice')).activeTitleAward);created=await changeBenefits({action:'title-delete',revision:catalog.revision,id:definition.id});assert.equal(created.status,200);assert.equal((await inventory(db,'alice')).activeTitleAward,null,'deleted titles disappear from existing holders');assert.equal((await changeBenefits({action:'grant',kind:'title',title:definition.id,days:2})).status,400,'deleted titles cannot be granted');
  await changeBenefits({action:'grant',player:'BCD234',kind:'pieces',set:'theban',days:2});const finite=(await benefits(db,'bob')).grants.find(g=>g.kind==='pieces');assert(finite.expires>Date.now()+1.99*86400000);assert((await benefits(db,'bob')).available.includes('theban'));assert(!(await benefits(db,'bob',finite.expires)).available.includes('theban'),'temporary pieces expire');
  const {pieceSets,canonicalSet,migratePolicy}=await module('lib/benefit-catalog');assert(!pieceSets.some(s=>['gold','lapis','bronze'].includes(s.id)));assert(pieceSets.some(s=>s.id==='ramesside')&&pieceSets.some(s=>s.id==='amarna')&&pieceSets.some(s=>s.id==='theban'));assert.equal(canonicalSet('gold'),'ramesside');assert.equal(migratePolicy({...policy,sets:{...policy.sets,ramesside:undefined,gold:{mode:'members',tiers:['silver']}}}).sets.ramesside.mode,'members');
- const atlas=JSON.parse(readFileSync('data/dynasty-atlases.json','utf8'));for(const set of ['ramesside','amarna','theban']){assert.equal(atlas[set].boxes.length,2);for(const row of atlas[set].boxes){assert.equal(row.length,6);for(const [x,y,w,h] of row){assert(x>=0&&y>=0&&w>50&&h>50);assert(x+w<=atlas[set].width&&y+h<=atlas[set].height)}}assert(readFileSync('public'+atlas[set].src).length>100000)}
- console.log('PASS: editable multilingual title catalog, stale-edit guard, grants to non-winners, active-title ownership, expiry, rename/delete/revoke, temporary pieces, legacy-set conversion and three distinct complete 12-sprite atlases.');
+ const atlas=JSON.parse(readFileSync('data/dynasty-atlases.json','utf8'));for(const set of ['ramesside','amarna','theban','ottoman']){assert.equal(atlas[set].boxes.length,2);for(const row of atlas[set].boxes){assert.equal(row.length,6);for(const [x,y,w,h] of row){assert(x>=0&&y>=0&&w>50&&h>50);assert(x+w<=atlas[set].width&&y+h<=atlas[set].height)}}assert(readFileSync('public'+atlas[set].src).length>100000)}
+ console.log('PASS: editable multilingual title catalog, stale-edit guard, grants to non-winners, active-title ownership, expiry, rename/delete/revoke, temporary pieces, legacy-set conversion and four distinct complete 12-sprite atlases.');
  sqlite.close();
 }finally{rmSync(temp,{recursive:true,force:true});delete globalThis.__platformTest}

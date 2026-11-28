@@ -1,5 +1,5 @@
 import {searchMatched} from './usage';
-import {randomColor,newClock,type Room,hash} from './game';
+import {randomColor,newClock,type Room,hash,isGuestPlayer} from './game';
 import {pairEligible,type Database} from './community';
 export type QueueEntry={user_id:string;display_name:string;seconds:number;increment:number;rating:number;created:number;seen:number;room_id:string|null;flexible?:number};
 export async function matchPlayer(db:Database,userId:string,now=Date.now()){
@@ -13,7 +13,8 @@ export async function matchPlayer(db:Database,userId:string,now=Date.now()){
 }
 async function commitPair(db:Database,me:QueueEntry,other:QueueEntry,now:number,offer?:Offer){
  const id=crypto.randomUUID().replaceAll('-','').slice(0,12),white=randomColor()==='w'?me:other,black=white===me?other:me;
- const room:Room={id,names:{w:white.display_name,b:black.display_name},secrets:{w:await hash(crypto.randomUUID()),b:await hash(crypto.randomUUID())},historyTimes:[],history:[],created:now,updated:now,ended:null,draw:null,rematch:[],clock:newClock(offer?.seconds??me.seconds,offer?.increment??me.increment),round:1,disconnectEnabled:true,presenceStarted:now,ratingEnabled:true,rated:(offer?.seconds??me.seconds)>0&&await pairEligible(db,me.user_id,other.user_id)};
+ const guestMatch=isGuestPlayer(me.user_id)||isGuestPlayer(other.user_id);
+ const room:Room={id,guestMatch,names:{w:white.display_name,b:black.display_name},secrets:{w:await hash(crypto.randomUUID()),b:await hash(crypto.randomUUID())},historyTimes:[],history:[],created:now,updated:now,ended:null,draw:null,rematch:[],clock:newClock(offer?.seconds??me.seconds,offer?.increment??me.increment),round:1,disconnectEnabled:true,presenceStarted:now,ratingEnabled:!guestMatch,rated:!guestMatch&&(offer?.seconds??me.seconds)>0&&await pairEligible(db,me.user_id,other.user_id)};
  // The match clock starts only after the first legal move.
  
  const offerGuard=offer?"EXISTS(SELECT 1 FROM match_offers WHERE id=? AND status='pending' AND a_accepted=1 AND b_accepted=1 AND expires>?)":"NOT EXISTS(SELECT 1 FROM match_offers WHERE status='pending' AND expires>? AND (a=? AND a_started=? OR b=? AND b_started=? OR a=? AND a_started=? OR b=? AND b_started=?))";

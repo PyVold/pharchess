@@ -14,14 +14,14 @@ try{
  globalThis.__platformTest={env:{DB:db,BUCKET:bucket,SITE_ADMIN_EMAIL:'owner@example.test'},user:()=>context.getStore()||null};
  writeFileSync(join(temp,'env.mjs'),'export const env=globalThis.__platformTest.env;');mkdirSync(join(temp,'app'),{recursive:true});writeFileSync(join(temp,'app/chatgpt-auth.mjs'),'export async function getChatGPTUser(){return globalThis.__platformTest.user()}');
  writeFileSync(join(temp,'app/player-auth.mjs'),"export async function getPlayerUser(){const u=globalThis.__platformTest.user();return u?{...u,provider:u.provider||'chatgpt'}:null}");
- const files=['lib/bot-playing','lib/bot-identities','lib/bot-pool','lib/usage','lib/game-review','app/api/admin-benefits/route','lib/preferences','lib/broadcast','lib/room-maintenance','lib/pending-games','lib/game-notices','app/api/avatar/route','lib/profile-matches','lib/pc-match','lib/rewards','lib/benefits','lib/winner-emblems','lib/title-catalog','lib/benefit-catalog','lib/reward-catalog','app/api/rewards/route','app/api/admin-notifications/route','app/api/notification-inbox/route','lib/email','lib/email-content','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/live/route','app/api/watch/route','app/api/maintenance/route','app/api/tournaments/route','app/api/account/route','app/api/notifications/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin/route','app/api/game/route'];
+ const files=['lib/bot-playing','lib/bot-identities','lib/bot-pool','lib/usage','lib/game-review','app/api/admin-benefits/route','lib/preferences','lib/broadcast','lib/room-maintenance','lib/pending-games','lib/game-notices','app/api/avatar/route','lib/profile-matches','lib/pc-match','lib/rewards','lib/benefits','lib/winner-emblems','lib/title-catalog','lib/review-appearance','lib/benefit-catalog','lib/reward-catalog','app/api/rewards/route','app/api/admin-notifications/route','app/api/notification-inbox/route','lib/email','lib/email-content','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/direct-messages','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/live/route','app/api/lobby/route','app/api/watch/route','app/api/maintenance/route','app/api/tournaments/route','app/api/account/route','app/api/notifications/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin/route','app/api/game/route'];
  for(const file of files){let s=readFileSync(file+'.ts','utf8').replace(/from ['"](\.{1,2}\/[^'"]+)['"]/g,(_,p)=>`from '${p.replace(/\.ts$/,'')}.mjs'`).replace(/from 'cloudflare:workers'/g,`from '${pathToFileURL(join(temp,'env.mjs'))}'`);const out=join(temp,file+'.mjs');mkdirSync(dirname(out),{recursive:true});writeFileSync(out,ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText)}
  const module=async p=>import(pathToFileURL(join(temp,p+'.mjs'))),social=await module('app/api/social/route'),profile=await module('app/api/profile/route'),queue=await module('app/api/matchmaking/route'),chat=await module('app/api/chat/route'),admin=await module('app/api/admin/route'),game=await module('app/api/game/route');
  const user=id=>id?{userId:id,email:id==='owner'?'owner@example.test':id+'@example.test',fullName:id}:null;
  async function call(route,id,body,url='https://site.test/api/test'){return context.run(user(id),()=>body===undefined?route.GET(new Request(url)):route.POST(new Request(url,{method:'POST',headers:{Origin:'https://site.test'},body:JSON.stringify(route===game?{presence:true,...body}:body)})))}
  const data=async r=>({status:r.status,...await r.json()});
 
- const tours=await module('app/api/tournaments/route'),{syncTournament}=await module('lib/tournaments'),{standings,circlePairs,swissPairs,validateTour}=await module('lib/tournament-engine');
+ const tours=await module('app/api/tournaments/route'),{syncTournament,runTournamentMaintenance}=await module('lib/tournaments'),{standings,circlePairs,swissPairs,validateTour,tournamentAttendanceGrace}=await module('lib/tournament-engine');
  const labels=JSON.parse(readFileSync('components/tournament-text.json','utf8'));for(const [key,value] of Object.entries(labels))assert(Array.isArray(value)&&value.length===3&&value.every(s=>typeof s==='string'&&s.trim()),'Missing tournament translation: '+key);
  const {spectatorState}=await module('lib/spectator');
  const delayedRoom={id:'delayed-test',names:{w:'White',b:'Black'},secrets:{w:'hidden',b:'hidden'},history:['e4','e5'],historyTimes:[2000,4000],created:1000,updated:5000,ended:'white-win-resign',draw:'b',rematch:['w'],sceneUntil:9000,spectatorDelayMs:3000,clock:{initialMs:60000,remaining:{w:50000,b:50000},since:4000}};
@@ -72,7 +72,108 @@ try{
 
  const capped=await create('arena',{maxPlayers:2});await act(capped,'publish');const joined=await Promise.all(['e1','e2','e3','e4'].map(uid=>act(capped,'join',{},uid)));assert(joined.every(r=>r.status===200),JSON.stringify(joined));let cappedState=state(capped);assert.equal(cappedState.entries.filter(e=>e.status==='registered').length,2);assert.equal(cappedState.entries.filter(e=>e.status==='waitlist').length,2);const first=cappedState.entries.find(e=>e.status==='registered').uid;await act(capped,'withdraw',{},first);assert.equal(state(capped).entries.filter(e=>e.status==='registered').length,2,'waitlist fills a vacant slot');await act(capped,'cancel',{reason:'test cleanup'});
  const race=await create('swiss',{rounds:1});await act(race,'publish');for(const uid of ['r1','r2','r3','r4'])await act(race,'join',{},uid);const starts=await Promise.all([act(race,'start'),act(race,'start')]);assert(starts.some(r=>r.status===200));await Promise.all([view(race),view(race)]);assert.equal(sqlite.prepare("SELECT COUNT(*) n FROM rooms WHERE json_extract(state,'$.tournamentId')=?").get(race).n,2,'concurrent starts do not duplicate games');await act(race,'cancel',{reason:'test cleanup'});
- const noshow=await create('arena');await act(noshow,'publish');for(const uid of ['n1','n2'])await act(noshow,'join',{},uid);await act(noshow,'start');let noRow=sqlite.prepare('SELECT id,state,version FROM tournaments WHERE id=?').get(noshow),noState=JSON.parse(noRow.state);await syncTournament(db,noRow,noState.startedAt+noState.settings.arrivalSeconds*1000+1);assert.equal(state(noshow).fixtures[0].reason,'no-show-both');assert(state(noshow).fixtures[0].noPoints);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM match_results WHERE room_id=?').get(state(noshow).fixtures[0].room).n,0,'double no-show does not change Elo');await act(noshow,'cancel',{reason:'test cleanup'});
+ sqlite.prepare("DELETE FROM request_limits WHERE id LIKE 'tournament:%'").run();
+ const getTourRow=id=>sqlite.prepare('SELECT id,state,version FROM tournaments WHERE id=?').get(id);
+ const setStart=(id,startAt)=>sqlite.prepare('UPDATE tournaments SET state=? WHERE id=?').run(JSON.stringify({...state(id),startAt}),id);
+ async function at(now,run){const actual=Date.now;Date.now=()=>now;try{return await run()}finally{Date.now=actual}}
+ const scheduled=await create('swiss',{rounds:1,checkinMinutes:15});await act(scheduled,'publish');
+ for(const uid of ['scheduled1','scheduled2']){assert.equal((await act(scheduled,'join',{},uid)).status,200);assert.equal((await act(scheduled,'checkin',{},uid)).status,200)}
+ const scheduledAt=state(scheduled).startAt;
+ await syncTournament(db,getTourRow(scheduled),scheduledAt-1);
+ assert.equal(state(scheduled).status,'open','stays open before the scheduled time');
+ sqlite.prepare("DELETE FROM platform_settings WHERE key='maintenance_tournaments_cursor'").run();
+ await at(scheduledAt,()=>runTournamentMaintenance(globalThis.__platformTest.env.DB,globalThis.__platformTest.env,true));
+ const scheduledState=state(scheduled);
+ assert.equal(scheduledState.status,'running');assert.equal(scheduledState.round,1);
+ const scheduledGame=scheduledState.fixtures.find(f=>f.room);
+ assert.equal((await view(scheduled,scheduledGame.w)).myRoom,scheduledGame.room);
+ assert.equal((await view(scheduled,scheduledGame.b)).myRoom,scheduledGame.room);
+ await at(scheduledAt+1000,async()=>{
+  const loaded=await data(await call(game,scheduledGame.w,{action:'identify',room:scheduledGame.room}));
+  assert.equal(loaded.status,200);assert.equal(loaded.color,'w');assert.equal(loaded.state.result,null);
+  assert.equal(loaded.state.clock.running,false,'opening a room does not start the clock');
+  const moved=await data(await call(game,scheduledGame.w,{action:'move',room:scheduledGame.room,version:loaded.state.version,from:'e2',to:'e4'}));
+  assert.equal(moved.status,200,JSON.stringify(moved));assert.equal(moved.state.history.length,1);assert.equal(moved.state.clock.running,true);
+ });
+ await syncTournament(db,getTourRow(scheduled),scheduledAt+tournamentAttendanceGrace);
+ assert.notEqual(state(scheduled).status,'cancelled','real attendance prevents automatic cancellation');
+ if(state(scheduled).status==='running')await act(scheduled,'cancel',{reason:'test cleanup'});
+ for(const color of ['w','b']){
+  const id=await create('arena',{arrivalSeconds:90});assert.equal((await act(id,'publish')).status,200);
+  for(const uid of ['show-'+color,'miss-'+color])assert.equal((await act(id,'join',{},uid)).status,200);
+  assert.equal((await act(id,'start')).status,200);
+  const opening=state(id).fixtures[0],present=opening[color],absent=opening[color==='w'?'b':'w'],created=opening.started;
+  const roomUrl='https://site.test/api/game?room='+opening.room;
+  await at(created+1000,async()=>{
+   const loaded=await data(await call(game,present,{action:'identify',room:opening.room}));
+   assert.equal(loaded.color,color);
+   if(color==='w')assert.equal((await call(game,present,{action:'move',room:opening.room,version:loaded.state.version,from:'e2',to:'e4'})).status,200);
+  });
+  await at(created+89999,async()=>assert.equal((await data(await call(game,present,undefined,roomUrl))).result,null,'arrival remains open until the server deadline'));
+  const winner=color==='w'?'white-win-no-show':'black-win-no-show';
+  await at(created+90000,async()=>assert.equal((await data(await call(game,present,undefined,roomUrl))).result,winner));
+  await Promise.all([syncTournament(db,getTourRow(id),created+90000),syncTournament(db,getTourRow(id),created+90000)]);
+  const settled=state(id);
+  assert.equal(settled.fixtures[0].score,color==='w'?1:0);
+  assert.equal(settled.entries.find(e=>e.uid===absent).status,'withdrawn');
+  assert.equal(settled.entries.find(e=>e.uid===present).status,'active');
+  assert.equal(standings(settled).find(e=>e.uid===present).points,2);
+  assert.equal((await act(id,'ready',{},absent)).status,400);
+  assert.deepEqual({...sqlite.prepare('SELECT result,category FROM match_results WHERE room_id=?').get(opening.room)},{result:winner,category:null});
+  await act(id,'cancel',{reason:'test cleanup'});
+ }
+ const disconnectTour=await create('arena',{arrivalSeconds:90});await act(disconnectTour,'publish');
+ for(const uid of ['arrival1','arrival2'])assert.equal((await act(disconnectTour,'join',{},uid)).status,200);
+ assert.equal((await act(disconnectTour,'start')).status,200);
+ const disconnectGame=state(disconnectTour).fixtures[0];
+ await at(disconnectGame.started+1000,async()=>{
+  for(const uid of [disconnectGame.w,disconnectGame.b])assert.equal((await call(game,uid,{action:'identify',room:disconnectGame.room})).status,200);
+ });
+ await at(disconnectGame.started+89000,()=>call(game,disconnectGame.w,{action:'heartbeat',room:disconnectGame.room}));
+ await syncTournament(db,getTourRow(disconnectTour),disconnectGame.started+90000);
+ assert.equal(state(disconnectTour).fixtures[0].reason,'white-win-disconnect');
+ assert(state(disconnectTour).entries.every(e=>e.status==='active'),'losing a connection after arriving is not a tournament withdrawal');
+ await act(disconnectTour,'cancel',{reason:'test cleanup'});
+ const roundRobin=await create('roundrobin');await act(roundRobin,'publish');
+ for(const uid of ['walk1','walk2','walk3','walk4'])assert.equal((await act(roundRobin,'join',{},uid)).status,200);
+ assert.equal((await act(roundRobin,'start')).status,200);
+ const [walkover,played]=state(roundRobin).fixtures;
+ const otherAt=walkover.started;
+ await at(otherAt+1000,async()=>{
+  await call(game,walkover.w,{action:'identify',room:walkover.room});
+  await resign(played.room,played.b);
+ });
+ await syncTournament(db,getTourRow(roundRobin),otherAt+90000);
+ await syncTournament(db,getTourRow(roundRobin),otherAt+95000);
+ const nextWalkover=state(roundRobin).fixtures.find(f=>f.round===2&&(f.w===walkover.b||f.b===walkover.b));
+ assert.equal(nextWalkover.room,null);
+ assert.equal(nextWalkover.reason,'tournament-walkover');
+ assert.equal(nextWalkover.score,nextWalkover.w===walkover.b?0:1);
+ await act(roundRobin,'cancel',{reason:'test cleanup'});
+ console.log('PASS: white or black wins by no-show at the deadline, absentee leaves pairing, and fixed schedules award subsequent walkovers without a room or Elo.');
+ const empty=await create('arena',{checkinMinutes:15,repeatDays:7});await act(empty,'publish');
+ assert.equal((await act(empty,'join',{},'unchecked')).status,200);
+ const emptyAt=state(empty).startAt;
+ await syncTournament(db,getTourRow(empty),emptyAt+tournamentAttendanceGrace-1);assert.equal(state(empty).status,'open');
+ await syncTournament(db,getTourRow(empty),emptyAt+tournamentAttendanceGrace);assert.equal(state(empty).status,'cancelled');assert.equal(state(empty).cancelReason,'no-attendance');
+ const nextEmptyEdition=state(state(empty).nextId);assert.equal(nextEmptyEdition.cancelReason,undefined);assert.equal(nextEmptyEdition.status,'open');assert.equal(nextEmptyEdition.startAt,emptyAt+7*86400000);
+ assert.equal((await act(empty,'delete',{confirmTitle:'Test arena'})).status,200);
+ const late=await create('arena',{checkinMinutes:15});await act(late,'publish');setStart(late,Date.now()-60000);
+ for(const uid of ['late1','late2']){assert.equal((await act(late,'join',{},uid)).status,200);assert.equal((await act(late,'checkin',{},uid)).status,200)}
+ assert.equal(state(late).status,'running','a waiting tournament can fill and draw matches during the grace period');
+ await act(late,'cancel',{reason:'test cleanup'});
+ const noshow=await create('arena');await act(noshow,'publish');for(const uid of ['n1','n2'])await act(noshow,'join',{},uid);await act(noshow,'start');
+ const noState=state(noshow),noShowRoom=noState.fixtures[0].room,noShowAt=noState.startedAt+tournamentAttendanceGrace;
+ await at(noShowAt-1,async()=>{
+  await syncTournament(db,getTourRow(noshow));
+  await call(game,null,undefined,'https://site.test/api/game?room='+noShowRoom);
+ });
+ assert.equal(state(noshow).status,'running');assert.equal(JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(noShowRoom).state).ended,null);
+ await syncTournament(db,getTourRow(noshow),noShowAt);
+ assert.equal(state(noshow).status,'cancelled');assert.equal(state(noshow).fixtures[0].reason,'no-show-both');assert(state(noshow).fixtures[0].noPoints);
+ assert.equal(JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(noShowRoom).state).ended,'cancelled');
+ assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM match_results WHERE room_id=?').get(noShowRoom).n,0,'double no-show does not change Elo');
+ console.log('PASS: scheduled Swiss pairing with assigned seats, first legal move, late check-in, 15-minute empty and double-absence cancellation, and organizer deletion.');
  const recurring=await create('arena',{repeatDays:7});await act(recurring,'publish');for(const uid of ['z1','z2'])await act(recurring,'join',{},uid);await act(recurring,'start');let rec=state(recurring);for(const f of rec.fixtures)if(f.room)await resign(f.room,f.b);await view(recurring);rec=state(recurring);let recRow=sqlite.prepare('SELECT id,state,version FROM tournaments WHERE id=?').get(recurring);await syncTournament(db,recRow,rec.startedAt+rec.settings.durationMinutes*60000+1);assert(state(recurring).nextId);const next=state(state(recurring).nextId);assert.equal(next.status,'open');assert.equal(next.entries.length,0);assert.equal(next.series,rec.series);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM tournament_notices WHERE user_id=?').get('z1').n>0,true);
  const seasonResponse=await data(await call(tours,null,undefined,'https://site.test/api/tournaments?season='+new Date().toISOString().slice(0,7)));assert(seasonResponse.players.length>0);
  const recoveryTour=await create('arena');await act(recoveryTour,'publish');for(const uid of ['recovery1','recovery2'])await act(recoveryTour,'join',{},uid);await act(recoveryTour,'start');
@@ -225,6 +326,20 @@ try{
  assert(dashboard.matches.every(m=>!m.pgn),'dashboard skips PGN export');
  console.log('PASS: daily challenges persist alongside live games, per-move deadlines, named requests/acceptance/invites, turn notices and deduplicated deadline reminders.');
 
+
+ const lobby=await module('app/api/lobby/route');
+ const expiredPublic=await data(await call(game,'lobby-expiry',{action:'create',name:'Expired public game',seconds:600,visibility:'public'}));
+ assert.equal(expiredPublic.status,200);
+ const expiredId=expiredPublic.state.id;
+ const expiredRoom=JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(expiredId).state);
+ expiredRoom.created=Date.now()-601000;
+ sqlite.prepare('UPDATE rooms SET state=? WHERE id=?').run(JSON.stringify(expiredRoom),expiredId);
+ sqlite.prepare('UPDATE challenges SET created=? WHERE room_id=?').run(expiredRoom.created,expiredId);
+ const lobbyFeed=await data(await lobby.GET());
+ assert.equal(lobbyFeed.status,200);
+ assert(!lobbyFeed.challenges.some(challenge=>challenge.id===expiredId));
+ assert.equal((await call(social,'daily-b')).status,200);
+ assert.equal(JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(expiredId).state).ended,null,'unrelated reads do not sweep rooms');
  const {expirePendingGames,pendingDeadline}=await module('lib/pending-games');
  for(const seconds of [600,86400,259200]){const made=await data(await call(game,'expiry-owner-'+seconds,{action:'create',name:'Expiry',seconds}));assert.equal(made.status,200);const r=JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(made.state.id).state),ttl=seconds>=86400?86400000:600000;r.created=Date.now()-ttl-10;sqlite.prepare('UPDATE rooms SET state=? WHERE id=?').run(JSON.stringify(r),r.id);assert.equal(pendingDeadline(r),r.created+ttl);const rejected=await data(await call(game,'expiry-join-'+seconds,{action:'join',room:r.id,name:'Late'}));assert.equal(rejected.status,409);assert.equal(JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(r.id).state).cancelReason,'acceptance-expired')}
  const expiryDaily=JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(pendingDaily.state.id).state);expiryDaily.created=Date.now()-86400000-10;sqlite.prepare('UPDATE rooms SET state=? WHERE id=?').run(JSON.stringify(expiryDaily),expiryDaily.id);await expirePendingGames(db);assert.equal(sqlite.prepare('SELECT status FROM invitations WHERE room_id=?').get(expiryDaily.id).status,'dismissed');assert.equal(sqlite.prepare("SELECT sent FROM tournament_notices WHERE json_extract(payload,'$.tag')=?").get('challenge-'+expiryDaily.id).sent,1,'expired challenge pushes are not retried');

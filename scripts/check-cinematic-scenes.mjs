@@ -7,12 +7,27 @@ for(const viewer of ['w','b']){const other=viewer==='w'?'b':'w',win=viewer==='w'
  for(const mover of [viewer,other]){const next={...old,version:2,history:['Qxq'],last:{captured:'q',color:mover},sceneUntil:6200};const s=scenesForUpdate(old,next,viewer);assert.equal(s.length,1);assert.equal(s[0].kind,'vizier');assert.equal(s[0].color,mover==='w'?'b':'w');assert.equal(scenesForUpdate(next,next,viewer).length,0);assert.equal(scenesForUpdate(old,{...next,clock:{initialMs:300000}},viewer).length,0);const mate=scenesForUpdate(old,{...next,result:win},viewer);assert.equal(mate.length,2);assert.equal(mate[0].kind,'vizier');assert.equal(mate[1].kind,'victory')}
 }
 for(const result of ['draw','agreement','cancelled',null])assert.equal(endingScene(result,'w'),null);assert.equal(endingScene('white-win',null),null);
-const render={};const jsx=(type,props)=>({type,props});vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/cinematic.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:render,require(name){if(name==='react')return {useState:v=>[v,()=>{}],useEffect(){}};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};if(name==='./i18n')return {useI18n:()=>({t:s=>s})};return {Piece:'actual-piece'}}});
+const jsx=(type,props)=>({type,props});
+const source=ts.transpileModule(fs.readFileSync('components/cinematic.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText;
 function find(node,name){if(!node||typeof node!=='object')return null;if(node.props?.className===name)return node;for(const child of [node.props?.children].flat(Infinity)){const found=find(child,name);if(found)return found}return null}
-for(const style of ['classic','sculpted','engraved','egyptian'])for(const color of ['w','b'])for(const kind of ['vizier','queen','victory','resign']){const tree=render.Cinematic({scene:{key:kind+color,kind,color,duration:5200},pieceStyle:style,onEnd(){}});assert.equal(tree.props['data-piece-style'],style);assert.equal(tree.props['data-scene-color'],color);const video=find(tree,'royal-movie'),movieKind=kind==='queen'?'defeat':kind==='vizier'?'capture':kind;assert.equal(video.props.src,`/cinematics/royal-${movieKind}-${color}-v4.mp4`);assert(fs.existsSync('public'+video.props.src),'movie asset exists');assert(video.props.autoPlay);assert(video.props.muted);assert(video.props.playsInline);assert.equal(find(tree,'scene-actor'),null);assert(find(tree,'royal-atlas-fallback'))}
-
-for(const skin of ['gold','lapis','bronze']){const tree=render.Cinematic({scene:{key:skin,kind:'queen',color:'b',duration:5200},pieceStyle:'egyptian',rewardSkin:skin,onEnd(){}});assert.equal(tree.props['data-reward-skin'],skin);assert(find(tree,'royal-movie'))}
-console.log('PASS: six requested outcomes for both seats, captured queen colors, resignation loser, checkmate winner/loser, capture then mate, 10-minute limit, duplicate suppression, all three piece sets and reward finishes.');
+function mount(props,{states=[false,false],now=1000,refs=[]}={}){
+ const exports={},effects=[],changes=[],timers=[],cleared=[];let stateIndex=0,refIndex=0;
+ vm.runInNewContext(source,{exports,require(name){if(name==='react')return {useState:initial=>{const slot=stateIndex++;return [states[slot]??initial,value=>changes.push({slot,value})]},useRef:initial=>refs[refIndex++]??(refs[refIndex-1]={current:initial}),useEffect:(fn,deps)=>effects.push({fn,deps})};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};if(name==='./i18n')return {useI18n:()=>({t:s=>s})};throw Error(name)},matchMedia:()=>({matches:states[0]}),Date:{now:()=>now},setTimeout(fn,ms){timers.push({fn,ms});return timers.length},clearTimeout:id=>cleared.push(id)});
+ return {tree:exports.Cinematic(props),effects,changes,timers,cleared,exports,refs};
+}
+const styles=['classic','sculpted','engraved','egyptian','ramesside','amarna','theban','ottoman'];
+for(const style of styles)for(const color of ['w','b'])for(const kind of ['vizier','queen','victory','resign']){
+ const {tree}=mount({scene:{key:style+kind+color,kind,color,duration:5200},pieceStyle:style,onEnd(){}});
+ assert.equal(tree.props['data-piece-style'],style);assert.equal(tree.props['data-scene-color'],color);
+ const video=find(tree,'royal-movie'),outcome=kind==='queen'?'defeat':kind==='vizier'?'capture':kind,stem=`/cinematics/sets-v5/${style}/${outcome}-${color}`;
+ assert.equal(video.props.src,stem+'.mp4');assert.equal(video.props.poster,stem+'.jpg');assert.equal(find(tree,'royal-scene-poster').props.src,stem+'.jpg');
+ assert(video.props.autoPlay);assert(video.props.muted);assert(video.props.playsInline);assert.equal(video.props.loop,undefined);assert.equal(find(tree,'scene-actor'),null);
+ assert(!tree.props['aria-label'].includes('توت'),'captions do not name the wrong collection');
+ if(kind==='vizier'){assert.equal(find(tree,'cinematic-caption').props.children[0].props.children[0],style==='classic'?'أُخذت الملكة':'أُخذ الملك','capture caption follows the collection role mapping');assert.equal(tree.props['aria-label'],'أخذ القطعة من الرقعة','capture description covers every capture departure');}
+ if(process.argv.includes('--assets'))for(const path of [video.props.src,video.props.poster])assert(fs.statSync('public'+path).size>0,'nonempty generated media asset '+path);
+}
+for(const skin of ['gold','lapis','bronze']){const {tree}=mount({scene:{key:skin,kind:'queen',color:'b',duration:5200},pieceStyle:'egyptian',rewardSkin:skin,onEnd(){}});assert.equal(tree.props['data-reward-skin'],skin);assert(find(tree,'royal-movie'))}
+console.log('PASS: all 64 full-motion movie/poster routes, both colors, four outcomes, correct capture titles and inline muted playback.');
 
 // Render actual pieces to check the shared character mapping, including the clip.
 const classic={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/classic-piece.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:classic,require:name=>({jsx,jsxs:jsx})});
@@ -33,15 +48,32 @@ for(const color of ['w','b']){
 console.log('PASS: Nefertiti king and Tutankhamun queen across both colors, correct sprite crop/clip and legacy sculptures.');
 
 const actualCapture=scenesForUpdate({id:'r',version:1,result:null,history:[],last:null,clock:{initialMs:600000},sceneUntil:0,serverNow:1000},{id:'r',version:2,result:null,history:['Nxq'],last:{to:'d5',captured:'q',color:'w'},board:[{square:'d5',type:'n'}],clock:{initialMs:600000},sceneUntil:6200,serverNow:1000},'w');assert.equal(actualCapture[0].attacker,'n');
-let ended=false,cleanup=false,effect;const timed={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/cinematic.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:timed,require(name){if(name==='react')return {useState:v=>[v,()=>{}],useEffect:fn=>effect=fn};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};if(name==='./i18n')return {useI18n:()=>({t:s=>s})};return {Piece:'actual-piece'}},matchMedia:()=>({matches:false}),setTimeout(fn,ms){assert.equal(ms,5200);fn();return 1},clearTimeout(id){assert.equal(id,1);cleanup=true}});timed.Cinematic({scene:{key:'timer',kind:'vizier',duration:5200},onEnd:()=>ended=true});effect()();assert(ended);assert(cleanup);console.log('PASS: real capturing piece, continuous action layers, scene deadline and timer cleanup.');
+let ended=false;const timed=mount({scene:{key:'timer',kind:'vizier',duration:5200},onEnd:()=>ended=true});
+const timerEffect=timed.effects[1];assert.deepEqual([...timerEffect.deps],['timer',5200]);const cleanup=timerEffect.fn();assert.equal(timed.timers.length,1);assert.equal(timed.timers[0].ms,5200);assert.equal(timed.refs[1].current,6200);timed.timers[0].fn();assert(ended);cleanup();assert.deepEqual(timed.cleared,[1]);
+// Updating a callback uses the same ref, without adding it to the deadline effect's dependencies.
+let latest=false;const updated=mount({scene:{key:'timer',kind:'vizier',duration:5200},onEnd:()=>latest=true},{refs:timed.refs});assert.deepEqual([...updated.effects[1].deps],[...timerEffect.deps]);timed.timers[0].fn();assert(latest);
+const short=mount({scene:{key:'short',kind:'vizier',duration:100},onEnd(){}});short.effects[1].fn();assert.equal(short.timers[0].ms,600);
+console.log('PASS: authoritative deadlines, timer cleanup, callback changes and minimum remaining duration.');
 const names={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/chess-types.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:names});assert.equal(names.labels.k,'ملكة');assert.equal(names.labels.q,'ملك');
 const guide=fs.readFileSync('app/home-client.tsx','utf8').split('{showGuide&&')[1];assert(guide);assert.equal((guide.match(/\['k',t\("الملكة"\),t\("نفرتيتي · مربع واحد في أي اتجاه"\)\]/g)||[]).length,3);assert.equal((guide.match(/\['q',t\("الملك"\),t\("توت عنخ آمون · مستقيم وقطري لأي مسافة"\)\]/g)||[]).length,3);assert(!guide.includes('وزير'));console.log('PASS: queen/king names and matching movement descriptions in all three piece guides.');
 
-for(const flags of [[true,false],[false,true]]){let slot=0;const module={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/cinematic.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:module,require(name){if(name==='react')return {useState:()=>[flags[slot++],()=>{}],useEffect(){}};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};if(name==='./i18n')return {useI18n:()=>({t:s=>s})};return {Piece:'actual-piece'}}});const tree=module.Cinematic({scene:{key:'fallback',kind:'resign',color:'b',duration:5200},onEnd(){}});assert.equal(find(tree,'royal-movie'),null);assert(find(tree,'royal-atlas-fallback'))}
-console.log('PASS: full-body movie assets, muted inline playback, distinct resignation, reduced-motion and failed-video atlas fallbacks.');
-const resumed=render.Cinematic({scene:{key:'resumed-capture',kind:'vizier',color:'w',duration:1300},onEnd(){}}),resumedVideo={playbackRate:1,play:()=>Promise.resolve()};find(resumed,'royal-movie').props.onCanPlay({currentTarget:resumedVideo});assert(Math.abs(resumedVideo.playbackRate-5.208333/1.3)<0.001);assert(find(resumed,'royal-atlas-fallback').props.style.backgroundImage.includes('royal-capture-v4.png'));console.log('PASS: captured king uses the full-body movie and resumes within the remaining server deadline.');
+for(const style of styles)for(const flags of [[true,false],[false,true]]){const {tree}=mount({scene:{key:'fallback',kind:'resign',color:'b',duration:5200},pieceStyle:style,onEnd(){}},{states:flags});assert.equal(find(tree,'royal-movie'),null);assert.equal(find(tree,'royal-scene-poster').props.src,`/cinematics/sets-v5/${style}/resign-b.jpg`)}
+const resumed=mount({scene:{key:'resumed-capture',kind:'vizier',color:'w',duration:1300},pieceStyle:'ottoman',onEnd(){}}),resumedVideo={currentTime:0,playbackRate:1,play:()=>Promise.resolve()};find(resumed.tree,'royal-movie').props.onCanPlay({currentTarget:resumedVideo});assert(Math.abs(resumedVideo.playbackRate-5.03125/1.3)<0.001);
+find(resumed.tree,'royal-movie').props.onError();assert(resumed.changes.some(c=>c.slot===1&&c.value===true));
+const rejected=mount({scene:{key:'play-rejection',kind:'victory',duration:5200},onEnd(){}});find(rejected.tree,'royal-movie').props.onCanPlay({currentTarget:{currentTime:0,play:()=>Promise.reject(Error('autoplay blocked'))}});await Promise.resolve();assert(rejected.changes.some(c=>c.slot===1&&c.value===true));
+let dismissed=false;find(mount({scene:{key:'close',kind:'victory',duration:5200},onEnd:()=>dismissed=true}).tree,'cinematic-close').props.onClick();assert(dismissed);
+console.log('PASS: every set keeps its same-scene poster for reduced motion/playback failures, shortened capture playback and manual dismissal.');
 
-const classicKing=classic.ClassicPiece({type:'k',color:'w'});function ankh(node){if(!node||typeof node!=='object')return false;if(node.props?.['data-symbol']==='ankh')return true;return [node.props?.children].flat(Infinity).some(ankh)}assert(ankh(classicKing),'classic king has an ankh');assert(!ankh(classic.ClassicPiece({type:'q',color:'w'})),'queen stays distinct');console.log('PASS: classic king uses the ankh, queen stays distinct.');
+function pieceSymbols(node){
+ if(!node||typeof node!=='object')return [];
+ const symbol=node.props?.['data-symbol'];
+ return symbol?[symbol]:[node.props?.children].flat(Infinity).flatMap(pieceSymbols);
+}
+for(const color of ['w','b']){
+ assert.deepEqual(pieceSymbols(classic.ClassicPiece({type:'k',color})),['diamond']);
+ for(const type of ['q','r','b','n','p'])assert.deepEqual(pieceSymbols(classic.ClassicPiece({type,color})),[]);
+}
+console.log('PASS: only the classic king uses the diamond in both colors.');
 
 for(const type of ['r','p'])for(const color of ['w','b']){const sprite=rookPawn.EgyptianRookPawn({type,color});assert(sprite.props.className.includes('piece-egyptian-v3'));const image=sprite.props.children[1];assert.equal(image.props.href,'/pieces/egyptian-rook-pawn-v3.png');assert(fs.existsSync('public'+image.props.href));assert(image.props.clipPath.startsWith('url(#royal-v3-'));assert.equal(sprite.props.children[0].props.children.props.children.props.transform===undefined,color==='w')}
 console.log('PASS: approved tower/ram sprites for both colors, isolated silhouettes, versioned asset and unchanged royal role mapping.');

@@ -7,9 +7,9 @@ export function parseEngineInfo(line:string,turn:'w'|'b'):PositionReview|null{
 }
 export class ReviewEngine{
  private worker:Worker;private receive:((line:string)=>void)|null=null;private fail:((error:Error)=>void)|null=null;
- constructor(){this.worker=new Worker('/engines/stockfish-19-lite-single.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
+ constructor(private mode:'full'|'quick'='full'){this.worker=new Worker(mode==='quick'?'/engines/stockfish-19-lite-single.js':'/engines/stockfish-full-worker.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
  private wait(command:string,done:(line:string)=>boolean,onLine?:(line:string)=>void,timeout=30000){return new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>{this.receive=null;reject(Error('انتهت مهلة محرك التحليل'))},timeout);const clear=()=>{clearTimeout(timer);this.fail=null;this.receive=null};this.fail=error=>{clear();reject(error)};this.receive=line=>{onLine?.(line);if(done(line)){clear();resolve()}};this.worker.postMessage(command)})}
- async ready(){await this.wait('uci',l=>l==='uciok');this.worker.postMessage('setoption name Hash value 32');this.worker.postMessage('setoption name Threads value 1');await this.wait('isready',l=>l==='readyok')}
+ async ready(){await this.wait('uci',l=>l==='uciok',undefined,this.mode==='quick'?5000:180000);this.worker.postMessage('setoption name Hash value '+(this.mode==='quick'?8:32));this.worker.postMessage('setoption name Threads value 1');await this.wait('isready',l=>l==='readyok')}
  private async search(fen:string,depth:number,movetime:number){
   const turn=fen.split(' ')[1] as 'w'|'b';
   this.worker.postMessage('position fen '+fen);
@@ -20,6 +20,27 @@ export class ReviewEngine{
   });
   if(!result.latest)throw Error('تعذر تقييم إحدى النقلات');
   return result.latest;
+ }
+ // Sample both sides across the game to keep the result summary responsive.
+ async summarize(pgn:string){
+  const {moves,fens}=parseReviewGame(pgn);
+  const summary:Partial<Record<'w'|'b',number>>={};
+  const positions=new Map<number,PositionReview>();
+  for(const color of ['w','b'] as const){
+   const indexes=moves.flatMap((move,index)=>move.color===color?[index]:[]);
+   if(!indexes.length)continue;
+   const count=Math.min(4,indexes.length);
+   let accuracy=0;
+   for(let sample=0;sample<count;sample++){
+    const index=indexes[Math.floor((sample+.5)*indexes.length/count)];
+    for(const ply of [index,index+1]){
+     if(!positions.has(ply))positions.set(ply,await this.search(fens[ply],7,30));
+    }
+    accuracy+=classifyMove(moves[index],positions.get(index)!,positions.get(index+1)!,false).accuracy;
+   }
+   summary[color]=Math.round(accuracy/count);
+  }
+  return summary;
  }
  async analyze(pgn:string,onProgress:(done:number,total:number)=>void){
   const {moves,fens}=parseReviewGame(pgn),positions:PositionReview[]=[];

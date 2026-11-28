@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useSyncExternalStore} from 'react';
 export type Friend={id:string;status:string;outgoing:number;name:string;public_id:string;avatar:string;country?:string;online:boolean;lastSeen?:number|null};
-export type Social={user:{public_id:string;friend_code?:string}|null;friends:Friend[];invites:{id:string;name:string;room_id:string;initialMs?:number;incrementMs?:number;creatorColor?:'w'|'b'}[];notices:{id:string;name:string;type:string;created:number}[];blocks:{public_id:string;name:string}[]};
+export type Social={unreadMessages?:number;user:{public_id:string;friend_code?:string}|null;friends:Friend[];invites:{id:string;name:string;room_id:string;initialMs?:number;incrementMs?:number;creatorColor?:'w'|'b';mode?:'team'|'secret-king'|null}[];notices:{id:string;name:string;type:string;created:number}[];blocks:{public_id:string;name:string}[]};
 let cached:Social|null=null,inflight:Promise<void>|null=null,timer:ReturnType<typeof setInterval>|undefined,users=0,refreshAgain=false;
 const subscribers=new Set<()=>void>();
 export function refreshSocial(){if(inflight){refreshAgain=true;return inflight}inflight=(async()=>{try{const r=await fetch('/api/social',{cache:'no-store'});if(!r.ok)return;const d=await r.json() as Social;cached=d.user?{...d,notices:d.notices||[]}:null;for(const fn of subscribers)fn();if(cached&&!cached.invites.length&&!cached.friends.some(f=>f.status==='pending'&&!f.outgoing)&&'serviceWorker' in navigator){const registration=await navigator.serviceWorker.getRegistration();for(const notice of await registration?.getNotifications({tag:'pharaoh-social'})||[])notice.close()}}catch{}finally{inflight=null;if(refreshAgain){refreshAgain=false;void refreshSocial()}}})();return inflight}

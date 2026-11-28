@@ -1,18 +1,18 @@
 import {pendingDeadline,expirePendingGames} from './pending-games';
 import {computerMove} from './pc-match';
 import {engine,firstReplyDeadline,joined} from './game';
-import {disconnectedPlayer,disconnectApplies} from './presence';
+import {disconnectedPlayer,disconnectApplies,tournamentArrival} from './presence';
 import {clockView,result,type Room} from './game';
-import {elo,ratedScore,ratingCategory} from './rating';
+import {glickoUpdate,ratingState,ratedScore,ratingCategory} from './rating';
 type Database=Pick<D1DatabaseSession,'prepare'|'batch'>;
 export type RoomRow={state:string;version:number};
-export type ResultRow={id:string;room_id:string;round:number;white_user_id:string|null;black_user_id:string|null;result:string;finished:number;snapshot:string;category:string|null;rating_nonce:string|null;white_before:number|null;black_before:number|null;white_delta:number|null};
-export type RatingRow={id:string;user_id:string;category:string;rating:number;games:number;wins:number;draws:number;losses:number;version:number};
+export type ResultRow={id:string;room_id:string;round:number;white_user_id:string|null;black_user_id:string|null;result:string;finished:number;snapshot:string;category:string|null;rating_nonce:string|null;white_before:number|null;black_before:number|null;white_delta:number|null;black_delta:number|null;rating_system:string};
+export type RatingRow={id:string;user_id:string;category:string;rating:number;games:number;wins:number;draws:number;losses:number;version:number;rd:number|null;last_rated_at:number};
 export function resultStatement(db:Database,room:Room,version:number,expectedState:string,now=Date.now()){
  const ending=result(room,undefined,now);
  if(!joined(room)||ratedScore(ending)===null)return null;
  const snapshot=JSON.stringify({bots:room.bots,pc:room.pc,names:room.names,history:room.history,historyTimes:room.historyTimes,created:room.created,clock:room.clock,round:room.round||1});
- const category=room.rated&&room.history.length>=2?ratingCategory(room.clock):null;
+ const category=!room.guestMatch&&room.rated&&room.history.length>=2?ratingCategory(room.clock):null;
  const clock=clockView(room,now),finished=clock?.running&&clock.remaining[clock.active]<=0&&room.clock?.since!=null?room.clock.since+room.clock.remaining[clock.active]:room.updated;
  return db.prepare(`INSERT OR IGNORE INTO match_results(id,room_id,round,white_user_id,black_user_id,result,finished,snapshot,category)
  SELECT ?,?,?,(SELECT user_id FROM player_rooms WHERE room_id=? AND color='w' LIMIT 1),(SELECT user_id FROM player_rooms WHERE room_id=? AND color='b' LIMIT 1),?,?,?,?
@@ -29,10 +29,14 @@ export async function settleRating(db:Database,id:string){
   await db.batch([db.prepare('INSERT OR IGNORE INTO player_ratings(id,user_id,category) VALUES(?,?,?)').bind(whiteId,match.white_user_id,match.category),db.prepare('INSERT OR IGNORE INTO player_ratings(id,user_id,category) VALUES(?,?,?)').bind(blackId,match.black_user_id,match.category)]);
   const rows=await db.prepare('SELECT * FROM player_ratings WHERE id IN (?,?)').bind(whiteId,blackId).all<RatingRow>();
   const white=rows.results.find(r=>r.id===whiteId)!,black=rows.results.find(r=>r.id===blackId)!;
-  const {change}=elo(white.rating,black.rating,score),nonce=crypto.randomUUID();
-  const claim=db.prepare('UPDATE match_results SET rating_nonce=?,white_before=?,black_before=?,white_delta=? WHERE id=? AND rating_nonce IS NULL AND EXISTS(SELECT 1 FROM player_ratings WHERE id=? AND version=?) AND EXISTS(SELECT 1 FROM player_ratings WHERE id=? AND version=?)').bind(nonce,white.rating,black.rating,change,id,whiteId,white.version,blackId,black.version);
-  const update=(player:string,delta:number,s:number)=>db.prepare('UPDATE player_ratings SET rating=rating+?,games=games+1,wins=wins+?,draws=draws+?,losses=losses+?,version=version+1 WHERE id=? AND EXISTS(SELECT 1 FROM match_results WHERE id=? AND rating_nonce=?)').bind(delta,s===1?1:0,s===0.5?1:0,s===0?1:0,player,id,nonce);
-  const results=await db.batch([claim,update(whiteId,change,score),update(blackId,-change,1-score)]);
+  const at=Math.max(match.finished,white.last_rated_at||0,black.last_rated_at||0);
+  const w=ratingState(white,at),b=ratingState(black,at);
+  // Both updates use the same pre-game ratings and uncertainties.
+  const nextW=glickoUpdate(w,[{...b,score}]),nextB=glickoUpdate(b,[{...w,score:1-score}]);
+  const whiteDelta=Math.round(nextW.rating)-white.rating,blackDelta=Math.round(nextB.rating)-black.rating,nonce=crypto.randomUUID();
+  const claim=db.prepare("UPDATE match_results SET rating_nonce=?,white_before=?,black_before=?,white_delta=?,black_delta=?,rating_system='glicko-1' WHERE id=? AND rating_nonce IS NULL AND EXISTS(SELECT 1 FROM player_ratings WHERE id=? AND version=?) AND EXISTS(SELECT 1 FROM player_ratings WHERE id=? AND version=?)").bind(nonce,white.rating,black.rating,whiteDelta,blackDelta,id,whiteId,white.version,blackId,black.version);
+  const update=(player:string,delta:number,s:number,rd:number)=>db.prepare('UPDATE player_ratings SET rating=rating+?,rd=?,last_rated_at=?,games=games+1,wins=wins+?,draws=draws+?,losses=losses+?,version=version+1 WHERE id=? AND EXISTS(SELECT 1 FROM match_results WHERE id=? AND rating_nonce=?)').bind(delta,rd,at,s===1?1:0,s===0.5?1:0,s===0?1:0,player,id,nonce);
+  const results=await db.batch([claim,update(whiteId,whiteDelta,score,nextW.rd),update(blackId,blackDelta,1-score,nextB.rd)]);
   if(results[0].meta.changes)return;
  }
  throw new Error('Rating update busy');
@@ -56,17 +60,26 @@ export async function finishRoom(db:Database,id:string,row:RoomRow,now=Date.now(
  if(!waiting.ended&&replyDeadline!==null&&now>=replyDeadline){engine(waiting);const next=JSON.stringify({...waiting,ended:'cancelled',cancelReason:'first-reply-timeout',updated:replyDeadline,draw:null,clock:waiting.clock?{...waiting.clock,since:null}:undefined});await db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE id=? AND version=?').bind(next,id,row.version).run();return await db.prepare('SELECT state,version FROM rooms WHERE id=?').bind(id).first<RoomRow>()||row;}
  const original:Room=JSON.parse(row.state),moved=computerMove(original,now);if(moved){const encoded=JSON.stringify(moved),updated=await db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE id=? AND version=?').bind(encoded,id,row.version).run();if(updated.meta.changes)row={state:encoded,version:row.version+1};else row=await db.prepare('SELECT state,version FROM rooms WHERE id=?').bind(id).first<RoomRow>()||row;}
  const room:Room=JSON.parse(row.state);let ending=result(room,undefined,now);
- const rows=disconnectApplies(room)&&!room.ended&&joined(room)?(await db.prepare('SELECT color,seen FROM room_presence WHERE room_id=? AND round=?').bind(id,room.round||1).all<{color:'w'|'b';seen:number}>()).results:[];
- const candidate=disconnectedPlayer(room,rows,now),timed=ending?.endsWith('-time')||ending==='timeout-material',clock=clockView(room,now);
+ const rows=(room.tournamentId||disconnectApplies(room))&&!room.ended&&joined(room)?(await db.prepare('SELECT color,seen FROM room_presence WHERE room_id=? AND round=?').bind(id,room.round||1).all<{color:'w'|'b';seen:number}>()).results:[];
+ const arrival=room.tournamentId&&!room.ended?tournamentArrival(room,rows):null;
+ const awaitingArrival=arrival&&(!arrival.w||!arrival.b);
+ const timed=ending?.endsWith('-time')||ending==='timeout-material',clock=clockView(room,now);
  const clockDeadline=clock&&room.clock?.since!=null?room.clock.since+room.clock.remaining[clock.active]:Infinity;
+ // An opening move must not run down the absent opponent's arrival window.
+ if(awaitingArrival&&(!ending||timed))ending=null;
+ const noShow=!!awaitingArrival&&arrival.w!==arrival.b&&now>=arrival.deadline;
+ const candidate=awaitingArrival
+  ?noShow?{color:arrival.w?'b':'w',seen:room.created,deadline:arrival.deadline}:null
+  :disconnectedPlayer(room,rows,now);
  const disconnected=candidate&&(!ending||(timed&&candidate.deadline<clockDeadline))?candidate:null;
- if(disconnected)ending=disconnected.color==='w'?'black-win-disconnect':'white-win-disconnect';
+ if(disconnected)ending=(disconnected.color==='w'?'black':'white')+(noShow?'-win-no-show':'-win-disconnect');
  if(!joined(room)||ratedScore(ending)===null)return row;
  if(!room.ended){
   const cv=clockView(room,disconnected?.deadline??now);let finished=now;
   if(cv?.running&&cv.remaining[cv.active]<=0&&room.clock?.since!==null&&room.clock)finished=room.clock.since!+room.clock.remaining[cv.active];
   if(disconnected)finished=disconnected.deadline;
   room.ended=ending;room.updated=finished;
+  if(noShow)room.rated=false;
   if(room.clock&&cv){room.clock.remaining=cv.remaining;room.clock.since=null}
   const next=JSON.stringify(room),statement=resultStatement(db,room,row.version+1,next,now)!;
   const update=disconnected?db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE id=? AND version=? AND NOT EXISTS(SELECT 1 FROM room_presence WHERE room_id=? AND round=? AND color=? AND seen>?)').bind(next,id,row.version,id,room.round||1,disconnected.color,disconnected.seen):db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE id=? AND version=?').bind(next,id,row.version);

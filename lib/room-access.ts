@@ -9,6 +9,14 @@ async function digest(password:string,salt:string){const key=await crypto.subtle
 export async function makeLock(value:unknown):Promise<RoomLock|undefined>{if(value===undefined||value==='')return;if(typeof value!=='string'||value.length<6||value.length>128)throw Error('كلمة السر من ٦ لـ١٢٨ حرف');const salt=crypto.randomUUID();return {salt,digest:await digest(value,salt)}}
 export async function checkPassword(lock:RoomLock,value:unknown){return typeof value==='string'&&value.length<=128&&equal(await digest(value,lock.salt),lock.digest)}
 async function sign(key:string,value:string){const k=await crypto.subtle.importKey('raw',bytes(key),{name:'HMAC',hash:'SHA-256'},false,['sign']);return hex(await crypto.subtle.sign('HMAC',k,bytes(value)))}
+const guestCookie='__Host-pharchess-guest';
+export function guestToken(request:Request){
+ const value=(request.headers.get('Cookie')||'').split(';').map(cookie=>cookie.trim()).find(cookie=>cookie.startsWith(guestCookie+'='))?.slice(guestCookie.length+1);
+ return value&&/^[a-f0-9]{64}$/.test(value)?value:null;
+}
+export async function guestPlayerId(token:string){return 'guest:'+await hash(token)}
+export function newGuestToken(){return hex(crypto.getRandomValues(new Uint8Array(32)).buffer)}
+export function guestSessionCookie(token:string){return guestCookie+'='+token+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800'}
 export async function grantCookie(scope:string,key:string){const expiry=Date.now()+86400000,value=scope+':'+expiry;return 'pharaoh-access-'+scope+'='+expiry+'.'+await sign(key,value)+'; Path=/api; HttpOnly; Secure; SameSite=Lax; Max-Age=86400'}
 export async function hasGrant(request:Request,scope:string,key:string){const cookie=(request.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith('pharaoh-access-'+scope+'='))?.split('=').slice(1).join('=')||'';const [expiry,signature]=cookie.split('.');return /^\d{13}$/.test(expiry||'')&&Number(expiry)>Date.now()&&Number(expiry)<=Date.now()+86400000&&equal(signature||'',await sign(key,scope+':'+expiry))}
 export async function roomAccess(db:Database,room:Room,request:Request,viewer:Viewer,adminEmail?:string):Promise<boolean>{

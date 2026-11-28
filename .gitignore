@@ -72,3 +72,6 @@ yarn-error.log*
 .auth-test-*/
 
 .usage-test-*/
+
+# Built from the pinned Stockfish dependency for dev and release.
+/public/engines/full-19.0.1/

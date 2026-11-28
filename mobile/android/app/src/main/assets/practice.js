@@ -1,0 +1,12 @@
+var practice=new Chess();
+function snapshot(){var history=practice.history({verbose:true});return JSON.stringify({fen:practice.fen(),turn:practice.turn(),check:practice.in_check(),result:practice.in_checkmate()?(practice.turn()==='w'?'black-win':'white-win'):practice.in_draw()?'draw':null,legal:practice.moves({verbose:true}),history:practice.history(),last:history.length?history[history.length-1]:null,pgn:practice.pgn()});}
+function reset(fen){if(fen){var valid=practice.validate_fen(fen);if(!valid.valid)throw Error(valid.error);if(!practice.load(fen))throw Error('Invalid position');}else practice.reset();return snapshot();}
+function play(from,to,promotion){if(!practice.move({from:from,to:to,promotion:promotion||'q'}))throw Error('Illegal move');return snapshot();}
+function undo(computer,human){practice.undo();if(computer&&practice.turn()!==human)practice.undo();return snapshot();}
+var values={p:100,n:320,b:330,r:500,q:900,k:0};
+function score(){if(practice.in_checkmate())return practice.turn()==='w'?-100000:100000;if(practice.in_draw())return 0;var board=practice.board(),total=0;for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=board[r][f];if(p){var advance=p.color==='w'?7-r:r,center=7-Math.abs(f-3.5)-Math.abs(r-3.5);total+=(p.color==='w'?1:-1)*(values[p.type]+(p.type==='p'?advance*8:(p.type==='n'||p.type==='b')?center*6:0));}}return total;}
+function computer(depth){var until=Date.now()+1200,nodes=0;
+ function walk(d,a,b){nodes++;if(!d||Date.now()>until)return score();var moves=practice.moves({verbose:true}),white=practice.turn()==='w';if(!moves.length)return score();moves.sort(function(x,y){return (values[y.captured]||0)-(values[x.captured]||0);});var best=white?-Infinity:Infinity;for(var i=0;i<moves.length;i++){practice.move(moves[i]);var value=walk(d-1,a,b);practice.undo();best=white?Math.max(best,value):Math.min(best,value);if(white)a=Math.max(a,best);else b=Math.min(b,best);if(b<=a||Date.now()>until)break;}return best;}
+ var root=practice.moves({verbose:true}),white=practice.turn()==='w',chosen=null;
+ for(var d=1;d<=depth;d++){var best=white?-Infinity:Infinity,next=null;for(var i=0;i<root.length;i++){practice.move(root[i]);var value=walk(d-1,-Infinity,Infinity);practice.undo();if(next===null||(white?value>best:value<best)){best=value;next=root[i];}if(Date.now()>until)break;}if(Date.now()>until&&chosen)break;chosen=next;if(Date.now()>until)break;}
+ if(chosen)practice.move(chosen);return snapshot();}

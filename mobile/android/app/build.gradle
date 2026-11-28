@@ -7,8 +7,8 @@ android {
         applicationId "com.osamaaboelfath.pharaohchess"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.1.0"
+        versionCode 4
+        versionName "2.0.1-native-test"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +16,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    sourceSets { main { assets.setSrcDirs([]) } }
+    sourceSets { main { assets.setSrcDirs(['src/main/assets']) } }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            def sdkCache = System.getenv('PHARCHESS_ROBOLECTRIC_SDK')
+            if (sdkCache) {
+                systemProperty 'robolectric.offline', 'true'
+                systemProperty 'robolectric.dependency.dir', sdkCache
+            }
+        }
+    }
     signingConfigs {
+        debug {
+            def testKey = System.getenv("PHARCHESS_TEST_KEY")
+            if (testKey) storeFile file(testKey)
+        }
         release {
             def signingFile = System.getenv('PHARAOH_KEYSTORE_FILE')
             if (signingFile) {
@@ -39,6 +53,7 @@ android {
 
 
 dependencies {
-    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4"
+    implementation "org.mozilla:rhino:1.7.15"
     testImplementation "junit:junit:4.13.2"
+    testImplementation "org.robolectric:robolectric:4.16.1"
 }
