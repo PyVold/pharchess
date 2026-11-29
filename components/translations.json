@@ -1848,7 +1848,7 @@
     "fr": "Impossible d’ouvrir l’application. Fermez-la et réessayez."
   },
   "الصفحة الرئيسية": {
-    "en": "Home",
+    "en": "Home page",
     "fr": "Accueil"
   },
   "أدوات المباراة": {
@@ -7246,5 +7246,33 @@
   "تحليلات بلا حدود": {
     "en": "Unlimited analyses",
     "fr": "Analyses illimitées"
+  },
+  "حذف الحساب": {
+    "en": "Delete account",
+    "fr": "Supprimer le compte"
+  },
+  "تم حذف حسابك وبياناتك.": {
+    "en": "Your account and data were deleted.",
+    "fr": "Votre compte et vos données ont été supprimés."
+  },
+  "سجّل الدخول من الصفحة الرئيسية، وبعدها ارجع لهنا لحذف حسابك.": {
+    "en": "Sign in from the home page, then come back here to delete your account.",
+    "fr": "Connectez-vous depuis l'accueil, puis revenez ici pour supprimer votre compte."
+  },
+  "اكتب DELETE لتأكيد حذف الحساب نهائيًا. مفيش رجوع.": {
+    "en": "Type DELETE to confirm permanent deletion. This cannot be undone.",
+    "fr": "Tapez DELETE pour confirmer la suppression définitive. Irréversible."
+  },
+  "جاري الحذف…": {
+    "en": "Deleting…",
+    "fr": "Suppression…"
+  },
+  "احذف حسابي نهائيًا": {
+    "en": "Delete my account permanently",
+    "fr": "Supprimer mon compte définitivement"
+  },
+  "تعذر حذف الحساب": {
+    "en": "Could not delete the account",
+    "fr": "Impossible de supprimer le compte"
   }
 }

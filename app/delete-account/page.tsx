@@ -1,0 +1,12 @@
+import {DeleteAccountForm} from '../../components/delete-account';
+export const metadata={title:'Delete your PharChess account',robots:{index:true,follow:true}};
+const mail='Osama@ipdevops.com';
+export default function DeleteAccountPage(){return <main className="legal-page" style={{maxWidth:720,margin:'0 auto',padding:'32px 20px',lineHeight:1.7,color:'#e8e2d0'}}>
+ <h1>Delete your PharChess account · حذف حساب PharChess</h1>
+ <section dir="rtl" lang="ar"><h2>حذف الحساب</h2><p>تقدر تحذف حسابك وبياناتك بنفسك من هنا، أو من التطبيق: الإعدادات ثم الحساب ثم «حذف الحساب». الحذف نهائي.</p><p>بيتحذف: ملفك الشخصي، تقييماتك، أصدقاؤك، الحظر، رسائلك المباشرة اللي أنت بعتها، الإشعارات، اشتراكات الإشعارات، وإيميل التواصل. المباريات اللي لعبتها ضد غيرك بتفضل في سجل الخصم باسم «Deleted player». البلاغات اللي قدمتها بتفضل للمراجعة الأمنية بدون ربطها بحسابك. النسخ الاحتياطية بتتمسح تلقائيًا خلال 35 يوم.</p></section>
+ <section dir="ltr" lang="en"><h2>Delete your account</h2><p>You can delete your account and data here, or in the app: Settings, Account, Delete account. Deletion is permanent.</p><p>Deleted: your profile, ratings, rewards, friends, blocks, the direct messages you sent, notifications, push subscriptions and email contact. Games you played against others stay in the opponent's history with your name replaced by "Deleted player". Reports you filed stay for safety review without a link to your account. Backups are removed automatically within 35 days.</p></section>
+ <section dir="ltr" lang="fr"><h2>Supprimer votre compte</h2><p>Vous pouvez supprimer votre compte et vos données ici ou dans l'application : Paramètres, Compte, Supprimer le compte. La suppression est définitive.</p><p>Supprimés : profil, classements, récompenses, amis, blocages, messages directs envoyés, notifications, abonnements push et contact e-mail. Les parties jouées contre d'autres restent dans l'historique de l'adversaire sous le nom « Deleted player ». Les signalements restent pour la sécurité sans lien avec votre compte. Les sauvegardes sont supprimées automatiquement sous 35 jours.</p></section>
+ <h2>Delete now · احذف دلوقتي</h2><DeleteAccountForm/>
+ <h2>No access to the app? · مش قادر تدخل؟</h2><p>Email <a href={'mailto:'+mail}>{mail}</a> from your account email and we will delete it within 30 days. ابعت إيميل من نفس إيميل الحساب وهنحذفه خلال 30 يوم.</p>
+ <p><a href="/privacy">Privacy Policy</a></p>
+</main>}

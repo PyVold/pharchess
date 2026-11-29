@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+import {DatabaseSync} from 'node:sqlite';
+const sql=new DatabaseSync(':memory:');
+const schema=fs.readFileSync('db/schema.ts','utf8');
+const tables=['admin_members','rooms','player_rooms','match_results','tournaments','player_ratings','player_rewards','player_memberships','benefit_grants','push_subscriptions','email_contacts','email_deliveries','social_notifications','friendships','blocks','invitations','direct_messages','direct_message_state','match_offers','matchmaking','game_reviews','shared_games','tournament_messages','tournament_notices','player_daily_activity','usage_searches','usage_events','admin_controls','reports','platform_settings','social_profiles','player_profiles'];
+// Build loose tables from the column names used by the deletion code and schema.
+const cols={};for(const m of schema.matchAll(/sqliteTable\('(\w+)'/g))cols[m[1]]=null;
+for(const t of tables){const start=schema.indexOf("sqliteTable('"+t+"'");assert(start>=0,t+' exists in schema');const end=schema.indexOf('sqliteTable(',start+10);const block=schema.slice(start,end<0?undefined:end);const names=[...block.matchAll(/(?:text|integer|real)\('(\w+)'\)/g)].map(m=>m[1]);sql.exec('CREATE TABLE '+t+'('+[...new Set(names)].join(',')+')')}
+const db={prepare(q){return {args:[],bind(...a){this.args=a;return this},async first(){return sql.prepare(q).get(...this.args)||null},async all(){return {results:sql.prepare(q).all(...this.args)}},async run(){sql.prepare(q).run(...this.args);return {}}}},async batch(list){for(const s of list)await s.run();return []}};
+const js=ts.transpileModule(fs.readFileSync('lib/account-deletion.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const mod={};vm.runInNewContext(js,{exports:mod,Date,JSON,Object,Array,Set,Error});
+const U='supabase:u1',O='supabase:u2';
+sql.exec(`INSERT INTO player_profiles VALUES('${U}','Ali',1),('${O}','Bob',1);INSERT INTO social_profiles(user_id,public_id) VALUES('${U}','p1'),('${O}','p2');
+INSERT INTO player_rooms(id,user_id,room_id,color) VALUES('a','${U}','r1','w');
+INSERT INTO rooms VALUES('r1','{"names":{"w":"Ali","b":"Bob"},"ended":"x","history":["e4"],"archives":[{"names":{"w":"Bob","b":"Ali"}}]}',3);
+INSERT INTO match_results(id,room_id,white_user_id,black_user_id,snapshot) VALUES('r1:1','r1','${U}','${O}','{"names":{"w":"Ali","b":"Bob"}}');
+INSERT INTO friendships(id,sender,recipient) VALUES('f','${U}','${O}');
+INSERT INTO direct_messages(thread,sender,recipient,body) VALUES('t','${U}','${O}','hi'),('t','${O}','${U}','yo');
+INSERT INTO reports(id,reporter,room_id) VALUES('x:r1:1','${U}','r1');
+INSERT INTO tournaments VALUES('t1','{"entries":[{"uid":"${U}","name":"Ali","pid":"p1","country":"EG"},{"uid":"${O}","name":"Bob","pid":"p2","country":"EG"}],"roles":{"${U}":"organizer"}}',1,1);
+INSERT INTO platform_settings VALUES('native-session:abc','{"user":{"userId":"${U}"}}',1),('native-session:def','{"user":{"userId":"${O}"}}',1);`);
+assert.equal(await mod.deletionBlocker(db,U,true),'حساب مالك الموقع لا يتحذف من هنا');
+assert.equal(await mod.deletionBlocker(db,U,false),null);
+await mod.deleteAccountData(db,U);
+const count=t=>sql.prepare('SELECT COUNT(*) n FROM '+t).get().n;
+assert.equal(count('player_profiles'),1);assert.equal(count('social_profiles'),1);assert.equal(count('friendships'),0);assert.equal(count('player_rooms'),0);
+assert.equal(sql.prepare('SELECT COUNT(*) n FROM direct_messages WHERE sender=?').get(U).n,0);assert.equal(sql.prepare('SELECT COUNT(*) n FROM direct_messages WHERE sender=?').get(O).n,1);
+const room=JSON.parse(sql.prepare("SELECT state FROM rooms").get().state);assert.equal(room.names.w,'Deleted player');assert.equal(room.names.b,'Bob');assert.equal(room.archives[0].names.b,'Deleted player');assert.equal(room.archives[0].names.w,'Bob');
+const res=sql.prepare('SELECT * FROM match_results').get();assert.equal(res.white_user_id,null);assert.equal(res.black_user_id,O);assert(!res.snapshot.includes('Ali'));
+const rep=sql.prepare('SELECT * FROM reports').get();assert.equal(rep.reporter,'deleted');
+const tour=JSON.parse(sql.prepare('SELECT state FROM tournaments').get().state);assert.equal(tour.entries[0].name,'Deleted player');assert.equal(tour.entries[1].name,'Bob');assert(!tour.roles[U]);
+assert.deepEqual(sql.prepare('SELECT key FROM platform_settings').all().map(r=>r.key),['native-session:def']);
+const route=fs.readFileSync('app/api/account/delete/route.ts','utf8');assert(route.includes("confirm!==deleteConfirmation")&&route.includes('isOwner(user)'));
+console.log('account deletion ok');
