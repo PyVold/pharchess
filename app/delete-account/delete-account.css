@@ -1,0 +1,44 @@
+.delete-account-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px 32px;
+  color: #e8e2d0;
+  line-height: 1.7;
+}
+
+.delete-account-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline: -20px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
+  border-bottom: 1px solid #58604b;
+  background: #0d191e;
+}
+
+.delete-account-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #a38e61;
+  border-radius: 6px;
+  color: #f4e8cb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.delete-account-nav .delete-account-back {
+  background: #e2bc74;
+  color: #162229;
+}
+
+.delete-account-nav a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

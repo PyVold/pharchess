@@ -61,8 +61,14 @@ export function DeleteAccountContent(){
   const frame=requestAnimationFrame(()=>{document.title=content.title});
   return ()=>cancelAnimationFrame(frame);
  },[content.title]);
- return <main className="legal-page" lang={language} dir={language==='ar'?'rtl':'ltr'} style={{maxWidth:720,margin:'0 auto',padding:'32px 20px',lineHeight:1.7,color:'#e8e2d0'}}>
-  <a href="/" className="ghost-btn" onClick={returnToSite}>{t('رجوع')}</a>
+ return <main className="legal-page delete-account-page" lang={language} dir={language==='ar'?'rtl':'ltr'}>
+  <nav className="delete-account-nav">
+   <a href="/" className="delete-account-back" onClick={returnToSite}>
+    <span aria-hidden="true">{language==='ar'?'→':'←'}</span>
+    {t('رجوع')}
+   </a>
+   <a href="/">{t('الصفحة الرئيسية')}</a>
+  </nav>
   <h1>{content.title}</h1>
   <p>{content.intro}</p>
   <p>{content.details}</p>
