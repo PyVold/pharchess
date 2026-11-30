@@ -2,7 +2,8 @@
 import {useRef,useState} from 'react';
 import {FileUp} from 'lucide-react';
 import {importPgnByteLimit,importPgnGames} from '../lib/imported-pgn';
-import {GameReviewBoard} from './game-review';
+import {defaultReviewSettings} from '../lib/game-review';
+import {GameReviewBoard,ReviewOptions} from './game-review';
 import {useI18n} from './i18n';
 
 type ImportedGames=ReturnType<typeof importPgnGames>;
@@ -14,6 +15,7 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
  const [selected,setSelected]=useState<number|null>(null);
  const [reviewing,setReviewing]=useState(false);
  const fileInput=useRef<HTMLInputElement>(null);
+ const [settings,setSettings]=useState(defaultReviewSettings);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const game=selected===null?null:games[selected];
@@ -47,7 +49,7 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
 
  const fileStatus=fileName&&<p className="pgn-file-name"><bdi>{fileName}</bdi></p>;
 
- if (signedIn&&reviewing&&game) return <GameReviewBoard key={game.index} pgn={game.pgn} canShare={false} details={fileStatus} startOnOpen onClose={()=>setReviewing(false)}/>;
+ if (signedIn&&reviewing&&game) return <GameReviewBoard key={game.index} pgn={game.pgn} canShare={false} details={fileStatus} initialSettings={settings} startOnOpen onClose={()=>setReviewing(false)}/>;
  return <section className="platform-panel pgn-import">
   <h1>{t('حلّل مباراة من ملف PGN')}</h1>
   <p>{t('صدّر مباراة شطرنج عادي منتهية من موقعك أو تطبيقك بصيغة PGN، وارفعها هنا عشان تراجعها مع Stockfish.')}</p>
@@ -58,6 +60,7 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
     event.currentTarget.value='';
     if (file) void openFile(file);
    }}/>
+   <ReviewOptions settings={settings} onChange={setSettings}/>
    <div className="pgn-import-actions">
     <button type="button" className="ghost-btn" disabled={busy} onClick={()=>fileInput.current?.click()}>
      <FileUp size={18} aria-hidden="true"/>{t('اختار ملف PGN')}

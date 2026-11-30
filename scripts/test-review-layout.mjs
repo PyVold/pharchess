@@ -27,12 +27,16 @@ console.log('PASS: phone portrait/landscape, short screens, fixed navigation, la
 const importedPgn=load('lib/imported-pgn.ts',{'./game-review':review});
 const {ImportGame}=load('components/import-game.tsx',{
  '../lib/imported-pgn':importedPgn,
+ '../lib/game-review':review,
  './game-review':component,
  './i18n':{useI18n:()=>({t:s=>s})},
 });
 const renderImport=(signedIn,checking)=>renderToStaticMarkup(React.createElement(ImportGame,{signedIn,checking,onSignIn(){}}));
 const picker=renderImport(true,false);
 assert.match(picker,/type="file"/);
+assert.match(picker,/<option value="full" selected="">Stockfish 19 Full<\/option>/);
+assert.match(picker,/<option value="quick">Stockfish 19 Lite<\/option>/);
+assert.match(picker,/<option value="24" selected="">24 · أقصى عمق<\/option>/);
 assert(picker.includes('تحليل مجاني بلا حدود'));
 assert(renderImport(false,false).includes('التحليل مجاني وبلا حدود لكل الأعضاء المسجّلين.'));
 assert.doesNotMatch(renderImport(false,false),/type="file"/);

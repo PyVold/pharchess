@@ -1,6 +1,12 @@
 import {Chess,type Move} from 'chess.js';
 export const reviewVersion='stockfish19-v1';
-export const reviewEngine='Stockfish 19 Full';
+export const reviewEngines={full:'Stockfish 19 Full',quick:'Stockfish 19 Lite'} as const;
+export const reviewEngine=reviewEngines.full;
+export const reviewDepths=[7,12,16,20,24] as const;
+export type ReviewDepth=typeof reviewDepths[number];
+export type ReviewEngineMode=keyof typeof reviewEngines;
+export type ReviewSettings={mode:ReviewEngineMode;depth:ReviewDepth};
+export const defaultReviewSettings:ReviewSettings={mode:'full',depth:24};
 export type MoveGrade='book'|'brilliant'|'best'|'excellent'|'good'|'inaccuracy'|'mistake'|'blunder';
 export const gradeSymbols:Record<MoveGrade,string>={book:'B',brilliant:'!!',best:'★',excellent:'!',good:'✓',inaccuracy:'?!',mistake:'?',blunder:'??'};
 export const gradeLabels:Record<MoveGrade,string>={book:'Book',brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};

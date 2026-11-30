@@ -1,4 +1,4 @@
-import {assembleReview,bookMove,classifyMove,parseReviewGame,sacrifice,type PositionReview} from './game-review';
+import {assembleReview,bookMove,classifyMove,parseReviewGame,sacrifice,defaultReviewSettings,reviewEngines,type PositionReview,type ReviewDepth,type ReviewEngineMode} from './game-review';
 export function parseEngineInfo(line:string,turn:'w'|'b'):PositionReview|null{
  if(!line.startsWith('info ')||/\b(?:lowerbound|upperbound)\b/.test(line))return null;
  const depth=line.match(/\bdepth (\d+)/),score=line.match(/\bscore (cp|mate) (-?\d+)/),pv=line.match(/\bpv (.+)/);if(!depth||!score)return null;
@@ -7,9 +7,9 @@ export function parseEngineInfo(line:string,turn:'w'|'b'):PositionReview|null{
 }
 export class ReviewEngine{
  private worker:Worker;private receive:((line:string)=>void)|null=null;private fail:((error:Error)=>void)|null=null;
- constructor(private mode:'full'|'quick'='full'){this.worker=new Worker(mode==='quick'?'/engines/stockfish-19-lite-single.js':'/engines/stockfish-full-worker.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
+ constructor(private mode:ReviewEngineMode=defaultReviewSettings.mode){this.worker=new Worker(mode==='quick'?'/engines/stockfish-19-lite-single.js':'/engines/stockfish-full-worker.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
  private wait(command:string,done:(line:string)=>boolean,onLine?:(line:string)=>void,timeout=30000){return new Promise<void>((resolve,reject)=>{const timer=setTimeout(()=>{this.receive=null;reject(Error('انتهت مهلة محرك التحليل'))},timeout);const clear=()=>{clearTimeout(timer);this.fail=null;this.receive=null};this.fail=error=>{clear();reject(error)};this.receive=line=>{onLine?.(line);if(done(line)){clear();resolve()}};this.worker.postMessage(command)})}
- async ready(){await this.wait('uci',l=>l==='uciok',undefined,this.mode==='quick'?5000:180000);this.worker.postMessage('setoption name Hash value '+(this.mode==='quick'?8:32));this.worker.postMessage('setoption name Threads value 1');await this.wait('isready',l=>l==='readyok')}
+ async ready(){await this.wait('uci',l=>l==='uciok',undefined,this.mode==='quick'?30000:180000);this.worker.postMessage('setoption name Hash value '+(this.mode==='quick'?8:32));this.worker.postMessage('setoption name Threads value 1');await this.wait('isready',l=>l==='readyok')}
  private async search(fen:string,depth:number,movetime:number){
   const turn=fen.split(' ')[1] as 'w'|'b';
   this.worker.postMessage('position fen '+fen);
@@ -42,23 +42,24 @@ export class ReviewEngine{
   }
   return summary;
  }
- async analyze(pgn:string,onProgress:(done:number,total:number)=>void){
+ async analyze(pgn:string,onProgress:(done:number,total:number)=>void,depth:ReviewDepth=defaultReviewSettings.depth){
   const {moves,fens}=parseReviewGame(pgn),positions:PositionReview[]=[];
-  const maxDeepPositions=Math.min(24,fens.length);
+  const maxDeepPositions=depth===defaultReviewSettings.depth?Math.min(24,fens.length):0;
+  const moveTime={7:60,12:200,16:450,20:900,24:900}[depth];
   const total=fens.length+maxDeepPositions;
   this.worker.postMessage('ucinewgame');
   for(const fen of fens){
-   positions.push(await this.search(fen,20,900));
+   positions.push(await this.search(fen,Math.min(depth,20),moveTime));
    onProgress(positions.length,total);
   }
 
-  // Check sacrifices first, then revisit the largest evaluation losses.
-  const candidates=moves.flatMap((move,i)=>{
+  // At maximum depth, revisit sacrifices and the largest evaluation losses.
+  const candidates=maxDeepPositions?moves.flatMap((move,i)=>{
    if(bookMove(moves,i+1))return [];
    const {grade,loss}=classifyMove(move,positions[i],positions[i+1],false);
    const isSacrifice=sacrifice(move);
    return isSacrifice||grade==='blunder'||grade==='mistake'?[{i,isSacrifice,loss}]:[];
-  }).sort((a,b)=>Number(b.isSacrifice)-Number(a.isSacrifice)||b.loss-a.loss);
+  }).sort((a,b)=>Number(b.isSacrifice)-Number(a.isSacrifice)||b.loss-a.loss):[];
   const deepPositions=new Set<number>();
   for(const {i} of candidates){
    const pair=[i,i+1].filter(index=>!deepPositions.has(index));
@@ -68,12 +69,12 @@ export class ReviewEngine{
 
   let done=fens.length;
   for(const index of deepPositions){
-   const deeper=await this.search(fens[index],24,2000);
+   const deeper=await this.search(fens[index],depth,2000);
    if(deeper.depth>=positions[index].depth)positions[index]=deeper;
    onProgress(++done,total);
   }
   onProgress(total,total);
-  return assembleReview(moves,positions);
+  return {...assembleReview(moves,positions),engine:reviewEngines[this.mode]};
  }
  terminate(){this.fail?.(Error('تم إيقاف التحليل'));this.worker.terminate()}
 }

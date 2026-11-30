@@ -2087,6 +2087,18 @@
     "en": "Suggested move",
     "fr": "Coup proposé"
   },
+  "محرك التحليل": {
+    "en": "Analysis engine",
+    "fr": "Moteur d’analyse"
+  },
+  "أقصى عمق": {
+    "en": "Maximum",
+    "fr": "Maximum"
+  },
+  "إعدادات التحليل غير صالحة": {
+    "en": "Invalid analysis settings",
+    "fr": "Paramètres d’analyse invalides"
+  },
   "عمق البحث": {
     "en": "Search depth",
     "fr": "Profondeur de recherche"

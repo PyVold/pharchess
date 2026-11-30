@@ -72,6 +72,17 @@ sql.prepare("UPDATE game_reviews SET source='daily' WHERE id=?").run(claim.id);
 await call('release',{id:claim.id,lease:claim.lease});
 assert.equal((await call('start')).review.moves.length,4,'saved legacy reviews still reopen');
 assert.equal((await call('lookup',{pgn:nativePgn})).review.moves.length,4,'additional outcome metadata reuses the stored review');
+const lite12={mode:'quick',depth:12},full12={mode:'full',depth:12},lite24={mode:'quick',depth:24};
+assert.equal((await call('lookup',{settings:review.defaultReviewSettings})).review.engine,'Stockfish 19 Full');
+assert.equal((await call('lookup',{settings:lite12})).review,null);
+const liteClaim=await call('start',{settings:lite12});
+assert.equal(liteClaim.status,200);
+assert.equal((await call('complete',{settings:full12,lease:liteClaim.lease,review:complete})).status,400);
+assert.equal((await call('complete',{settings:lite12,lease:liteClaim.lease,review:complete})).review.engine,'Stockfish 19 Lite');
+assert.equal((await call('lookup',{settings:lite12})).review.engine,'Stockfish 19 Lite');
+assert.equal((await call('lookup',{settings:full12})).review,null);
+assert.equal((await call('lookup',{settings:lite24})).review,null);
+assert.equal((await call('start',{settings:{mode:'full',depth:999}})).status,400);
 uid='b';assert.equal((await call('lookup')).review,null,'saved reviews are isolated by user');
 uid='a';sql.prepare('UPDATE game_reviews SET created=? WHERE result IS NULL').run(Date.now()-16*60000);
 const reclaimed=await call('start',{pgn:pgn(4)});
@@ -110,9 +121,9 @@ sql.close();
 const child=spawn(process.execPath,['node_modules/stockfish/bin/stockfish-19-single.js'],{stdio:['pipe','pipe','pipe']});let buffer='',receive=null;child.stdout.on('data',chunk=>{buffer+=chunk;for(;;){const at=buffer.indexOf('\n');if(at<0)break;const line=buffer.slice(0,at).trim();buffer=buffer.slice(at+1);receive?.(line)}});let errors='';child.stderr.on('data',x=>errors+=x);
 function command(text,done,onLine){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{child.kill();reject(Error('Stockfish timeout: '+errors))},15000);receive=line=>{onLine?.(line);if(done(line)){clearTimeout(timer);receive=null;resolve()}};child.stdin.write(text+'\n')})}
 try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok');for(const fen of [new Chess().fen(),'7k/6Q1/5K2/8/8/8/8/8 b - - 0 1','7k/5K2/6Q1/8/8/8/8/8 b - - 0 1']){child.stdin.write('position fen '+fen+'\n');let evaluation=null;await command('go depth 12 movetime 250',l=>l.startsWith('bestmove'),l=>{const info=stockfish.parseEngineInfo(l,fen.split(' ')[1]);if(info)evaluation=info});assert(evaluation,'engine emits usable evaluation for '+fen)}
- const searches=[],progress=[];
+ const searches=[],progress=[],workerUrls=[];
  engineContext.Worker=class{
-  constructor(url){assert.equal(url,'/engines/stockfish-full-worker.js');receive=line=>this.onmessage?.({data:line})}
+  constructor(url){workerUrls.push(url);receive=line=>this.onmessage?.({data:line})}
   postMessage(command){if(command.startsWith('go '))searches.push(command);child.stdin.write(command+'\n')}
   terminate(){}
  };
@@ -125,5 +136,13 @@ try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok'
  assert.equal(result.engine,'Stockfish 19 Full');
  assert(progress.every((value,i)=>!i||value>=progress[i-1]));
  assert.equal(progress.at(-1),1);
+ searches.length=0;
+ const lite=new stockfish.ReviewEngine('quick');
+ await lite.ready();
+ const liteResult=await lite.analyze('1. e4 1-0',()=>{},12);
+ lite.terminate();
+ assert.deepEqual(workerUrls,['/engines/stockfish-full-worker.js','/engines/stockfish-19-lite-single.js']);
+ assert.deepEqual(searches,['go depth 12 movetime 200','go depth 12 movetime 200']);
+ assert.equal(liteResult.engine,'Stockfish 19 Lite');
 }finally{child.stdin.end('quit\n');child.kill()}
 console.log('PASS: real Stockfish 19 WASM loads and evaluates normal, checkmate and stalemate positions, and runs the deeper review pass.');

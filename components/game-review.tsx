@@ -10,7 +10,7 @@ import {Piece} from './chess-pieces';
 import {labels} from './chess-types';
 import {position} from './training';
 import {useI18n} from './i18n';
-import {gradeLabels,gradeSymbols,parseReviewGame,reviewEngine,type GameReview,type MoveGrade} from '../lib/game-review';
+import {defaultReviewSettings,gradeLabels,gradeSymbols,parseReviewGame,reviewDepths,reviewEngines,type GameReview,type MoveGrade,type ReviewDepth,type ReviewEngineMode,type ReviewSettings} from '../lib/game-review';
 import {reviewColumnSize} from '../lib/review-layout';
 import {ReviewEngine} from '../lib/stockfish-review';
 import {center} from '../lib/annotations';
@@ -19,10 +19,26 @@ async function api(body:unknown){const r=await fetch('/api/game-review',{method:
 class ReviewRequestError extends Error{constructor(message:string,public status:number){super(message)}}
 const grades:MoveGrade[]=['brilliant','best','excellent','good','book','inaccuracy','mistake','blunder'];
 const gradeArabic:Record<MoveGrade,string>={book:'نقلة افتتاحية',brilliant:'نقلة عبقرية',best:'أفضل نقلة',excellent:'نقلة ممتازة',good:'نقلة جيدة',inaccuracy:'نقلة غير دقيقة',mistake:'خطأ',blunder:'خطأ فادح'};
-export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details,embedded=false,startOnOpen=false}:{startOnOpen?:boolean;embedded?:boolean;pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
+export function ReviewOptions({settings,onChange,disabled=false}:{settings:ReviewSettings;onChange:(settings:ReviewSettings)=>void;disabled?:boolean}){
+ const {t}=useI18n();
+ return <div className="review-options">
+  <label>{t('محرك التحليل')}
+   <select dir="ltr" value={settings.mode} disabled={disabled} onChange={event=>onChange({...settings,mode:event.target.value as ReviewEngineMode})}>
+    {Object.entries(reviewEngines).map(([mode,name])=><option key={mode} value={mode}>{name}</option>)}
+   </select>
+  </label>
+  <label>{t('عمق البحث')}
+   <select value={settings.depth} disabled={disabled} onChange={event=>onChange({...settings,depth:Number(event.target.value) as ReviewDepth})}>
+    {reviewDepths.map(depth=><option key={depth} value={depth}>{depth===defaultReviewSettings.depth?`${depth} · ${t('أقصى عمق')}`:depth}</option>)}
+   </select>
+  </label>
+ </div>;
+}
+export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details,embedded=false,startOnOpen=false,initialSettings=defaultReviewSettings}:{initialSettings?:ReviewSettings;startOnOpen?:boolean;embedded?:boolean;pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
  const {t,language}=useI18n(),parsed=useMemo(()=>{try{return parseReviewGame(pgn)}catch{return null}},[pgn,historical]);
  const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[filter,setFilter]=useState<MoveGrade|null>(null),[alternative,setAlternative]=useState<string[]>([]);
  const [theme,setTheme]=useState(historical?'antique':'royal'),[analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
+ const [settings,setSettings]=useState(initialSettings);
  const [animatedFen,setAnimatedFen]=useState<string>();
  const [trialBase,setTrialBase]=useState<number|null>(null),[trialSquare,setTrialSquare]=useState<string|null>(null);
  const [trialPromotion,setTrialPromotion]=useState<{from:string;to:string}|null>(null);
@@ -36,12 +52,12 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const frame=useRef<HTMLDivElement>(null),engine=useRef<ReviewEngine|null>(null),reservation=useRef<{id:string;lease:string}|null>(null),mounted=useRef(true),moveList=useRef<HTMLDivElement>(null);
  const autoStarted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;engine.current?.terminate();const held=reservation.current;if(held)void fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'release',...held}),keepalive:true}).catch(()=>{})}},[]);
- useEffect(()=>{let cancelled=false;setLoading(true);setError('');async function lookup(){try{const d=await api({action:'lookup',pgn});if(cancelled)return;setRequiresSignIn(false);setReview(d.review||null);
+ useEffect(()=>{let cancelled=false;setLoading(true);setError('');async function lookup(){try{const d=await api({action:'lookup',pgn,settings});if(cancelled)return;setRequiresSignIn(false);setReview(d.review||null);
  if(startOnOpen&&!autoStarted.current&&!d.review){
   autoStarted.current=true;
   void analyze();
  }
- }catch(e){if(!cancelled){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);setReview(null)}else setError((e as Error).message)}}finally{if(!cancelled)setLoading(false)}}void lookup();return()=>{cancelled=true}},[pgn,accountTick,startOnOpen]);
+ }catch(e){if(!cancelled){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);setReview(null)}else setError((e as Error).message)}}finally{if(!cancelled)setLoading(false)}}void lookup();return()=>{cancelled=true}},[pgn,accountTick,startOnOpen,settings]);
  useEffect(()=>{
   const el=frame.current,layout=el?.closest<HTMLElement>('.review-layout'),panel=el?.closest<HTMLElement>('.game-review-panel');if(!el||!layout||!panel)return;
   window.scrollTo({top:0,behavior:'instant'});let raf=0;
@@ -72,7 +88,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   setPly(next);clearTrial();setShowBest(false);
   if(next===ply+1&&!trialActive&&!showBest)setAnimatedFen(parsed?.fens[next]);
  }
- async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine();engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))});const saved=await api({action:'complete',pgn,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
+ async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine(settings.mode);engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn,settings});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))},settings.depth);const saved=await api({action:'complete',pgn,settings,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
  useEffect(()=>{
   const key=(event:KeyboardEvent)=>{
    if((event.target as HTMLElement)?.closest('input,textarea,select,button')||!parsed)return;
@@ -113,7 +129,16 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const gradeName=(g:MoveGrade)=>language==='ar'?t(gradeArabic[g]):gradeLabels[g];
  const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial();setFilter(null)};
  const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>changeTheme(e.target.value)}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
+ function changeSettings(next:ReviewSettings){
+  autoStarted.current=true;
+  setReview(null);
+  setLoading(true);
+  setShowBest(false);
+  setFilter(null);
+  setSettings(next);
+ }
  const reviewAction=<>
+  {!requiresSignIn&&<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>}
   {!review&&<button className="gold-btn wide" onClick={requiresSignIn?()=>window.dispatchEvent(new Event('pharaoh-login-required')):analyze} disabled={busy||loading}>
    {t(busy?'جاري تحليل المباراة…':requiresSignIn?'سجّل الدخول لتحليل المباراة':'ابدأ التحليل')}
   </button>}
@@ -161,5 +186,5 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
    {review&&!analysisVisible&&<button className="ghost-btn" onClick={toggleAnalysis}>{t('اعرض التحليل المحفوظ')}</button>}
    {!startOnOpen&&reviewAction}
    {selected&&!trialActive&&<div className={'review-explanation grade-'+selected.grade} aria-live="polite"><div className="review-move-summary"><strong><span dir="ltr">{selected.san}</span> · {gradeName(selected.grade)}</strong>{selected.bestSan&&<><button className="ghost-btn" aria-pressed={showBest} onClick={()=>{clearTrial();setShowBest(v=>!v)}}>{t(showBest?'ارجع للنقلة الملعوبة':'شوف أفضل بديل')} <b dir="ltr">{selected.bestSan}</b></button><small>{t('عمق البحث')}: {selected.before.depth}</small></>}</div><p>{t(selected.grade==='book'?'النقلة موجودة في قائمة الافتتاحيات.':selected.grade==='brilliant'?'تضحية سليمة حافظت على قوة الوضع حسب المحرك.':selected.grade==='best'?'دي أفضل نقلة اختارها المحرك.':selected.grade==='excellent'?'نقلة قريبة جدا من أفضل اختيار.':selected.grade==='good'?'نقلة سليمة، وفيه بديل أقوى.':'النقلة ضيعت جزء من أفضلية الوضع. شوف البديل المقترح.')}</p></div>}{score&&<div className="review-line"><span>{t('الخط المقترح')}</span><div dir="ltr">{(()=>{const c=new Chess(parsed.fens[ply]);return score.pv.flatMap((uci,i)=>{try{const move=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]}),sans=c.history();return [<button key={i} className="text-action" onClick={()=>{clearTrial();setShowBest(false);setAlternative(sans)}}>{move.san}</button>]}catch{return []}})})()}</div>{alternative.length>0&&<button className="ghost-btn" onClick={clearTrial}>{t('ارجع للمباراة')}</button>}</div>}
-  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} className={'grade-count grade-'+g} aria-pressed={filter===g} onClick={()=>{setFilter(filter===g?null:g);const first=analysis!.moves.find(m=>m.grade===g);if(first&&filter!==g)jump(first.ply)}}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} hidden={!!filter&&r?.grade!==filter} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngine} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
+  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} className={'grade-count grade-'+g} aria-pressed={filter===g} onClick={()=>{setFilter(filter===g?null:g);const first=analysis!.moves.find(m=>m.grade===g);if(first&&filter!==g)jump(first.ply)}}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} hidden={!!filter&&r?.grade!==filter} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngines[settings.mode]} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
 }
