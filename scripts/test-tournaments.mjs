@@ -392,8 +392,11 @@ try{
  }
  sqlite.prepare("DELETE FROM request_limits WHERE id LIKE 'tournament:%'").run();
  const roster=await create('teams',{rounds:1,maxPlayers:3,approval:true});await act(roster,'publish');
+ assert.equal((await call(profile,'blue-player',{avatar:'k',country:'EG'})).status,200);
  assert.equal((await act(roster,'join',{team:'Blue'},'blue-player')).status,200);
  const blue=state(roster).entries[0],target={target:blue.pid};
+ assert.equal(blue.country,'EG','registration records the country from the player profile');
+ assert.equal((await view(roster,null)).entries[0].country,'EG','public participants include the selected country');
  assert.equal((await act(roster,'withdraw',{},'blue-player')).status,200);
  assert.equal((await act(roster,'join',{},'blue-player')).status,200);
  assert.equal(state(roster).entries.length,1);
@@ -408,6 +411,13 @@ try{
  assert.equal((await act(roster,'reinstate',target)).status,200);
  assert.equal(state(roster).entries[0].status,'pending');
  assert.equal((await act(roster,'approve',target)).status,200);
+ assert.equal((await call(profile,'blue-player',{avatar:'k',country:'BE'})).status,200);
+ let flagView=await view(roster,null);
+ assert.equal(flagView.entries[0].country,'BE','existing entrants use their current profile country');
+ assert.equal(flagView.standings[0].country,'BE');
+ assert.equal((await call(profile,'blue-player',{avatar:'k',country:''})).status,200);
+ flagView=await view(roster,null);
+ assert.equal(flagView.entries[0].country,'','removing a country from the profile removes the roster flag');
  assert.equal((await act(roster,'disqualify',{...target,reason:'Test confirmed player'})).status,200);
  assert.equal((await act(roster,'reinstate',target)).status,200);
  assert.equal(state(roster).entries[0].status,'registered');

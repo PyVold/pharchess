@@ -49,10 +49,20 @@ assert.match(tour.openGraph.title,/PharChess December Cup/);
 assert.match(tour.openGraph.description,/التسجيل مفتوح.*Swiss.*UTC.*5 دقيقة \+ 2 ثانية.*December club championship/);
 assert.equal(tour.twitter.description,tour.openGraph.description);
 assert.equal(tour.openGraph.url,'https://pharchess.com/?tournament='+tournament);
+assert.equal(tour.openGraph.images[0].url,shareLogo);
+const cover='/api/tournament-cover?id='+'c'.repeat(32);
+rows[tournament]={state:JSON.stringify({...event,cover})};
+const coveredTour=await pageShareMetadata({tournament},db);
+assert.equal(coveredTour.openGraph.images[0].url,'https://pharchess.com'+cover);
+assert.equal(coveredTour.twitter.images[0].url,coveredTour.openGraph.images[0].url);
+assert.equal(coveredTour.twitter.card,'summary_large_image');
+rows[tournament]={state:JSON.stringify({...event,cover:'https://example.test/cover.png'})};
+assert.equal((await pageShareMetadata({tournament},db)).openGraph.images[0].url,shareLogo);
 for(const changes of [{visibility:'private'},{status:'draft'}]){
- rows[tournament]={state:JSON.stringify({...event,...changes,code:'private-code'})};
+ rows[tournament]={state:JSON.stringify({...event,...changes,cover,code:'private-code'})};
  const metadata=await pageShareMetadata({tournament,code:'private-code'},db);
  assert(!/December|private-code/.test(JSON.stringify(metadata)));
+ assert.equal(metadata.openGraph.images[0].url,shareLogo);
 }
 queries=[];await pageShareMetadata({section:'shared',share:'bad<script>'},db);assert.equal(queries.length,0,'invalid share IDs never query data');
 const fallback=await pageShareMetadata({section:'shared',share:key},{prepare(){throw Error('database down')}});assert.equal(fallback.openGraph.images[0].url,shareLogo);
@@ -68,6 +78,9 @@ assert(html.includes('<meta property="og:url" content="https://pharchess.com/?se
 const tournamentHtml=renderMetadataToHtml(mergeMetadata([shareMetadata(),tour]));
 assert.match(tournamentHtml,/<meta property="og:title" content="PharChess December Cup/);
 assert.match(tournamentHtml,/<meta property="og:description" content="[^"]*December club championship/);
+const coveredHtml=renderMetadataToHtml(mergeMetadata([shareMetadata(),coveredTour]));
+assert(coveredHtml.includes('<meta property="og:image" content="https://pharchess.com'+cover+'"'));
+assert(coveredHtml.includes('<meta name="twitter:image" content="https://pharchess.com'+cover+'"'));
 const escaped=renderMetadataToHtml(shareMetadata('Alice <script> vs "Bob"'));
 assert(!escaped.includes('<script>'));assert(escaped.includes('&lt;script&gt;'));
 const {shouldServeStreamingMetadata}=await import('../node_modules/vinext/dist/server/streaming-metadata.js');

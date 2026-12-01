@@ -13,9 +13,10 @@ export const shareOrigin='https://pharchess.com';
 export const shareLogo=shareOrigin+'/icons/tut-icon-512.png';
 const text=(value:unknown,max=140)=>typeof value==='string'?value.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,max):'';
 function pgnNames(pgn:string){const c=new Chess();c.loadPgn(pgn);const h=c.getHeaders();return {players:[text(h.White,70),text(h.Black,70)].filter(n=>n&&n!=='?').join(' vs '),date:text(h.Date,20).replace(/\.\?\?/g,''),result:text(h.Result,20)}}
-export function shareMetadata(title='PharChess | شطرنج الفراعنة',description='العب الشطرنج، راجع مبارياتك وشاهد أشهر مباريات التاريخ بطابع مصري.',path='/'):Metadata{
- const url=shareOrigin+path,images=[{url:shareLogo,width:512,height:512,type:'image/png',alt:'PharChess — شطرنج الفراعنة'}];
- return {metadataBase:new URL(shareOrigin),title,description,alternates:{canonical:url},openGraph:{type:'website',siteName:'PharChess',locale:'ar_EG',title,description,url,images},twitter:{card:'summary',title,description,images:[{url:shareLogo,alt:'PharChess'}]}};
+export function shareMetadata(title='PharChess | شطرنج الفراعنة',description='العب الشطرنج، راجع مبارياتك وشاهد أشهر مباريات التاريخ بطابع مصري.',path='/',cover?:{url:string;alt:string}):Metadata{
+ const url=shareOrigin+path;
+ const image=cover??{url:shareLogo,width:512,height:512,type:'image/png',alt:'PharChess — شطرنج الفراعنة'};
+ return {metadataBase:new URL(shareOrigin),title,description,alternates:{canonical:url},openGraph:{type:'website',siteName:'PharChess',locale:'ar_EG',title,description,url,images:[image]},twitter:{card:cover?'summary_large_image':'summary',title,description,images:[cover??{url:shareLogo,alt:'PharChess'}]}};
 }
 function roomStatus(game: Room) {
  if (game.ended === 'cancelled') return 'غرفة مغلقة';
@@ -89,7 +90,11 @@ async function tournamentMetadata(id:string,db?:Database){
   const date=Number.isFinite(start)&&start>0?tournamentDate.format(start)+' UTC':'';
   const clock=event.settings?clockLabel({initialMs:event.settings.seconds*1000,incrementMs:event.settings.increment*1000}):'';
   const description=[tournamentStatuses[event.status],tournamentModes[event.mode],date,clock,text(event.description,150)].filter(Boolean).join(' · ');
-  return shareMetadata((text(event.title)||'بطولة شطرنج')+' | PharChess',description,path);
+  const title=text(event.title)||'بطولة شطرنج';
+  const cover=event.cover&&/^\/api\/tournament-cover\?id=[a-f0-9]{32}$/.test(event.cover)
+   ?{url:shareOrigin+event.cover,alt:title}
+   :undefined;
+  return shareMetadata(title+' | PharChess',description,path,cover);
  }catch{
   return fallback;
  }
