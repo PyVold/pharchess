@@ -97,6 +97,20 @@ public class MainActivityTest {
         board.measure(View.MeasureSpec.makeMeasureSpec(393,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
         assertEquals(393,board.getMeasuredWidth());assertEquals(393,board.getMeasuredHeight());
     }
+    @Test public void sharedAndHistoricalLinksRequestNativeReplays() {
+        String share = "0123456789abcdef0123456789abcdef";
+        Intent classic = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+            "https://pharchess.com/?section=classics&classic=historic-18"));
+        try (ActivityController<TestActivity> controller = Robolectric.buildActivity(TestActivity.class, classic)) {
+            TestActivity app = controller.create().start().resume().visible().get();
+            assertTrue(app.fake.requests.contains("/api/native-replay?classic=historic-18"));
+            Intent shared = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(
+                "https://pharchess.com/?section=shared&share=" + share));
+            controller.newIntent(shared);
+            assertTrue(app.fake.requests.contains("/api/native-replay?share=" + share));
+            assertNull(Shadows.shadowOf(app).getNextStartedActivity());
+        }
+    }
     @Test public void malformedAuthLinksDoNotOpenBrowserOrExchangeCredentials() {
         Intent intent = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("pharaohchess://auth?code=bad&state=bad"));
         try (ActivityController<TestActivity> controller = Robolectric.buildActivity(TestActivity.class, intent)) {

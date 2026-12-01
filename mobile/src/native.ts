@@ -3,7 +3,7 @@ import {App} from '@capacitor/app';
 import {Share} from '@capacitor/share';
 import {Haptics,ImpactStyle} from '@capacitor/haptics';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
-import {DEFAULT_ORIGIN,apiDestination,invitationRoom} from './transport';
+import {DEFAULT_ORIGIN,apiDestination,nativeShareRoute} from './transport';
 export async function initializeNative(){
  if(!Capacitor.isNativePlatform())return;
  const origin=new URL(import.meta.env.VITE_BACKEND_ORIGIN||DEFAULT_ORIGIN).origin;
@@ -26,7 +26,7 @@ export async function initializeNative(){
  window.__PHARAOH_NATIVE__={siteOrigin:origin,async share(data){await Share.share({...data,dialogTitle:data.title})},async sharePgn(pgn,id){const file=await Filesystem.writeFile({path:'pharaoh-'+id.replace(/[^a-z0-9-]/gi,'')+'.pgn',data:pgn,directory:Directory.Cache,encoding:Encoding.UTF8});await Share.share({title:'Pharaoh Chess · '+id,files:[file.uri]})},async shareFile(contents,name){const file=await Filesystem.writeFile({path:name.replace(/[^a-z0-9.-]/gi,'-'),data:contents,directory:Directory.Cache,encoding:Encoding.UTF8});await Share.share({title:'Pharaoh Chess',files:[file.uri]})},haptic(){Haptics.impact({style:ImpactStyle.Light}).catch(()=>{})}};
  document.documentElement.classList.add('native-app');
  await App.addListener('appStateChange',({isActive})=>{if(isActive){document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('focus'))}});
- const navigate=(url:string)=>{const room=invitationRoom(url);if(room){window.dispatchEvent(new CustomEvent('native-room',{detail:room}))}};
+ const navigate=(url:string)=>{const route=nativeShareRoute(url);if(route){window.dispatchEvent(new CustomEvent('native-share-route',{detail:route}))}};
  await App.addListener('appUrlOpen',({url})=>navigate(url));
- const launch=await App.getLaunchUrl();if(launch){const room=invitationRoom(launch.url);if(room)history.replaceState(null,'','/?room='+room+'&join=1')}
+ const launch=await App.getLaunchUrl();if(launch){const route=nativeShareRoute(launch.url);if(route)history.replaceState(null,'',route)}
 }

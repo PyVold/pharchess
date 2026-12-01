@@ -1158,7 +1158,7 @@ html:has(.match-screen){overscroll-behavior:none}
 :root .platform-shell .review-player{padding-block:3px;min-height:26px}
 @media(max-width:850px){
  :root .platform-shell .review-layout{grid-template-columns:minmax(0,1fr);gap:16px}
- :root .platform-shell .review-board-column{grid-column:1;grid-row:2}
+ :root .platform-shell .review-board-column{grid-column:1;grid-row:2;width:100%;max-width:720px}
  :root .platform-shell .review-sidebar{display:contents}
  .review-sidebar>.pgn-review-actions {grid-column:1;grid-row:1}
  .review-sidebar>.review-tools {grid-column:1;grid-row:3}

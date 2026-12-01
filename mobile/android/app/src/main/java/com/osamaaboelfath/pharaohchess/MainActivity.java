@@ -130,6 +130,17 @@ public class MainActivity extends Activity {
             return;
         }
         Uri canonical = Uri.parse(LaunchUrl.resolve(uri.toString()));
+        String section = canonical.getQueryParameter("section");
+        String classic = canonical.getQueryParameter("classic");
+        String share = canonical.getQueryParameter("share");
+        if ("classics".equals(section) && classic != null && classic.matches("historic-[0-9]{2}|[a-f0-9]{16}")) {
+            openReplay("/api/native-replay?classic=" + classic);
+            return;
+        }
+        if ("shared".equals(section) && share != null && share.matches("[a-f0-9]{32}")) {
+            openReplay("/api/native-replay?share=" + share);
+            return;
+        }
         if (openTeamInvitation(canonical.getQueryParameter("team"))) return;
         String id = canonical.getQueryParameter("room");
         if (id != null && id.matches("[a-f0-9]{12}")) {

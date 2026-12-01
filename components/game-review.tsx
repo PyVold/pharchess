@@ -62,15 +62,18 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   const el=frame.current,layout=el?.closest<HTMLElement>('.review-layout'),panel=el?.closest<HTMLElement>('.game-review-panel');if(!el||!layout||!panel)return;
   window.scrollTo({top:0,behavior:'instant'});let raf=0;
   const fit=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
+   const columns=getComputedStyle(layout).gridTemplateColumns.split(' ').map(Number.parseFloat);
+   if(columns.length===1){
+    el.style.removeProperty('--review-column-size');
+    panel.style.removeProperty('--review-available-height');
+    return;
+   }
    const view=window.visualViewport,height=view?.height||window.innerHeight,offset=view?.offsetTop||0;
    const top=el.getBoundingClientRect().top+window.scrollY-offset;
    const row=el.querySelector<HTMLElement>('.review-board-row');
    const fixed=el.querySelector<HTMLElement>('.review-board-fixed');
    if(!row||!fixed)return;
-   const columns=getComputedStyle(layout).gridTemplateColumns.split(' ').map(Number.parseFloat);
-   const replay=layout.querySelector('.review-replay');
-   const replayHeight=columns.length===1&&replay?replay.getBoundingClientRect().height+16:0;
-   const chrome=Math.max(0,fixed.getBoundingClientRect().height-row.getBoundingClientRect().height)+replayHeight;
+   const chrome=Math.max(0,fixed.getBoundingClientRect().height-row.getBoundingClientRect().height);
    const nav=document.querySelector<HTMLElement>('.mobile-bottom-nav'),navRect=nav?.getBoundingClientRect();
    const bottom=navRect?.height?Math.max(0,height+offset-navRect.top):0;
    const temple=row.querySelector<HTMLElement>('.review-temple');if(!temple)return;
