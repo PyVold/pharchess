@@ -324,7 +324,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
   return <div className={'team-mode'+(joined?' team-mode-playing':'')}>
     {!joined && <div className="team-title">
       <span className="eyebrow">PHARCHESS</span>
-      <h1>{t(isSecret?'الملك السري':'عيان وميت')}</h1>
+      <h1>{t(isSecret?'الملك السري':'فاهمني؟')}</h1>
       <span className="subtle-chip">{t(isSecret?'غرفة خاصة · لاعبين':'غرفة خاصة · ٢ ضد ٢')} · {t('غير مصنفة')}</span>
     </div>}
     {!joined&&<div className="team-mode-exit"><button className="ghost-btn" disabled={busy} onClick={exit}><LogOut size={16}/> {t(room ? 'خروج من الغرفة' : 'الصفحة الرئيسية')}</button></div>}

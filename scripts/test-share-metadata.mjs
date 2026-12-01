@@ -36,7 +36,7 @@ assert.match(secret.openGraph.title,/غرفة مفتوحة · الملك الس�
 assert.equal(secret.openGraph.url,'https://pharchess.com/?section=team-room&team='+team);
 assert(!/e2|Hidden Host|hidden-key/.test(JSON.stringify(secret)));
 rows[team]={state:JSON.stringify({game:{secrets:{w:'team',b:'team'},ended:null}})};
-assert.match((await pageShareMetadata({section:'team-room',team},db)).title,/مباراة مباشرة · عيان وميت · ٢ ضد ٢/);
+assert.match((await pageShareMetadata({section:'team-room',team},db)).title,/مباراة مباشرة · فاهمني؟ · ٢ ضد ٢/);
 rows[team]={state:JSON.stringify({game:{ended:'white-win'},secretKing:{}})};
 assert.match((await pageShareMetadata({section:'team-room',team},db)).title,/مباراة منتهية · الملك السري/);
 assert.match((await pageShareMetadata({section:'team-room',mode:'secret-king'},db)).title,/الملك السري/);

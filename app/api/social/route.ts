@@ -98,7 +98,7 @@ export async function POST(request:Request){try{
    WHERE length(excluded.room_id)=32 AND invitations.created<=?`)
    .bind(room+':'+other,user.userId,other,room,now,now-roomInviteLifetime).run();
   if(inserted.meta.changes){
-   const mode=owned.mode==='secret-king'?'الملك السري · ':owned.mode==='team'?'عيان وميت · ':'';
+   const mode=owned.mode==='secret-king'?'الملك السري · ':owned.mode==='team'?'فاهمني؟ · ':'';
    await notifySocial(db,other,env,{title:'PharChess · '+profile!.display_name,
     body:profile!.display_name+' يتحداك في ماتش '+mode+challengeTime(owned.initialMs||0),
     url:'/?section=friends',tag:'challenge-'+room},user.userId).catch(()=>console.error('Push dispatch failed'));

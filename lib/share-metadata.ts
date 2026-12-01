@@ -40,7 +40,7 @@ async function variantMetadata(id: string, db?: Database) {
   const row = await db?.prepare('SELECT state FROM team_rooms WHERE id=?').bind(id).first<{state:string}>();
   if (!row) return fallback;
   const room: TeamRoom | SecretKingRoom = JSON.parse(row.state);
-  const mode = 'secretKing' in room ? 'الملك السري' : 'عيان وميت · ٢ ضد ٢';
+  const mode = 'secretKing' in room ? 'الملك السري' : 'فاهمني؟ · ٢ ضد ٢';
   const status = roomStatus(room.game);
   return shareMetadata(status + ' · ' + mode + ' | PharChess', [clockLabel(room.game.clock), status === 'غرفة مفتوحة' ? 'افتح رابط الغرفة للانضمام.' : 'افتح رابط المباراة على PharChess.'].filter(Boolean).join(' · '), path);
  } catch {
@@ -104,7 +104,7 @@ export async function pageShareMetadata(query:ShareQuery,db?:Database):Promise<M
  const section=text(query.section,30),classic=text(query.classic,40),shared=text(query.share,40),room=text(query.room,20),tournament=text(query.tournament,20);
  if (section === 'team-room' && validTeamRoom(query.team)) return variantMetadata(query.team, db);
  if (section === 'team-room' && query.mode === 'secret-king') return shareMetadata('الملك السري | PharChess', 'افتح غرفة الملك السري على PharChess.', '/?section=team-room&mode=secret-king');
- if (section === 'team-room') return shareMetadata('عيان وميت · ٢ ضد ٢ | PharChess', 'افتح غرفة فريق على PharChess.', '/?section=team-room');
+ if (section === 'team-room') return shareMetadata('فاهمني؟ · ٢ ضد ٢ | PharChess', 'افتح غرفة فريق على PharChess.', '/?section=team-room');
  try{
   if(section==='classics'&&validClassic(classic)){
    const path='/?section=classics&classic='+classic;
