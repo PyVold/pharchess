@@ -1,7 +1,7 @@
 'use client';
 import {useEffect, useState, type FormEvent} from 'react';
 import {AccountPanel} from './account-panel';
-import {ArrowLeft, ArrowRight, CalendarDays, Pause, Play, Radio} from 'lucide-react';
+import {ArrowLeft, ArrowRight, CalendarDays, Clock3, Pause, Play, Radio} from 'lucide-react';
 import {ratingCategory} from '../lib/rating';
 import {LanguagePicker, useI18n, type Language} from './i18n';
 import {scheduledHref, scheduledModes, scheduledRoles, scheduledTimes, type ScheduledMatchView, type ScheduledMode, type ScheduledPlayer} from '../lib/scheduled-match-types';
@@ -14,6 +14,12 @@ const statusLabels = {
 const locales = {ar: 'ar-EG', en: 'en-GB', fr: 'fr-FR'};
 const dateLabel = (time: number, language: Language) =>
  new Intl.DateTimeFormat(locales[language], {dateStyle: 'medium', timeStyle: 'short'}).format(time);
+const paceLabels = {bullet: 'بوليت', blitz: 'بليتز', rapid: 'رابيد'} as const;
+function matchPace(match: ScheduledMatchView, t: (label: string) => string) {
+ const category = ratingCategory({initialMs: match.seconds * 1000, incrementMs: match.increment * 1000});
+ const clock = match.seconds / 60 + (match.increment ? '+' + match.increment : '');
+ return [category && t(paceLabels[category]), clock + ' ' + t('دقيقة')].filter(Boolean).join(' ');
+}
 const playersLabel = (players: ScheduledPlayer[]) => {
  const names = players.map(player => player.name);
  return names.length === 4 ? names.slice(0, 2).join(' / ') + ' vs ' + names.slice(2).join(' / ') : names.join(' vs ');
@@ -52,15 +58,12 @@ export function ScheduledLiveStrip() {
  const match = matches[selectedIndex];
  if (!match) return null;
  const names = playersLabel(match.players);
- const category = ratingCategory({initialMs: match.seconds * 1000, incrementMs: match.increment * 1000});
- const tempo = category ? category[0].toUpperCase() + category.slice(1) : '';
- const minutes = match.seconds / 60;
  const controls = (
   <>
    <bdi>{names}</bdi>
    <span className="scheduled-ticker-dot" aria-hidden="true"/>
    {match.mode !== 'classic' && <bdi>{t(scheduledModes[match.mode])}</bdi>}
-   <bdi>{tempo} {minutes}{match.increment ? '+' + match.increment : ''} {t('دقيقة')}</bdi>
+   <bdi>{matchPace(match, t)}</bdi>
   </>
  );
  return <aside className="scheduled-ticker" aria-label={t('الماتشات المباشرة')}>
@@ -103,6 +106,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [now, setNow] = useState(0);
  const [signIn, setSignIn] = useState(false);
  const [copy, setCopy] = useState(false);
+ const [shareLink, setShareLink] = useState('');
  useEffect(() => {
   const controller = new AbortController();
   let pending = false;
@@ -146,11 +150,24 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
   finally {setBusy(false)}
  }
  async function share() {
+  const url = new URL(scheduledHref(id), location.origin).href;
+  setCopy(false);
   try {
-   if (navigator.share) await navigator.share({title: match?.title, url: location.href});
-   else {await navigator.clipboard.writeText(location.href); setCopy(true)}
-  } catch {}
+   if (navigator.share) {
+    await navigator.share({title: match?.title, url});
+    return;
+   }
+  } catch (error) {
+   if (error instanceof DOMException && error.name === 'AbortError') return;
+  }
+  try {
+   await navigator.clipboard.writeText(url);
+   setCopy(true);
+  } catch {
+   setShareLink(url);
+  }
  }
+
  const countdown = match && now ? Math.max(0, Math.ceil((match.startAt - now) / 1000)) : 0;
  const finish = match?.result?.startsWith('white-win') ? 'فوز الأبيض' : match?.result?.startsWith('black-win') ? 'فوز الأسود' : 'تعادل';
  return <main className="scheduled-page" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
@@ -167,13 +184,19 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
    {match.banner?.image && <img className="scheduled-cover" src={'/api/banners/image?id=' + match.banner.image} alt=""/>}
    <p className={'scheduled-status ' + match.status}>{t(statusLabels[match.status])}</p>
    <h1>{match.title}</h1>
-   <p>{t(scheduledModes[match.mode])} · <bdi>{match.seconds / 60}{match.increment ? '+' + match.increment : ''}</bdi> {t('دقيقة')}</p>
-   <p><CalendarDays size={18} aria-hidden="true"/> <time dateTime={new Date(match.startAt).toISOString()}>{now ? dateLabel(match.startAt, language) : new Intl.DateTimeFormat(locales[language], {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(match.startAt) + ' UTC'}</time></p>
+   <div className="scheduled-match-meta">
+    <span><Clock3 size={16} aria-hidden="true"/> {t(scheduledModes[match.mode])} · <bdi>{matchPace(match, t)}</bdi></span>
+    <span><CalendarDays size={16} aria-hidden="true"/> <time dateTime={new Date(match.startAt).toISOString()}>{now ? dateLabel(match.startAt, language) : new Intl.DateTimeFormat(locales[language], {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(match.startAt) + ' UTC'}</time>{!!now && <small>{t('بتوقيت جهازك')}</small>}</span>
+   </div>
    {match.status === 'upcoming' && countdown > 0 && <p>{t('متبقي')} <bdi>{Math.floor(countdown / 3600)}:{String(Math.floor(countdown / 60) % 60).padStart(2, '0')}:{String(countdown % 60).padStart(2, '0')}</bdi></p>}
    <ul className="scheduled-roster">{match.players.map((player, index) => <li key={player.pid}>
     <small>{t(scheduledRoles[match.mode][index])}</small><bdi>{player.name}</bdi>
    </li>)}</ul>
-   {match.status === 'waiting' && <p>{t('اللاعبون الجاهزون')} <bdi>{match.checked}/{match.players.length}</bdi></p>}
+   {match.status === 'waiting' && <div className="scheduled-readiness">
+    <label htmlFor="scheduled-readiness">{t('اللاعبون الجاهزون')} <bdi>{match.checked}/{match.players.length}</bdi></label>
+    <progress id="scheduled-readiness" value={match.checked} max={match.players.length}/>
+    {match.viewer === 'ready' && <p role="status">{t('أنت جاهز. مستنيين باقي اللاعبين.')}</p>}
+   </div>}
    {match.status === 'finished' && <p>{t(finish)}</p>}
    <div className="side-buttons">
     {match.roomHref && <a className="gold-btn" href={match.roomHref}>{t(match.status === 'finished' ? 'إعادة المشاهدة' : match.viewer === 'ready' ? 'ادخل الماتش' : 'شاهد الآن')}</a>}
@@ -182,6 +205,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
     {match.status === 'upcoming' && <button className="ghost-btn" onClick={() => saveCalendar(match)}>{t('فكّرني · أضف للتقويم')}</button>}
     <button className="ghost-btn" onClick={() => void share()}>{t(copy ? 'تم نسخ الرابط' : 'شارك الماتش')}</button>
    </div>
+   {shareLink && <input className="scheduled-share-link" aria-label={t('رابط الماتش')} dir="ltr" value={shareLink} readOnly onFocus={event => event.currentTarget.select()}/>}
   </article> : !id ? <MatchCalendar matches={matches} unavailable={!!error}/> : !error && <p role="status">{t('جاري التحميل…')}</p>}
   {signIn && <AccountPanel user={null} onClose={() => setSignIn(false)} onSave={() => setSignIn(false)}/>}
  </main>;
@@ -200,6 +224,8 @@ function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | 
  const weekdayFormat = new Intl.DateTimeFormat(locale, {weekday: 'short'});
  const number = new Intl.NumberFormat(locale);
  const month = today && new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+ const live = matches?.find(match => match.status === 'live');
+ const next = live ?? matches?.find(match => match.status === 'upcoming' || match.status === 'waiting' || match.status === 'setup');
  const days = new Map<number, ScheduledMatchView[]>();
  const upcoming = matches?.filter(match => ['upcoming', 'waiting', 'setup', 'live'].includes(match.status))
   .sort((a, b) => a.startAt - b.startAt);
@@ -219,14 +245,25 @@ function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | 
  }
  return <section className="platform-panel scheduled-card scheduled-calendar">
   <h1><CalendarDays size={24} aria-hidden="true"/>{t('تقويم الماتشات')}</h1>
+  {today && next && <div className="scheduled-calendar-feature">
+   <div><small>{t(live ? 'مباشر' : 'الماتش القادم')}</small><strong>{next.title}</strong>
+    <bdi>{playersLabel(next.players)}</bdi>
+    <span>{dateLabel(next.startAt, language)} · {matchPace(next, t)}</span>
+   </div>
+   <a className="gold-btn" href={live?.roomHref ?? scheduledHref(next.id)}>{t(live ? 'شاهد مباشر' : 'تفاصيل الماتش')}</a>
+  </div>}
   {month && <div className="scheduled-month">
    <div className="scheduled-month-heading">
     <button className="ghost-btn" type="button" onClick={() => browse(-1)} aria-label={t('الشهر السابق')}><Prev size={17} aria-hidden="true"/></button>
     <h2>{monthFormat.format(month)}</h2>
     <button className="ghost-btn" type="button" onClick={() => browse(1)} aria-label={t('الشهر التالي')}><Next size={17} aria-hidden="true"/></button>
    </div>
+   <div className="scheduled-calendar-toolbar">
+    <small>{t('بتوقيت جهازك')}</small>
+    <button className="text-action" type="button" disabled={monthOffset === 0 && selectedDay === null} onClick={() => {setMonthOffset(0); setSelectedDay(null)}}>{t('اليوم')}</button>
+   </div>
    <div className="scheduled-month-grid">
-    {Array.from({length: 7}, (_, index) => weekdayFormat.format(new Date(2026, 0, index + 5))).map(day => <span className="scheduled-weekday" key={day}>{day}</span>)}
+    {Array.from({length: 7}, (_, index) => weekdayFormat.format(new Date(2024, 0, index + 1))).map(day => <span className="scheduled-weekday" key={day}>{day}</span>)}
     {Array.from({length: (month.getDay() + 6) % 7}, (_, index) => <span aria-hidden="true" key={'empty-' + index}/>)}
     {Array.from({length: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()}, (_, index) => {
      const day = index + 1, count = days.get(day)?.length, isToday = monthOffset === 0 && today!.getDate() === day;
@@ -245,7 +282,7 @@ function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | 
     <a href={scheduledHref(match.id)}>
      <time dateTime={new Date(match.startAt).toISOString()}>{clockFormat.format(match.startAt)}</time>
      <div><strong>{match.title}</strong><bdi>{playersLabel(match.players)}</bdi></div>
-     <small>{t(scheduledModes[match.mode])} · {t(statusLabels[match.status])}</small>
+     <small>{t(scheduledModes[match.mode])} · {matchPace(match, t)}<br/>{t(statusLabels[match.status])}</small>
     </a>
    </li>)}</ul>
   </section>)}

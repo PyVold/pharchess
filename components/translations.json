@@ -7542,5 +7542,41 @@
   "مفيش ماتشات الشهر ده": {
     "en": "No matches this month",
     "fr": "Aucun match ce mois-ci"
+  },
+  "بوليت": {
+    "en": "Bullet",
+    "fr": "Bullet"
+  },
+  "بليتز": {
+    "en": "Blitz",
+    "fr": "Blitz"
+  },
+  "رابيد": {
+    "en": "Rapid",
+    "fr": "Rapide"
+  },
+  "بتوقيت جهازك": {
+    "en": "Your local time",
+    "fr": "Heure locale"
+  },
+  "أنت جاهز. مستنيين باقي اللاعبين.": {
+    "en": "You’re ready. Waiting for the other players.",
+    "fr": "Vous êtes prêt. En attente des autres joueurs."
+  },
+  "رابط الماتش": {
+    "en": "Match link",
+    "fr": "Lien du match"
+  },
+  "الماتش القادم": {
+    "en": "Next match",
+    "fr": "Prochain match"
+  },
+  "تفاصيل الماتش": {
+    "en": "Match details",
+    "fr": "Détails du match"
+  },
+  "اليوم": {
+    "en": "Today",
+    "fr": "Aujourd’hui"
   }
 }
