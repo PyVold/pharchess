@@ -369,7 +369,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
             {confirmPawn}
             {!review&&!planning&&view.types.map(type=><button className="ghost-btn" key={type} disabled={busy} onClick={()=>void act('choose',{piece:type})}><Piece type={type} color={color}/>{t(labels[type])}</button>)}
             {promotion.map(option=><button className="ghost-btn" key={option.move.promotion} data-premove-promotion disabled={busy} onClick={()=>submit(option)}><Piece type={option.move.promotion!} color={color}/>{t(labels[option.move.promotion!])}</button>)}
-            {game.result&&seat&&<button className="ghost-btn" onClick={()=>{setTab('moves');setMovesOpen(true)}}>{t('ريماتش')}</button>}
+            {game.result&&seat&&!game.scheduledMatchId&&<button className="ghost-btn" onClick={()=>{setTab('moves');setMovesOpen(true)}}>{t('ريماتش')}</button>}
             {(review||planning)&&<button className="text-action" onClick={()=>{setReviewPly(null);setPlanning(false)}}>{t('ارجع للمباراة الحالية')}</button>}
           </div>
         </div>
@@ -404,7 +404,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
         {!review && !planning && !!view.types.length && <div className="team-types">{view.types.map(type => <button className="ghost-btn" key={type} disabled={busy} onClick={()=>void act('choose', {piece:type})}><Piece type={type} color={color}/>{t(labels[type])}</button>)}</div>}
         {mover && !isSecret && <p className="small">{t('حرّك واحدة من القطع المحددة على الرقعة')}</p>}
         {!!promotion.length && <div className="team-types">{promotion.map(option => <button className="ghost-btn" key={option.move.promotion} data-premove-promotion disabled={busy} onClick={()=>submit(option)}><Piece type={option.move.promotion!} color={color}/>{t(labels[option.move.promotion!])}</button>)}</div>}
-        {seat && game.result && <div className="team-actions">
+        {seat && game.result && !game.scheduledMatchId && <div className="team-actions">
           {!isSecret && view.host && !view.ready.includes(seat) && <label className="team-swap"><input type="checkbox" checked={swapRoles} onChange={event=>setSwapRoles(event.target.checked)}/>{t('بدّل الأدوار في الريماتش')}</label>}
           <button className="gold-btn" disabled={busy || view.ready.includes(seat)} onClick={()=>void act('rematch', {swapRoles})}>{t('ريماتش')} · {view.ready.length}/{capacity}</button>
         </div>}

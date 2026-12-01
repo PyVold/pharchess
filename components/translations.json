@@ -7290,5 +7290,225 @@
   "تعذر حذف الحساب": {
     "en": "Could not delete the account",
     "fr": "Impossible de supprimer le compte"
+  },
+  "الماتشات المجدولة": {
+    "en": "Scheduled matches",
+    "fr": "Matchs programmés"
+  },
+  "الماتشات المباشرة": {
+    "en": "Live matches",
+    "fr": "Matchs en direct"
+  },
+  "ماتش جديد": {
+    "en": "New match",
+    "fr": "Nouveau match"
+  },
+  "ماتش قادم": {
+    "en": "Upcoming match",
+    "fr": "Match à venir"
+  },
+  "في انتظار اللاعبين": {
+    "en": "Waiting for players",
+    "fr": "En attente des joueurs"
+  },
+  "اللاعبون بيجهّزوا الماتش": {
+    "en": "Players are setting up",
+    "fr": "Les joueurs se préparent"
+  },
+  "الماتش خلص": {
+    "en": "Match finished",
+    "fr": "Match terminé"
+  },
+  "الماتش اتلغى": {
+    "en": "Match cancelled",
+    "fr": "Match annulé"
+  },
+  "الأبيض · اختيار القطعة": {
+    "en": "White · Choose the piece",
+    "fr": "Blancs · Choisir la pièce"
+  },
+  "الأبيض · تنفيذ النقلة": {
+    "en": "White · Play the move",
+    "fr": "Blancs · Jouer le coup"
+  },
+  "الأسود · اختيار القطعة": {
+    "en": "Black · Choose the piece",
+    "fr": "Noirs · Choisir la pièce"
+  },
+  "الأسود · تنفيذ النقلة": {
+    "en": "Black · Play the move",
+    "fr": "Noirs · Jouer le coup"
+  },
+  "اللاعبون الجاهزون": {
+    "en": "Players ready",
+    "fr": "Joueurs prêts"
+  },
+  "إعادة المشاهدة": {
+    "en": "Replay",
+    "fr": "Revoir le match"
+  },
+  "ادخل الماتش": {
+    "en": "Enter match",
+    "fr": "Entrer dans le match"
+  },
+  "سجّل الدخول للّعب": {
+    "en": "Sign in to play",
+    "fr": "Connectez-vous pour jouer"
+  },
+  "فكّرني · أضف للتقويم": {
+    "en": "Remind me · Add to calendar",
+    "fr": "Me rappeler · Ajouter au calendrier"
+  },
+  "شارك الماتش": {
+    "en": "Share match",
+    "fr": "Partager le match"
+  },
+  "مفيش ماتشات مجدولة": {
+    "en": "No scheduled matches",
+    "fr": "Aucun match programmé"
+  },
+  "اسم الماتش": {
+    "en": "Match name",
+    "fr": "Nom du match"
+  },
+  "نوع الماتش": {
+    "en": "Game mode",
+    "fr": "Mode de jeu"
+  },
+  "موعد الماتش · توقيت جهازك": {
+    "en": "Start time · Your local time",
+    "fr": "Début · Heure locale"
+  },
+  "اعرض بانر الماتش في الإعلانات": {
+    "en": "Show the match banner in ads",
+    "fr": "Afficher la bannière du match dans les annonces"
+  },
+  "بداية عرض البانر": {
+    "en": "Banner start time",
+    "fr": "Début de diffusion de la bannière"
+  },
+  "صورة بانر اختيارية": {
+    "en": "Optional banner image",
+    "fr": "Image de bannière facultative"
+  },
+  "احذف صورة البانر": {
+    "en": "Remove banner image",
+    "fr": "Supprimer l’image de la bannière"
+  },
+  "احفظ الماتش": {
+    "en": "Save match",
+    "fr": "Enregistrer le match"
+  },
+  "تأكيد إلغاء الماتش": {
+    "en": "Confirm match cancellation",
+    "fr": "Confirmer l’annulation du match"
+  },
+  "أكد الإلغاء": {
+    "en": "Confirm cancellation",
+    "fr": "Confirmer l’annulation"
+  },
+  "تعديل الموعد": {
+    "en": "Edit schedule",
+    "fr": "Modifier la programmation"
+  },
+  "إلغاء الماتش": {
+    "en": "Cancel match",
+    "fr": "Annuler le match"
+  },
+  "تعذر تحميل الماتشات المجدولة": {
+    "en": "Could not load scheduled matches",
+    "fr": "Impossible de charger les matchs programmés"
+  },
+  "تعذر حفظ الماتش المجدول": {
+    "en": "Could not save this scheduled match",
+    "fr": "Impossible d’enregistrer ce match"
+  },
+  "الماتش مش موجود": {
+    "en": "Match not found",
+    "fr": "Match introuvable"
+  },
+  "الماتش لسه مش متاح للدخول": {
+    "en": "You can’t enter the match yet",
+    "fr": "Vous ne pouvez pas encore entrer dans le match"
+  },
+  "الدخول للّعيبة المحددين": {
+    "en": "Only assigned players can enter",
+    "fr": "Seuls les joueurs désignés peuvent entrer"
+  },
+  "فيه حظر بين لاعبين في الماتش": {
+    "en": "A player has blocked another participant",
+    "fr": "Un joueur a bloqué un autre participant"
+  },
+  "الجدولة اتحدّثت. جرّب تاني": {
+    "en": "The schedule changed. Try again",
+    "fr": "La programmation a changé. Réessayez"
+  },
+  "الماتش اتحدّث أو بدأ بالفعل": {
+    "en": "The match changed or already started",
+    "fr": "Le match a changé ou a déjà commencé"
+  },
+  "راجع اسم الماتش والمود": {
+    "en": "Check the match name and mode",
+    "fr": "Vérifiez le nom et le mode du match"
+  },
+  "اختار موعد في المستقبل خلال سنة": {
+    "en": "Choose a date within the next year",
+    "fr": "Choisissez une date dans l’année à venir"
+  },
+  "اختار نظام وقت صحيح": {
+    "en": "Choose a valid time control",
+    "fr": "Choisissez une cadence valide"
+  },
+  "اختار لاعب مختلف لكل مقعد": {
+    "en": "Choose a different player for each seat",
+    "fr": "Choisissez un joueur différent pour chaque place"
+  },
+  "اختار لاعبين مسجلين": {
+    "en": "Choose registered players",
+    "fr": "Choisissez des joueurs inscrits"
+  },
+  "تفعيل البانر يحتاج صلاحية إعدادات الموقع": {
+    "en": "Enabling the banner requires site settings access",
+    "fr": "Activer la bannière nécessite l’accès aux paramètres du site"
+  },
+  "موعد ظهور البانر لازم يكون قبل موعد الماتش": {
+    "en": "The banner must start before the match",
+    "fr": "La bannière doit apparaître avant le match"
+  },
+  "الماتش المجدول انتهى": {
+    "en": "The scheduled match is over",
+    "fr": "Le match programmé est terminé"
+  },
+  "عندك ماتش مجدول": {
+    "en": "You have a scheduled match",
+    "fr": "Vous avez un match programmé"
+  },
+  "موعد الماتش اتعدّل": {
+    "en": "The match was rescheduled",
+    "fr": "Le match a été reprogrammé"
+  },
+  "الماتش المجدول اتلغى": {
+    "en": "The scheduled match was cancelled",
+    "fr": "Le match programmé a été annulé"
+  },
+  "حان موعد الماتش المجدول": {
+    "en": "Your scheduled match is ready",
+    "fr": "C’est l’heure de votre match programmé"
+  },
+  "متبقي": {
+    "en": "Time left",
+    "fr": "Temps restant"
+  },
+  "تغيير": {
+    "en": "Change",
+    "fr": "Modifier"
+  },
+  "شاهد الآن": {
+    "en": "Watch now",
+    "fr": "Regarder"
+  },
+  "شطرنج كلاسيكي": {
+    "en": "Classic chess",
+    "fr": "Échecs classiques"
   }
 }

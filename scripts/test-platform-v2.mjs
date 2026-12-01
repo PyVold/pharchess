@@ -15,7 +15,7 @@ try{
  writeFileSync(join(temp,'env.mjs'),'export const env=globalThis.__platformTest.env; export function waitUntil(promise){void promise}');mkdirSync(join(temp,'app'),{recursive:true});writeFileSync(join(temp,'app/chatgpt-auth.mjs'),'export async function getChatGPTUser(){const u=globalThis.__platformTest.user();return u?.provider==="google"?null:u}');
  const authSource=readFileSync('app/chatgpt-auth.ts','utf8');const authHelpers=ts.transpileModule("const SIGN_IN_PATH='/signin-with-chatgpt',SIGN_OUT_PATH='/signout-with-chatgpt',CALLBACK_PATH='/callback';\n"+authSource.slice(authSource.indexOf('export function chatGPTSignInPath'),authSource.indexOf('function safeDecodeURIComponent')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;writeFileSync(join(temp,'app/chatgpt-auth.mjs'),readFileSync(join(temp,'app/chatgpt-auth.mjs'),'utf8')+'\n'+authHelpers);
  writeFileSync(join(temp,'app/player-auth.mjs'),"export async function getPlayerUser(){const u=globalThis.__platformTest.user();return u?{...u,provider:u.provider||'chatgpt'}:null}");
- const files=['app/api/messages/route','lib/app-navigation','app/api/banners/route','app/api/banners/image/route','lib/home-banners','app/api/notification-inbox/route','lib/team-room','lib/secret-king','app/api/team-room/route','lib/bot-playing','app/api/ratings/route','lib/bot-pool','lib/bot-identities','app/api/admin-bots/route','lib/usage','lib/game-review','lib/news','lib/room-maintenance','lib/pending-games','lib/game-notices','lib/profile-matches','lib/pc-match','lib/rewards','lib/winner-emblems','lib/title-catalog','lib/preferences','lib/review-appearance','lib/benefit-catalog','lib/benefits','lib/reward-catalog','lib/email-subscriptions','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/direct-messages','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/session/route','app/api/auth/entry/route','app/api/account/route','app/api/notifications/route','app/api/live/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin-console/route','app/api/platform/route','app/api/admin/route','app/api/game/route'];
+ const files=['lib/scheduled-matches','lib/scheduled-match-types','lib/read-limited-body','app/api/scheduled-matches/route','app/api/messages/route','lib/app-navigation','app/api/banners/route','app/api/banners/image/route','lib/home-banners','app/api/notification-inbox/route','lib/team-room','lib/secret-king','app/api/team-room/route','lib/bot-playing','app/api/ratings/route','lib/bot-pool','lib/bot-identities','app/api/admin-bots/route','lib/usage','lib/game-review','lib/news','lib/room-maintenance','lib/pending-games','lib/game-notices','lib/profile-matches','lib/pc-match','lib/rewards','lib/winner-emblems','lib/title-catalog','lib/preferences','lib/review-appearance','lib/benefit-catalog','lib/benefits','lib/reward-catalog','lib/email-subscriptions','lib/admin-access','lib/admin-permission-keys','app/api/admin-members/route','lib/tournament-engine','lib/tournaments','lib/spectator','lib/room-access','lib/presence','lib/countries','lib/game','lib/client-runtime','lib/pgn','lib/rating','lib/results','lib/community','lib/direct-messages','lib/moderation','lib/admin-console','lib/push-encryption','lib/push','lib/matchmaking','lib/chess-engine','lib/backup','app/api/session/route','app/api/auth/entry/route','app/api/account/route','app/api/notifications/route','app/api/live/route','app/api/social/route','app/api/profile/route','app/api/matchmaking/route','app/api/chat/route','app/api/admin-console/route','app/api/platform/route','app/api/admin/route','app/api/game/route'];
  for(const file of files){let s=readFileSync(file+'.ts','utf8').replace(/from ['"](\.{1,2}\/[^'"]+)['"]/g,(_,p)=>`from '${p.replace(/\.ts$/,'')}.mjs'`).replace(/from 'cloudflare:workers'/g,`from '${pathToFileURL(join(temp,'env.mjs'))}'`);const out=join(temp,file+'.mjs');mkdirSync(dirname(out),{recursive:true});writeFileSync(out,ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText)}
  const module=async p=>import(pathToFileURL(join(temp,p+'.mjs'))),social=await module('app/api/social/route'),profile=await module('app/api/profile/route'),queue=await module('app/api/matchmaking/route'),chat=await module('app/api/chat/route'),admin=await module('app/api/admin/route'),game=await module('app/api/game/route');
  const account=await module('app/api/account/route');
@@ -462,6 +462,97 @@ try{
  assert(guestBotMatch.room);
  const botRoom=JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(guestBotMatch.room).state);
  assert(botRoom.bots.w||botRoom.bots.b);assert.equal(botRoom.rated,false);assert.equal(botRoom.guestMatch,true);
+ // Scheduled matches reuse the live room engines, keeping reserved seats and variant secrets private.
+ const scheduleApi=await module('app/api/scheduled-matches/route'),scheduledLib=await module('lib/scheduled-matches');
+ const scheduleUrl='https://site.test/api/scheduled-matches';
+ const scheduleUsers=['schedule-white','schedule-black','schedule-teammate1','schedule-teammate2'];
+ for(const uid of scheduleUsers)assert.equal((await call(account,uid)).status,200);
+ const pids=scheduleUsers.map(uid=>sqlite.prepare('SELECT public_id FROM social_profiles WHERE user_id=?').get(uid).public_id);
+ async function schedulePost(uid,form){return context.run(user(uid),()=>scheduleApi.POST(new Request(scheduleUrl,{method:'POST',headers:{Origin:'https://site.test'},body:form})))}
+ async function createSchedule(mode,promote=false){
+  const form=new FormData();
+  const inputs={action:'save',title:'Scheduled '+mode,mode,startAt:String(Date.now()+3600000),seconds:'300',increment:mode==='classic'?'3':'0',promote:String(promote),bannerStart:String(Date.now()-10000)};
+  for(const [key,value] of Object.entries(inputs))form.set(key,value);
+  for(const pid of pids.slice(0,mode==='team'?4:2))form.append('player',pid);
+  if(promote)form.set('image',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'scheduled.png',{type:'image/png'}));
+  assert.equal((await schedulePost('bob',form)).status,403);
+  const created=await data(await schedulePost('owner',form));
+  assert.equal(created.status,200,JSON.stringify(created));
+  return created.match;
+ }
+ const listScheduled=uid=>call(scheduleApi,uid,undefined,scheduleUrl);
+ const matchAt=(id,uid=null)=>call(scheduleApi,uid,undefined,scheduleUrl+'?id='+id).then(data);
+ const checkIn=(id,uid)=>call(scheduleApi,uid,{id},scheduleUrl+'?check-in=1').then(data);
+ const liveScheduled=()=>call(scheduleApi,null,undefined,scheduleUrl+'?live=1').then(data);
+ const classicScheduled=await createSchedule('classic',true);
+ assert.equal(classicScheduled.status,'upcoming');
+ assert.equal((await scheduledLib.scheduledBanners(db,Date.now()))[0].id,'match-'+classicScheduled.id);
+ assert.equal((await listScheduled(null)).status,200);
+ assert.equal((await matchAt(classicScheduled.id)).match.players[0].uid,undefined);
+ assert.equal((await checkIn(classicScheduled.id,scheduleUsers[0])).status,409);
+ assert.equal((await checkIn(classicScheduled.id,'bob')).status,403);
+ function due(id){
+  sqlite.prepare("UPDATE platform_settings SET value=json_set(value,'$.startAt',?) WHERE key=?").run(Date.now()-1000,scheduledLib.scheduledKey(id));
+ }
+ due(classicScheduled.id);
+ await scheduledLib.queueScheduledStarts(db);
+ await scheduledLib.queueScheduledStarts(db);
+ assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM tournament_notices WHERE id LIKE ?").get('scheduled-match:'+classicScheduled.id+':starting:%').n,2);
+ const checks=await Promise.all([...scheduleUsers.slice(0,2),scheduleUsers[1]].map(uid=>checkIn(classicScheduled.id,uid)));
+ assert(checks.every(result=>result.status===200),JSON.stringify(checks));
+ const classicLive=(await matchAt(classicScheduled.id)).match;
+ assert.equal(classicLive.status,'live');
+ assert.equal((await liveScheduled()).matches[0].id,classicScheduled.id);
+ const classicRoom=new URL(classicLive.roomHref,scheduleUrl).searchParams.get('room');
+ assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM player_rooms WHERE room_id=?').get(classicRoom).n,2);
+ const classicSeat=await data(await call(game,scheduleUsers[0],{action:'identify',room:classicRoom}));
+ assert.equal(classicSeat.color,'w');
+ assert.equal(classicSeat.state.clock.running,true);
+ assert.equal(classicSeat.state.clock.incrementMs,3000);
+ assert.equal((await call(game,'bob',{action:'identify',room:classicRoom})).status,403);
+ const resignation=await data(await call(game,scheduleUsers[0],{action:'resign',room:classicRoom,version:classicSeat.state.version}));
+ assert.equal(resignation.result??resignation.state?.result,'black-win-resign',JSON.stringify(resignation));
+ assert.equal((await matchAt(classicScheduled.id)).match.status,'finished');
+ assert.equal((await liveScheduled()).matches.length,0);
+
+ for(const mode of ['secret-king','team']){
+  const event=await createSchedule(mode);due(event.id);
+  const seats=scheduleUsers.slice(0,mode==='team'?4:2);
+  const attendance=await Promise.all(seats.map(uid=>checkIn(event.id,uid)));
+  assert(attendance.every(result=>result.status===200),JSON.stringify(attendance));
+  const privateView=(await matchAt(event.id,seats[0])).match;
+  const room=new URL(privateView.roomHref,scheduleUrl).searchParams.get('team');
+  const variantApi=await module('app/api/team-room/route');
+  const variantUrl='https://site.test/api/team-room?room='+room;
+  const roomView=uid=>call(variantApi,uid,undefined,variantUrl).then(data);
+  const roomAction=(uid,action,options)=>call(variantApi,uid,{action,room,...options},variantUrl).then(data);
+  if(mode==='secret-king'){
+   assert.equal(privateView.status,'setup');
+   assert.equal((await matchAt(event.id)).match.roomHref,null);
+   assert.equal((await liveScheduled()).matches.length,0);
+   assert.equal((await roomAction(seats[0],'select-pawn',{round:1,square:'a2'})).status,200);
+   assert.equal((await roomAction(seats[1],'select-pawn',{round:1,square:'h7'})).status,200);
+   assert.equal((await roomView(null)).ownPawn,null);
+   assert.equal((await roomView(null)).readKey,undefined);
+   assert.equal((await roomView(seats[0])).ownPawn,'a2');
+  } else {
+   const spectator=await roomView(null);
+   assert.equal(spectator.game.joined,true);
+   assert.equal(spectator.seats.length,4);
+   assert.equal((await roomView(seats[3])).seat,'b-move');
+  }
+  assert.equal((await matchAt(event.id)).match.status,'live');
+  const gameView=await roomView(seats[0]);
+  assert.equal((await roomAction(seats[0],'resign',{round:1,version:gameView.game.version})).status,200);
+  assert.equal((await matchAt(event.id)).match.status,'finished');
+  assert.equal((await liveScheduled()).matches.length,0);
+ }
+ const cancelled=await createSchedule('classic');
+ const cancelForm=new FormData();
+ for(const [key,value] of Object.entries({action:'cancel',id:cancelled.id,revision:cancelled.revision}))cancelForm.set(key,value);
+ assert.equal((await schedulePost('owner',cancelForm)).status,200);
+ assert.equal((await matchAt(cancelled.id)).match.status,'cancelled');
+ console.log('PASS: scheduled classic, Secret King and Fahmni matches, check-in concurrency, public viewing, live and final status, banner, notices and cancellation.');
  console.log('PASS: guest cookie and seats, human priority, unrated play, room restrictions, and existing bot-pool fallback.');
  sqlite.close();console.log('PASS: authentication, friend authorization, blocks, concurrent matchmaking, cancellation race, account seat recovery, private chat, chat rate limits, reports, public profile privacy, admin isolation, verified backup restore, engine mate, repeated-pair rating cap.');
 }finally{delete globalThis.__platformTest;rmSync(temp,{recursive:true,force:true})}

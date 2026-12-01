@@ -1,10 +1,11 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {withRequestTimeout} from '../lib/request-timeout';
-import {bannerMobileMedia,selectBannerArtwork,type BannerArtwork} from '../lib/home-banners';
+import {bannerMobileMedia,selectBannerArtwork,type BannerArtwork,type ScheduledBanner} from '../lib/home-banners';
 import {useI18n} from './i18n';
+import {scheduledModes} from '../lib/scheduled-match-types';
 
-type Creative=BannerArtwork&{id:string;title:string;href:string};
+type Creative=BannerArtwork&{id:string;title:string;href:string;scheduled?:ScheduledBanner};
 type Display={banner:Creative;view:string};
 const eventPath='/api/banners?event=1';
 
@@ -52,26 +53,28 @@ export function HomeBannerSlot(){
  },[]);
  if (!display) return null;
  const artwork=selectBannerArtwork(display.banner,language);
- return <div ref={slot}><CreativeLink key={display.view} display={display} artwork={artwork} alt={t(display.banner.title)}/></div>;
+ return <div ref={slot}><CreativeLink key={display.view} display={display} artwork={artwork} alt={display.banner.scheduled ? display.banner.title : t(display.banner.title)}/></div>;
 }
 
 function CreativeLink({display,artwork,alt}:{display:Display;artwork:BannerArtwork;alt:string}){
  const {banner,view}=display;
- const image=useRef<HTMLImageElement>(null),seen=useRef(false);
+ const {t,language}=useI18n();
+ const image=useRef<HTMLImageElement>(null),link=useRef<HTMLAnchorElement>(null),seen=useRef(false);
  const [failedSource,setFailedSource]=useState('');
  const mobileFailed=!!artwork.mobileImage&&failedSource===artwork.mobileImage;
- const failed=failedSource===artwork.image;
+ const template=!!banner.scheduled&&(!artwork.image||failedSource===artwork.image);
+ const failed=!template&&failedSource===artwork.image;
  const track=(kind:'view'|'click')=>{
   const body=JSON.stringify({id:banner.id,view,kind});
   if (kind==='click'&&navigator.sendBeacon?.(eventPath,new Blob([body],{type:'application/json'}))) return;
   void fetch(eventPath,{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
  };
  useEffect(()=>{
-  const target=image.current;
+  const target=template?link.current:image.current;
   if (!target||failed) return;
   let visible=false;
   const count=()=>{
-   if (seen.current||!visible||document.hidden||!target.complete||!target.naturalWidth) return;
+   if (seen.current||!visible||document.hidden||target instanceof HTMLImageElement&&(!target.complete||!target.naturalWidth)) return;
    seen.current=true;track('view');
   };
   const observer=new IntersectionObserver(([entry])=>{visible=!!entry?.isIntersecting&&entry.intersectionRatio>=0.5;count();},{threshold:0.5});
@@ -83,8 +86,16 @@ function CreativeLink({display,artwork,alt}:{display:Display;artwork:BannerArtwo
    target.removeEventListener('load',count);
    document.removeEventListener('visibilitychange',count);
   };
- },[failed]);
+ },[failed,template]);
  if (failed) return null;
+ if (template&&banner.scheduled) {
+  const {mode,startAt,players}=banner.scheduled;
+  const names=players.length===4?players.slice(0,2).join(' / ')+' vs '+players.slice(2).join(' / '):players.join(' vs ');
+  const date=new Intl.DateTimeFormat(language,{dateStyle:'medium',timeStyle:'short'}).format(startAt);
+  return <a ref={link} className="home-campaign-banner scheduled-promo" href={banner.href} onClick={()=>track('click')} onAuxClick={event=>{if(event.button===1)track('click')}}>
+   <span>{t(scheduledModes[mode])} · {date}</span><strong>{banner.title}</strong><bdi>{names}</bdi>
+  </a>;
+ }
  return <a className="home-campaign-banner" data-mobile-image={!!artwork.mobileImage&&!mobileFailed} href={banner.href} onClick={()=>track('click')} onAuxClick={event=>{if(event.button===1)track('click');}}>
   <picture>
    {artwork.mobileImage&&!mobileFailed&&<source media={bannerMobileMedia} srcSet={artwork.mobileImage}/>}

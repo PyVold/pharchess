@@ -1,3 +1,5 @@
+import {scheduledBanners} from '../../../lib/scheduled-matches';
+import {readLimitedBody} from '../../../lib/read-limited-body';
 import {env} from 'cloudflare:workers';
 import {can,getAdminAccess} from '../../../lib/admin-access';
 import {auditStatement} from '../../../lib/admin-console';
@@ -28,14 +30,16 @@ export async function GET(request:Request) {
    ]);
    return response({...readBannerConfig(row?.value),stats:stats.results,from,to});
   }
-  const {items}=readBannerConfig((await read(db))?.value);
-  const now=Date.now(),eligible=activeBanners(items,now);
+  const now=Date.now();
+  const [config, scheduled]=await Promise.all([read(db),scheduledBanners(db,now)]);
+  const items=[...readBannerConfig(config?.value).items,...scheduled];
+  const eligible=activeBanners(items,now);
   const selected=pickBanner(eligible,Math.random());
   const next=items.filter(item=>item.enabled&&!item.archived).flatMap(item=>[item.start,item.end])
    .reduce<number>((soonest,time)=>time!==null&&time>now?Math.min(soonest,time):soonest,now+(eligible.length>1?25000:60000));
   const artwork=selected&&configuredBannerArtwork(selected);
   const banner=selected&&artwork?{
-   id:selected.id,title:selected.title,href:selected.href,
+   id:selected.id,title:selected.title,href:selected.href,scheduled:selected.scheduled,
    image:bannerImage(artwork.image),mobileImage:artwork.mobileImage?bannerImage(artwork.mobileImage):null,
    localizedImages:Object.fromEntries(Object.entries(artwork.localizedImages||{}).filter(([,image])=>image).map(([field,image])=>[field,bannerImage(image!)])),
   }:null;
@@ -44,7 +48,7 @@ export async function GET(request:Request) {
 }
 
 async function track(request:Request) {
- const raw=await readBody(request,1024);
+ const raw=await readLimitedBody(request,1024);
  if (!raw) return response({error:'الطلب غير صالح'},400);
  let data;try {data=JSON.parse(new TextDecoder().decode(raw));} catch {return response({error:'الطلب غير صالح'},400);}
  if (!data||!bannerId(data.id)||typeof data.view!=='string'||!/^[a-f0-9-]{36}$/.test(data.view)||!['view','click'].includes(data.kind))
@@ -52,7 +56,8 @@ async function track(request:Request) {
  const db=dbSession(),now=Date.now();
  const visitor=await usageDigest('banner:'+ (request.headers.get('CF-Connecting-IP')||'unknown'));
  if (await limited(db,'banner-view:'+visitor,180)) return response({error:'استنى دقيقة'},429);
- const banner=readBannerConfig((await read(db))?.value).items.find(item=>item.id===data.id);
+ const items=data.id.startsWith('match-') ? await scheduledBanners(db,now) : readBannerConfig((await read(db))?.value).items;
+ const banner=items.find(item=>item.id===data.id);
  // Allow the last rendered banner to report a click shortly after its slot ends.
  if (!banner||!banner.enabled||banner.archived||(banner.start!==null&&banner.start>now)||(banner.end!==null&&banner.end<now-60000))
   return response({ok:true});
@@ -66,24 +71,6 @@ async function track(request:Request) {
  return response({ok:true});
 }
 
-async function readBody(request:Request,max:number) {
- if (Number(request.headers.get('Content-Length')||0)>max) return null;
- const reader=request.body?.getReader();
- if (!reader) return null;
- const chunks:Uint8Array[]=[];
- let size=0;
- for (;;) {
-  const {done,value}=await reader.read();
-  if (done) break;
-  if (size+value.length>max) {await reader.cancel();return null;}
-  chunks.push(value);size+=value.length;
- }
- const result=new Uint8Array(size);
- let offset=0;
- for (const chunk of chunks) {result.set(chunk,offset);offset+=chunk.length;}
- return result;
-}
-
 export async function POST(request:Request) {
  if (request.headers.get('Origin')!==new URL(request.url).origin) return response({error:'طلب غير مسموح'},403);
  const uploaded:string[]=[];
@@ -94,7 +81,7 @@ export async function POST(request:Request) {
   if (!can(access,'settings')) return denied();
   const db=dbSession(),uid=access!.user.userId;
   if (await limited(db,'banner-admin:'+uid,20)) return response({error:'استنى دقيقة'},429);
-  const bytes=await readBody(request,bannerImageFields.length*bannerImageMax+16384);
+  const bytes=await readLimitedBody(request,bannerImageFields.length*bannerImageMax+16384);
   if (!bytes) return response({error:'اختار صورة حتى 2 ميجابايت'},413);
   const form=await new Response(bytes,{headers:{'Content-Type':request.headers.get('Content-Type')||''}}).formData();
   const row=await read(db),config=readBannerConfig(row?.value);

@@ -1,3 +1,4 @@
+import type {ScheduledMode} from './scheduled-match-types';
 import type {Language} from '../components/i18n';
 
 export const bannerLanguages=['ar','en','fr'] as const satisfies readonly Language[];
@@ -7,7 +8,9 @@ type BannerImageField=(typeof bannerImageFields)[number];
 type LocalizedImages=Partial<Record<Exclude<BannerImageField,'image'|'mobileImage'>,string|null>>;
 export type BannerArtwork={image:string;mobileImage?:string|null;localizedImages?:LocalizedImages};
 
+export type ScheduledBanner = {mode: ScheduledMode; startAt: number; players: string[]};
 export type HomeBanner = BannerArtwork & {
+ scheduled?: ScheduledBanner;
  id:string; title:string; href:string; enabled:boolean; weight:number;
  start:number|null; end:number|null; archived?:boolean;
 };
@@ -18,6 +21,7 @@ export const bannerImageMax = 2 * 1024 * 1024;
 export const bannerId = (value:unknown):value is string => typeof value==='string' && /^[a-z0-9-]{1,48}$/.test(value);
 export const bannerMobileMedia='(max-width: 720px)';
 export function bannerImage(value:string) {
+ if (!value) return '';
  if (value==='secret-king') return '/banners/secret-king-desktop.webp';
  if (value==='secret-king-mobile') return '/banners/secret-king-mobile.webp';
  if (/^analysis-(?:signup|unlimited)-(ar|en|fr)-(desktop|mobile)$/.test(value)) return '/banners/'+value+'.webp';

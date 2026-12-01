@@ -103,6 +103,7 @@ export async function POST(request:Request) {
     const row = await readRoom(db, data.room);
     if (!row) return fail('الغرفة مش موجودة', 404);
     const room:PrivateRoom = JSON.parse(row.state);
+    if (room.game.scheduledMatchId && data.action === 'rematch') return fail('الماتش المجدول انتهى', 409);
     if (data.action === 'chat') {
       if (!room.game.secrets.w || !seatFor(room,id)) return fail('الدردشة متاحة للاعبي المباراة فقط',403);
       if ((await hiddenChatMembers(db,room,id)).length) return fail('الدردشة مقفولة بسبب الحظر',403);

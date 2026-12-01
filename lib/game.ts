@@ -4,7 +4,7 @@ export type Clock = {perMove?:boolean;initialMs:number;incrementMs?:number;remai
 export type ArchivedRound = {bots?:Partial<Record<Color,BotSeat>>;round:number;names:{w:string;b:string};history:string[];historyTimes?:number[];created:number;updated:number;ended:string;clock?:Clock};
 export type RoomLock={salt:string;digest:string};
 export type BotSeat={id:string;strength:number};
-export type Room = {variant?:'team';guestMatch?:boolean;bots?:Partial<Record<Color,BotSeat>>;series?:{w?:number;b?:number;closed?:boolean;epoch?:number};cancelReason?:string;pc?:{color:Color;rating:number};creatorColor?:Color;lock?:RoomLock;tournamentId?:string;tournamentTitle?:string;tournamentRound?:number;spectatorDelayMs?:number;historyTimes?:number[];id:string; names:{w:string;b:string}; secrets:{w:string;b:string}; history:string[]; created:number; updated:number; ended:string|null; draw:Color|null; rematch:Color[];clock?:Clock;sceneUntil?:number;visibility?:'private'|'public';round?:number;archives?:ArchivedRound[];disconnectEnabled?:boolean;presenceStarted?:number;ratingEnabled?:boolean;rated?:boolean};
+export type Room = {variant?:'team';scheduledMatchId?:string;guestMatch?:boolean;bots?:Partial<Record<Color,BotSeat>>;series?:{w?:number;b?:number;closed?:boolean;epoch?:number};cancelReason?:string;pc?:{color:Color;rating:number};creatorColor?:Color;lock?:RoomLock;tournamentId?:string;tournamentTitle?:string;tournamentRound?:number;spectatorDelayMs?:number;historyTimes?:number[];id:string; names:{w:string;b:string}; secrets:{w:string;b:string}; history:string[]; created:number; updated:number; ended:string|null; draw:Color|null; rematch:Color[];clock?:Clock;sceneUntil?:number;visibility?:'private'|'public';round?:number;archives?:ArchivedRound[];disconnectEnabled?:boolean;presenceStarted?:number;ratingEnabled?:boolean;rated?:boolean};
 export const isGuestPlayer=(id:string)=>id.startsWith('guest:');
 export function allowsPrivateRoomGuests(room:Room){return room.visibility==='private'&&!!room.creatorColor&&!room.tournamentId&&!room.pc&&!room.bots}
 export function joined(room:Room){return !!room.secrets.w&&!!room.secrets.b}
@@ -26,14 +26,14 @@ export function newClock(seconds:number,increment=0):Clock{return {perMove:secon
 export function tournamentArrivalDeadline(room:Room){return (room.presenceStarted||room.created)+60000}
 export function clockView(room:Room,now=Date.now()){
  const clock=room.clock;if(!clock||clock.initialMs===0)return null;
- const active:Color=room.history.length%2===0?'w':'b',remaining={...clock.remaining},started=(room.variant==='team'||room.history.length>0||!!clock.perMove&&joined(room))&&clock.since!==null;
+ const active:Color=room.history.length%2===0?'w':'b',remaining={...clock.remaining},started=(room.variant==='team'||!!room.scheduledMatchId||room.history.length>0||!!clock.perMove&&joined(room))&&clock.since!==null;
  // A short time control still gives the second player the full arrival window.
  if(started&&!room.ended&&room.tournamentId&&room.history.length===1)remaining.b=Math.max(remaining.b,tournamentArrivalDeadline(room)-clock.since!);
  if(started&&!room.ended)remaining[active]=Math.max(0,remaining[active]-Math.max(0,now-clock.since!));
  return {perMove:!!clock.perMove,initialMs:clock.initialMs,incrementMs:clock.incrementMs||0,remaining,active,delayMs:!started?0:Math.max(0,clock.since!-now),running:joined(room)&&started&&!room.ended};
 }
-export function canAbort(room:Pick<Room,'history'|'ended'|'tournamentId'>,color:Color){return !room.tournamentId&&!room.ended&&room.history.length<(color==='w'?1:2)}
-export function firstReplyDeadline(room:Room){return !room.tournamentId&&room.variant!=='team'&&joined(room)&&room.history.length===1&&!room.clock?.perMove?(room.historyTimes?.[0]||room.clock?.since||room.updated)+30000:null}
+export function canAbort(room:Pick<Room,'history'|'ended'|'tournamentId'|'scheduledMatchId'>,color:Color){return !room.tournamentId&&!room.scheduledMatchId&&!room.ended&&room.history.length<(color==='w'?1:2)}
+export function firstReplyDeadline(room:Room){return !room.tournamentId&&!room.scheduledMatchId&&room.variant!=='team'&&joined(room)&&room.history.length===1&&!room.clock?.perMove?(room.historyTimes?.[0]||room.clock?.since||room.updated)+30000:null}
 export function seriesScore(room:Room,ending=room.ended){
  if(room.series?.closed)return {w:0,b:0};
  const score={w:room.series?.w||0,b:room.series?.b||0};
@@ -64,7 +64,7 @@ export type LegalMove = {from:string;to:string;promotion:string|null};
 
 export function positionState(room:Room,version:number,now:number,c:Chess,ending:string|null,legal:LegalMove[],last:LastMove|null,pgn:string){
  const clock=clockView(room,now);
- return {guestMatch:room.guestMatch,guestJoin:allowsPrivateRoomGuests(room),seriesScore:seriesScore(room,ending),seriesEpoch:room.series?.epoch||1,firstReplyDeadline:!ending?firstReplyDeadline(room):null,canAbort:{w:!ending&&canAbort(room,'w'),b:!ending&&canAbort(room,'b')},pc:room.pc,computers:{w:!!room.bots?.w||room.pc?.color==='w',b:!!room.bots?.b||room.pc?.color==='b'},tournamentId:room.tournamentId,tournamentTitle:room.tournamentTitle,tournamentRound:room.tournamentRound,id:room.id,created:room.created,visibility:room.visibility||'private',rated:!!room.rated,round:room.round||1,names:room.names,creatorColor:room.creatorColor||'w',joined:joined(room),history:room.history,version,fen:c.fen(),board:c.board().flat().filter((p):p is NonNullable<typeof p>=>p!==null),turn:c.turn(),check:c.isCheck(),result:ending,draw:room.draw,rematch:room.rematch,legal,pgn,last,serverNow:now,sceneUntil:room.sceneUntil||0,clock:clock?{...clock,running:clock.running&&!ending}:null};
+ return {guestMatch:room.guestMatch,guestJoin:allowsPrivateRoomGuests(room),seriesScore:seriesScore(room,ending),seriesEpoch:room.series?.epoch||1,firstReplyDeadline:!ending?firstReplyDeadline(room):null,canAbort:{w:!ending&&canAbort(room,'w'),b:!ending&&canAbort(room,'b')},pc:room.pc,computers:{w:!!room.bots?.w||room.pc?.color==='w',b:!!room.bots?.b||room.pc?.color==='b'},scheduledMatchId:room.scheduledMatchId,tournamentId:room.tournamentId,tournamentTitle:room.tournamentTitle,tournamentRound:room.tournamentRound,id:room.id,created:room.created,visibility:room.visibility||'private',rated:!!room.rated,round:room.round||1,names:room.names,creatorColor:room.creatorColor||'w',joined:joined(room),history:room.history,version,fen:c.fen(),board:c.board().flat().filter((p):p is NonNullable<typeof p>=>p!==null),turn:c.turn(),check:c.isCheck(),result:ending,draw:room.draw,rematch:room.rematch,legal,pgn,last,serverNow:now,sceneUntil:room.sceneUntil||0,clock:clock?{...clock,running:clock.running&&!ending}:null};
 }
 export function state(room:Room,version:number,now=Date.now()){
  const cached=readPosition(room),{c,last}=cached.position,ending=result(room,c,now);
@@ -76,6 +76,7 @@ export function apply(room:Room,color:Color,action:string,data:Record<string,unk
  if(action==='cancel'){if(color!==(r.creatorColor||'w')||joined(r))throw Error('إغلاق الغرفة متاح لصاحبها قبل دخول الخصم');r.ended='cancelled';r.updated=now;return r}
  if(!joined(r))throw Error('استنى صاحبك يدخل الغرفة الأول');
  if(room.tournamentId&&['rematch','decline-rematch','cancel-rematch'].includes(action))throw Error('الجولات الجديدة بتتحدد من صفحة البطولة');
+ if(room.scheduledMatchId&&['rematch','decline-rematch','cancel-rematch'].includes(action))throw Error('الماتش المجدول انتهى');
  if(action==='decline-rematch'||action==='cancel-rematch'){if(!ended)throw Error('المباراة لسه شغالة');r.rematch=r.rematch.filter(c=>action==='cancel-rematch'?c!==color:c===color);r.updated=now;return r}
  if(action==='rematch'){
   if(!ended)throw Error('المباراة لسه شغالة');

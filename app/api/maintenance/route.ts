@@ -1,3 +1,4 @@
+import {queueScheduledStarts} from '../../../lib/scheduled-matches';
 import {maintainBroadcasts} from '../../../lib/broadcast';
 import {expirePendingGames} from '../../../lib/pending-games';
 import {runGameReminders} from '../../../lib/game-notices';
@@ -27,6 +28,7 @@ export async function POST(request:Request){
  await step('pending',()=>expirePendingGames(db,now));
  await step('rooms',async()=>{const report=await maintainRooms(db,now);if(report.failed)failures.push('room-errors')});
  await step('reminders',()=>runGameReminders(db,now));
+ await step('scheduled_matches',()=>queueScheduledStarts(db,now));
  await step('tournaments',()=>runTournamentMaintenance(env.DB!,env,true));
  await step('email',()=>processEmailQueue(env.DB!,env));
  if(env.BUCKET)await step('backup',()=>dailyBackup(env.DB!,env.BUCKET!));

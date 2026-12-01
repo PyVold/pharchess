@@ -51,7 +51,7 @@ export async function finishRoom(db:Database,id:string,row:RoomRow,now=Date.now(
  // The clock intentionally waits for the first move. Bound unstarted short
  // games separately, including PC games and older clients without presence.
  const waiting:Room=JSON.parse(row.state);
- if(!waiting.ended&&!waiting.tournamentId&&joined(waiting)&&!waiting.history.length&&!waiting.clock?.perMove&&(waiting.clock?.initialMs||0)<=3600000&&now>=Math.max(waiting.created,waiting.presenceStarted||waiting.updated)+600000){
+ if(!waiting.ended&&!waiting.tournamentId&&!waiting.scheduledMatchId&&joined(waiting)&&!waiting.history.length&&!waiting.clock?.perMove&&(waiting.clock?.initialMs||0)<=3600000&&now>=Math.max(waiting.created,waiting.presenceStarted||waiting.updated)+600000){
   const next=JSON.stringify({...waiting,ended:'cancelled',cancelReason:'not-started',updated:now,clock:waiting.clock?{...waiting.clock,since:null}:undefined});
   await db.prepare('UPDATE rooms SET state=?,version=version+1 WHERE id=? AND version=?').bind(next,id,row.version).run();
   return await db.prepare('SELECT state,version FROM rooms WHERE id=?').bind(id).first<RoomRow>()||row;

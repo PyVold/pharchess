@@ -23,6 +23,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
  </div>;
  return <section className="home-dashboard">
    <HomeBannerSlot/>
+   <a className="text-action scheduled-dashboard-link" href="/scheduled-match">{t('الماتشات المجدولة')}</a>
    {signedIn?<HomeOverview signedIn welcome={welcome} onFriends={onFriends} onChallenge={onChallenge} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
      <section className="dashboard-stats-section">{welcome}<p>{t('سجّل دخولك عشان تشوف إحصائياتك وأصدقاءك الأونلاين')}</p></section>
      <section className="dashboard-friends-section dashboard-guest"><h2>{t('الأصدقاء')}</h2><button className="ghost-btn" onClick={onSignIn}>{t('سجّل الدخول')}</button></section>
