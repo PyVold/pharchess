@@ -207,6 +207,11 @@ body {
 }
 :root .platform-shell { --gold: #dfb267; --light-square: #eeeef0; --dark-square: #25262a; }
 :root .platform-shell[data-board-theme=terracotta] { --light-square: #d1ccc4; --dark-square: #a86743; }
+:root .platform-shell[data-board-theme="opera"] .board:not(.game-review-panel .board),
+:root .platform-shell .game-review-panel[data-board-theme="opera"] .board {
+  border: 2px solid #122337;
+  box-shadow: 0 0 0 1px #d8bb7e, 0 0 0 3px #122337, 0 0 0 4px #aa8e59, 0 6px 16px #0007;
+}
 :root .platform-shell .platform-sidebar { background: #09243c; border-color: #97734488; }
 :root .platform-shell .top { border-color: #b28b4a66; }
 :root .platform-shell .side-brand, :root .platform-shell .brand b { color: #e7c282; }

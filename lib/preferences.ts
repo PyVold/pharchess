@@ -3,6 +3,7 @@ import type {SetId} from './benefit-catalog';
 export const boardThemes=[
  {id:'royal',label:'أبيض وأسود',light:'#eeeef0',dark:'#25262a'},
  {id:'pharaoh-gold',label:'ذهبي فرعوني',light:'#f1dba4',dark:'#795732'},
+ {id:'opera',label:'رقعة الأوبرا',light:'#d8bb7e',dark:'#1f4168'},
  {id:'green',label:'أخضر كلاسيكي',light:'#eeeed2',dark:'#769656'},
  {id:'walnut',label:'خشب بني',light:'#f0d9b5',dark:'#956c48'},
  {id:'blue',label:'أزرق',light:'#dee3e6',dark:'#6085a3'},
