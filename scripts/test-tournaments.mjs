@@ -390,5 +390,60 @@ try{
  let stored=sqlite.prepare('SELECT state,version FROM rooms WHERE id=?').get(id);await call(game,'series-w',{action:'rematch',room:id,version:stored.version});stored=sqlite.prepare('SELECT state,version FROM rooms WHERE id=?').get(id);const rematched=await data(await call(game,'series-b',{action:'rematch',room:id,version:stored.version}));assert.equal(rematched.state.round,2);assert.equal(rematched.state.seriesEpoch,2);assert.deepEqual(rematched.state.seriesScore,{w:0,b:0});await call(game,'series-w',{action:'series-leave',room:id,round:1});assert(!JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(id).state).series.closed,'stale departure cannot close a newer round');
  console.log('PASS: authenticated abort, ended-game heartbeats, one/both departures, series reset and stale-round departure isolation.');
  }
+ sqlite.prepare("DELETE FROM request_limits WHERE id LIKE 'tournament:%'").run();
+ const roster=await create('teams',{rounds:1,maxPlayers:3,approval:true});await act(roster,'publish');
+ assert.equal((await act(roster,'join',{team:'Blue'},'blue-player')).status,200);
+ const blue=state(roster).entries[0],target={target:blue.pid};
+ assert.equal((await act(roster,'withdraw',{},'blue-player')).status,200);
+ assert.equal((await act(roster,'join',{},'blue-player')).status,200);
+ assert.equal(state(roster).entries.length,1);
+ assert.equal(state(roster).entries[0].team,'Blue');
+ assert.equal(state(roster).entries[0].status,'pending');
+ assert.equal((await act(roster,'disqualify',{...target,reason:'Test exclusion'},'blue-player')).status,403);
+ assert.equal((await act(roster,'disqualify',{...target,reason:'Test exclusion'})).status,200);
+ assert.equal((await act(roster,'disqualify',{...target,reason:'Already excluded'})).status,400);
+ assert.equal((await act(roster,'withdraw',{},'blue-player')).status,400);
+ assert.equal((await act(roster,'join',{},'blue-player')).status,400);
+ assert.equal((await act(roster,'reinstate',target,'blue-player')).status,403);
+ assert.equal((await act(roster,'reinstate',target)).status,200);
+ assert.equal(state(roster).entries[0].status,'pending');
+ assert.equal((await act(roster,'approve',target)).status,200);
+ assert.equal((await act(roster,'disqualify',{...target,reason:'Test confirmed player'})).status,200);
+ assert.equal((await act(roster,'reinstate',target)).status,200);
+ assert.equal(state(roster).entries[0].status,'registered');
+ assert(!('statusBeforeDisqualification' in state(roster).entries[0]));
+ await act(roster,'join',{team:'Red'},'red-player');
+ await act(roster,'approve',{target:state(roster).entries.find(e=>e.uid==='red-player').pid});
+ await act(roster,'join',{team:'Red'},'withdrawn-player');
+ await act(roster,'withdraw',{},'withdrawn-player');
+ assert.equal((await act(roster,'start')).status,200);
+ assert.equal((await act(roster,'join',{},'withdrawn-player')).status,400);
+ await act(roster,'cancel',{reason:'test cleanup'});
+
+ const fullRoster=await create('arena',{maxPlayers:2});await act(fullRoster,'publish');
+ for(const uid of ['full-a','full-b','full-c'])assert.equal((await act(fullRoster,'join',{},uid)).status,200);
+ const fullTarget={target:state(fullRoster).entries[0].pid};
+ assert.equal((await act(fullRoster,'disqualify',{...fullTarget,reason:'Test full roster'})).status,200);
+ assert.equal((await act(fullRoster,'reinstate',fullTarget)).status,200);
+ assert.equal(state(fullRoster).entries[0].status,'waitlist');
+ assert.equal(state(fullRoster).entries.filter(e=>e.status==='registered').length,2);
+ assert.equal((await act(fullRoster,'withdraw',{},'full-c')).status,200);
+ assert.equal(state(fullRoster).entries[0].status,'registered');
+ await act(fullRoster,'cancel',{reason:'test cleanup'});
+
+ const arenaRoster=await create('arena');await act(arenaRoster,'publish');
+ for(const uid of ['returning-a','returning-b','returning-c','returning-d'])await act(arenaRoster,'join',{},uid);
+ assert.equal((await act(arenaRoster,'start')).status,200);
+ const active=state(arenaRoster).entries.find(e=>e.uid==='returning-a');
+ const match=state(arenaRoster).fixtures.find(f=>f.w===active.uid||f.b===active.uid);
+ assert.equal((await act(arenaRoster,'disqualify',{target:active.pid,reason:'Test running tournament'})).status,200);
+ const forfeited=state(arenaRoster).fixtures.find(f=>f.id===match.id);
+ assert.notEqual(forfeited.score,null);
+ assert.equal((await act(arenaRoster,'reinstate',{target:active.pid})).status,200);
+ assert.equal(state(arenaRoster).entries.find(e=>e.uid===active.uid).status,'active');
+ assert.equal(state(arenaRoster).fixtures.find(f=>f.id===match.id).score,forfeited.score);
+ await act(arenaRoster,'cancel',{reason:'test cleanup'});
+ console.log('PASS: withdrawn players can rejoin before play, exclusions cannot be bypassed, and arbiters can reinstate players while preserving their registration or recorded results.');
+
  sqlite.close();console.log('PASS: six complete formats, automatic game rooms, pairing uniqueness, knockout draw replay, rating integration, private invitations, role boundaries, moderation, exports and overlap prevention.');
 }finally{rmSync(temp,{recursive:true,force:true})}

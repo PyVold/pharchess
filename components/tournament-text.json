@@ -1,4 +1,14 @@
 {
+  "rejoin": [
+    "ارجع للبطولة",
+    "Rejoin tournament",
+    "Se réinscrire au tournoi"
+  ],
+  "reinstate": [
+    "إلغاء استبعاد اللاعب",
+    "Reinstate player",
+    "Réintégrer le joueur"
+  ],
   "tournaments": [
     "البطولات",
     "Tournaments",

@@ -2,9 +2,18 @@ import {validateRewards,type RewardRule} from './reward-catalog';
 export const tournamentAttendanceGrace = 15 * 60 * 1000;
 export type TournamentMode='arena'|'swiss'|'roundrobin'|'knockout'|'groups'|'teams';
 export type TourSettings={seconds:number;increment:number;rounds:number;durationMinutes:number;minPlayers:number;maxPlayers:number;minRating:number;maxRating:number;rated:boolean;approval:boolean;checkinMinutes:number;breakSeconds:number;arrivalSeconds:number;manualRounds:boolean;streaks:boolean;repeatDays:number;groupSize:number;spectatorDelay:number};
-export type TourEntry={uid:string;pid:string;name:string;country:string;rating:number;joined:number;checked:boolean;status:'pending'|'registered'|'waitlist'|'active'|'withdrawn'|'disqualified';team:string;ready:boolean;seed:number;group:number;muted?:boolean};
+export type TourEntry={uid:string;pid:string;name:string;country:string;rating:number;joined:number;checked:boolean;status:'pending'|'registered'|'waitlist'|'active'|'withdrawn'|'disqualified';team:string;ready:boolean;seed:number;group:number;muted?:boolean;statusBeforeDisqualification?:Exclude<TourEntry['status'],'disqualified'>};
 export type TourFixture={id:string;round:number;stage:'main'|'groups'|'finals';group:number;w:string;b:string|null;room:string|null;rooms:string[];score:number|null;reason:string;started:number;finished:number;noPoints?:boolean};
 export type Tournament={hasAttendance?:boolean;cancelReason?:'no-attendance';archivedAt?:number;rewards?:RewardRule[];cover?:string;id:string;owner:string;roles:Record<string,'organizer'|'arbiter'>;title:string;description:string;rules:string;mode:TournamentMode;status:'draft'|'open'|'running'|'finished'|'cancelled';visibility:'public'|'private';code:string;created:number;updated:number;startAt:number;startedAt:number;finishedAt:number;settings:TourSettings;entries:TourEntry[];fixtures:TourFixture[];round:number;stage:'main'|'groups'|'finals';nextAt:number;paused:boolean;announcements:{id:string;body:string;created:number}[];events:{id:string;actor:string;action:string;reason:string;created:number}[];appeals:{id:string;uid:string;body:string;status:string;created:number}[];series:string;reminded?:string[];nextId?:string};
+export function tournamentRegistrationOpen(t:Pick<Tournament,'status'|'startAt'|'archivedAt'>,now:number){
+ return t.status==='open'&&!t.archivedAt&&now<t.startAt+tournamentAttendanceGrace;
+}
+export function canChangeTournamentRoster(t:Pick<Tournament,'status'|'archivedAt'>){
+ return !t.archivedAt&&(t.status==='open'||t.status==='running');
+}
+export function tournamentHasOpenSeat(t:Pick<Tournament,'entries'|'settings'>){
+ return t.entries.filter(e=>e.status==='registered'||e.status==='active'||e.status==='pending').length<t.settings.maxPlayers;
+}
 export type Standing={uid:string;pid:string;name:string;country:string;rating:number;team:string;seed:number;points:number;wins:number;draws:number;losses:number;played:number;buchholz:number;sonneborn:number;byes:number;rank:number};
 export const modeNames:Record<TournamentMode,string>={arena:'Arena',swiss:'Swiss',roundrobin:'دوري كامل',knockout:'خروج المغلوب',groups:'مجموعات ونهائيات',teams:'فرق'};
 export const defaultTourSettings:TourSettings={seconds:300,increment:0,rounds:5,durationMinutes:60,minPlayers:2,maxPlayers:32,minRating:0,maxRating:4000,rated:true,approval:false,checkinMinutes:15,breakSeconds:30,arrivalSeconds:90,manualRounds:false,streaks:false,repeatDays:0,groupSize:4,spectatorDelay:0};

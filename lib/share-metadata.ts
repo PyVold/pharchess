@@ -7,6 +7,7 @@ import {Chess} from 'chess.js';
 import {readHistoric,historicKey} from './historic-games';
 import {validClassic,validShare} from './shared-game';
 import type {Database} from './community';
+import type {Tournament, TournamentMode} from './tournament-engine';
 export type ShareQuery=Record<string,string|string[]|undefined>;
 export const shareOrigin='https://pharchess.com';
 export const shareLogo=shareOrigin+'/icons/tut-icon-512.png';
@@ -22,7 +23,7 @@ function roomStatus(game: Room) {
  return game.secrets?.w && game.secrets?.b ? 'مباراة مباشرة' : 'غرفة مفتوحة';
 }
 
-function clockLabel(clock?: Room['clock']) {
+function clockLabel(clock?: Pick<NonNullable<Room['clock']>,'initialMs'|'incrementMs'|'perMove'>) {
  if (!clock) return '';
  if (clock.initialMs === 0) return 'بدون وقت';
  const seconds = clock.initialMs / 1000;
@@ -72,6 +73,28 @@ async function standardRoomMetadata(id: string, invitation: boolean, db?: Databa
  }
 }
 
+const tournamentModes:Record<TournamentMode,string>={arena:'Arena',swiss:'Swiss',roundrobin:'دوري كامل',knockout:'خروج المغلوب',groups:'مجموعات ونهائيات',teams:'فرق'};
+const tournamentStatuses={open:'التسجيل مفتوح',running:'البطولة جارية',finished:'البطولة انتهت',cancelled:'البطولة اتلغت'};
+const tournamentDate=new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'});
+
+async function tournamentMetadata(id:string,db?:Database){
+ const path='/?tournament='+id;
+ const fallback=shareMetadata('بطولة شطرنج | PharChess','تابع بطولات الشطرنج على PharChess.',path);
+ try{
+  const row=await db?.prepare('SELECT state FROM tournaments WHERE id=?').bind(id).first<{state:string}>();
+  if(!row)return fallback;
+  const event:Tournament=JSON.parse(row.state);
+  if(event.visibility!=='public'||event.status==='draft')return fallback;
+  const start=(event.startedAt||event.startAt);
+  const date=Number.isFinite(start)&&start>0?tournamentDate.format(start)+' UTC':'';
+  const clock=event.settings?clockLabel({initialMs:event.settings.seconds*1000,incrementMs:event.settings.increment*1000}):'';
+  const description=[tournamentStatuses[event.status],tournamentModes[event.mode],date,clock,text(event.description,150)].filter(Boolean).join(' · ');
+  return shareMetadata((text(event.title)||'بطولة شطرنج')+' | PharChess',description,path);
+ }catch{
+  return fallback;
+ }
+}
+
 export async function pageShareMetadata(query:ShareQuery,db?:Database):Promise<Metadata>{
  const section=text(query.section,30),classic=text(query.classic,40),shared=text(query.share,40),room=text(query.room,20),tournament=text(query.tournament,20);
  if (section === 'team-room' && validTeamRoom(query.team)) return variantMetadata(query.team, db);
@@ -92,11 +115,7 @@ export async function pageShareMetadata(query:ShareQuery,db?:Database):Promise<M
    return shareMetadata('مباراة مشتركة | PharChess','افتح المباراة وشاهد النقلات على PharChess.',path);
   }
   if (/^[a-f0-9]{12}$/.test(room)) return standardRoomMetadata(room, query.join === '1', db);
-  if(/^[a-f0-9]{16}$/.test(tournament)){
-   const row=await db?.prepare('SELECT state FROM tournaments WHERE id=?').bind(tournament).first<{state:string}>(),game=row?JSON.parse(row.state):null;
-   if(game?.visibility==='public'&&game.status!=='draft')return shareMetadata(text(game.title)+' | PharChess','تابع البطولة والمباريات والنتائج على PharChess.','/?tournament='+tournament);
-   return shareMetadata('بطولة شطرنج | PharChess','تابع بطولات الشطرنج على PharChess.','/?tournament='+tournament);
-  }
+  if(/^[a-f0-9]{16}$/.test(tournament))return tournamentMetadata(tournament,db);
   const titles:Record<string,string>={classics:'مباريات تاريخية',shared:'مباراة مشتركة',training:'تدريب الشطرنج',custom:'تشكيلة شطرنج خاصة',tournaments:'بطولات الشطرنج',live:'شاهد المباريات',ratings:'تصنيف اللاعبين'};
   return titles[section]?shareMetadata(titles[section]+' | PharChess',undefined,'/?section='+section):shareMetadata();
  }catch{return shareMetadata()}
