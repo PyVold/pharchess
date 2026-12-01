@@ -1,7 +1,8 @@
 'use client';
 import {useEffect, useState, type FormEvent} from 'react';
 import {AccountPanel} from './account-panel';
-import {CalendarDays, Radio} from 'lucide-react';
+import {ArrowLeft, ArrowRight, CalendarDays, Pause, Play, Radio} from 'lucide-react';
+import {ratingCategory} from '../lib/rating';
 import {LanguagePicker, useI18n, type Language} from './i18n';
 import {scheduledHref, scheduledModes, scheduledRoles, scheduledTimes, type ScheduledMatchView, type ScheduledMode, type ScheduledPlayer} from '../lib/scheduled-match-types';
 
@@ -28,6 +29,8 @@ async function read<T>(path: string, init?: RequestInit): Promise<T> {
 export function ScheduledLiveStrip() {
  const {t} = useI18n();
  const [matches, setMatches] = useState<ScheduledMatchView[]>([]);
+ const [selectedId, setSelectedId] = useState('');
+ const [paused, setPaused] = useState(false);
  useEffect(() => {
   const controller = new AbortController();
   let pending = false;
@@ -45,15 +48,36 @@ export function ScheduledLiveStrip() {
   document.addEventListener('visibilitychange', load);
   return () => {controller.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', load)};
  }, []);
- if (!matches.length) return null;
- return <aside className="scheduled-live-strip" aria-label={t('الماتشات المباشرة')}>
-  {matches.slice(0, 3).map(match => <a href={match.roomHref ?? scheduledHref(match.id)} key={match.id}>
-   <span><Radio size={16} aria-hidden="true"/> {t('مباشر')}</span>
-   <bdi>{playersLabel(match.players)}</bdi>
-   <small>{t(scheduledModes[match.mode])}</small>
-   <strong>{t('شاهد الآن')}</strong>
-  </a>)}
-  {matches.length > 3 && <a href="/scheduled-match">{t('الماتشات المجدولة')}</a>}
+ const selectedIndex = Math.max(0, matches.findIndex(match => match.id === selectedId));
+ const match = matches[selectedIndex];
+ if (!match) return null;
+ const names = playersLabel(match.players);
+ const category = ratingCategory({initialMs: match.seconds * 1000, incrementMs: match.increment * 1000});
+ const tempo = category ? category[0].toUpperCase() + category.slice(1) : '';
+ const minutes = match.seconds / 60;
+ const controls = (
+  <>
+   <bdi>{names}</bdi>
+   <span className="scheduled-ticker-dot" aria-hidden="true"/>
+   {match.mode !== 'classic' && <bdi>{t(scheduledModes[match.mode])}</bdi>}
+   <bdi>{tempo} {minutes}{match.increment ? '+' + match.increment : ''} {t('دقيقة')}</bdi>
+  </>
+ );
+ return <aside className="scheduled-ticker" aria-label={t('الماتشات المباشرة')}>
+  <span className="scheduled-ticker-live"><Radio size={16} aria-hidden="true"/>{t('مباشر')}</span>
+  <div className="scheduled-ticker-window" dir="ltr">
+   <div className="scheduled-ticker-track" key={match.id} data-paused={paused}>
+    <div className="scheduled-ticker-copy">{controls}</div>
+    <div className="scheduled-ticker-copy" aria-hidden="true">{controls}</div>
+   </div>
+  </div>
+  {matches.length > 1 && <button className="scheduled-ticker-control" type="button" onClick={() => setSelectedId(matches[(selectedIndex + 1) % matches.length].id)} aria-label={t('الماتش المباشر التالي')}>
+   <span dir="ltr">{selectedIndex + 1}/{matches.length}</span>
+  </button>}
+  <button className="scheduled-ticker-control scheduled-ticker-pause" type="button" onClick={() => setPaused(value => !value)} aria-label={t(paused ? 'استئناف الحركة' : 'إيقاف الحركة')} title={t(paused ? 'استئناف الحركة' : 'إيقاف الحركة')}>
+   {paused ? <Play size={14} aria-hidden="true"/> : <Pause size={14} aria-hidden="true"/>}
+  </button>
+  <a className="scheduled-ticker-watch" href={match.roomHref ?? scheduledHref(match.id)}>{t('شاهد مباشر')}</a>
  </aside>;
 }
 
@@ -75,7 +99,7 @@ function saveCalendar(match: ScheduledMatchView) {
 export function ScheduledMatchPage({id, initial}: {id: string; initial: ScheduledMatchView | null}) {
  const {t, language} = useI18n();
  const [match, setMatch] = useState(initial);
- const [matches, setMatches] = useState<ScheduledMatchView[]>([]);
+ const [matches, setMatches] = useState<ScheduledMatchView[] | null>(null);
  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [now, setNow] = useState(0);
  const [signIn, setSignIn] = useState(false);
  const [copy, setCopy] = useState(false);
@@ -131,8 +155,16 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
  const finish = match?.result?.startsWith('white-win') ? 'فوز الأبيض' : match?.result?.startsWith('black-win') ? 'فوز الأسود' : 'تعادل';
  return <main className="scheduled-page" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
   <header className="scheduled-page-header">
-   <a href="/" className="side-brand"><img src="/icons/tut-icon-192.png" width={36} height={36} alt=""/>PharChess</a>
-   <a href="/scheduled-match">{t('الماتشات المجدولة')}</a>
+   <a className="scheduled-back ghost-btn" href={id ? '/scheduled-match' : '/'} onClick={event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length <= 1 || !document.referrer) return;
+    if (new URL(document.referrer).origin !== location.origin) return;
+    event.preventDefault();
+    history.back();
+   }}>
+    {language === 'ar' ? <ArrowRight size={17} aria-hidden="true"/> : <ArrowLeft size={17} aria-hidden="true"/>}
+    {t('رجوع')}
+   </a>
+   <a href="/" className="scheduled-page-brand" aria-label={t('الصفحة الرئيسية')}><img src="/icons/tut-icon-192.png" width={36} height={36} alt=""/>PharChess</a>
    <LanguagePicker compact/>
   </header>
   {error && <p className="error" role="alert">{t(error)}</p>}
@@ -155,15 +187,76 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
     {match.status === 'upcoming' && <button className="ghost-btn" onClick={() => saveCalendar(match)}>{t('فكّرني · أضف للتقويم')}</button>}
     <button className="ghost-btn" onClick={() => void share()}>{t(copy ? 'تم نسخ الرابط' : 'شارك الماتش')}</button>
    </div>
-  </article> : !id ? <section className="platform-panel scheduled-card">
-   <h1>{t('الماتشات المجدولة')}</h1>
-   {matches.length ? <ul className="scheduled-list">{matches.map(item => <li key={item.id}>
-    <a href={scheduledHref(item.id)}><strong>{item.title}</strong><bdi>{playersLabel(item.players)}</bdi>
-     <small>{t(scheduledModes[item.mode])} · {dateLabel(item.startAt, language)} · {t(statusLabels[item.status])}</small></a>
-   </li>)}</ul> : !error && <p>{t('مفيش ماتشات مجدولة')}</p>}
-  </section> : !error && <p role="status">{t('جاري التحميل…')}</p>}
+  </article> : !id ? <MatchCalendar matches={matches} unavailable={!!error}/> : !error && <p role="status">{t('جاري التحميل…')}</p>}
   {signIn && <AccountPanel user={null} onClose={() => setSignIn(false)} onSave={() => setSignIn(false)}/>}
  </main>;
+}
+
+function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | null; unavailable: boolean}) {
+ const {t, language} = useI18n();
+ const [today, setToday] = useState<Date | null>(null);
+ const [monthOffset, setMonthOffset] = useState(0);
+ const [selectedDay, setSelectedDay] = useState<number | null>(null);
+ useEffect(() => setToday(new Date()), []);
+ const locale = locales[language];
+ const dayFormat = new Intl.DateTimeFormat(locale, {weekday: 'long', month: 'long', day: 'numeric'});
+ const clockFormat = new Intl.DateTimeFormat(locale, {hour: 'numeric', minute: '2-digit'});
+ const monthFormat = new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'});
+ const weekdayFormat = new Intl.DateTimeFormat(locale, {weekday: 'short'});
+ const number = new Intl.NumberFormat(locale);
+ const month = today && new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
+ const days = new Map<number, ScheduledMatchView[]>();
+ const upcoming = matches?.filter(match => ['upcoming', 'waiting', 'setup', 'live'].includes(match.status))
+  .sort((a, b) => a.startAt - b.startAt);
+ if (month) for (const match of upcoming ?? []) {
+  const date = new Date(match.startAt);
+  if (date.getMonth() !== month.getMonth() || date.getFullYear() !== month.getFullYear()) continue;
+  const items = days.get(date.getDate()) ?? [];
+  items.push(match);
+  days.set(date.getDate(), items);
+ }
+ const entries = Array.from(days).filter(([day]) => selectedDay === null || day === selectedDay);
+ const Prev = language === 'ar' ? ArrowRight : ArrowLeft;
+ const Next = language === 'ar' ? ArrowLeft : ArrowRight;
+ function browse(delta: number) {
+  setMonthOffset(value => value + delta);
+  setSelectedDay(null);
+ }
+ return <section className="platform-panel scheduled-card scheduled-calendar">
+  <h1><CalendarDays size={24} aria-hidden="true"/>{t('تقويم الماتشات')}</h1>
+  {month && <div className="scheduled-month">
+   <div className="scheduled-month-heading">
+    <button className="ghost-btn" type="button" onClick={() => browse(-1)} aria-label={t('الشهر السابق')}><Prev size={17} aria-hidden="true"/></button>
+    <h2>{monthFormat.format(month)}</h2>
+    <button className="ghost-btn" type="button" onClick={() => browse(1)} aria-label={t('الشهر التالي')}><Next size={17} aria-hidden="true"/></button>
+   </div>
+   <div className="scheduled-month-grid">
+    {Array.from({length: 7}, (_, index) => weekdayFormat.format(new Date(2026, 0, index + 5))).map(day => <span className="scheduled-weekday" key={day}>{day}</span>)}
+    {Array.from({length: (month.getDay() + 6) % 7}, (_, index) => <span aria-hidden="true" key={'empty-' + index}/>)}
+    {Array.from({length: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()}, (_, index) => {
+     const day = index + 1, count = days.get(day)?.length, isToday = monthOffset === 0 && today!.getDate() === day;
+     const date = new Date(month.getFullYear(), month.getMonth(), day);
+     return count ? <button className="scheduled-month-day" type="button" key={day} aria-pressed={selectedDay === day}
+      aria-current={isToday ? 'date' : undefined} aria-label={dayFormat.format(date) + ' · ' + number.format(count)}
+      onClick={() => setSelectedDay(current => current === day ? null : day)}>
+      {number.format(day)}<i aria-hidden="true"/>
+     </button> : <span className="scheduled-month-day" aria-current={isToday ? 'date' : undefined} key={day}>{number.format(day)}</span>;
+    })}
+   </div>
+  </div>}
+  {month && entries.map(([day, items]) => <section key={day} className="scheduled-calendar-day">
+   <h2>{dayFormat.format(new Date(month.getFullYear(), month.getMonth(), day))}</h2>
+   <ul>{items.map(match => <li key={match.id}>
+    <a href={scheduledHref(match.id)}>
+     <time dateTime={new Date(match.startAt).toISOString()}>{clockFormat.format(match.startAt)}</time>
+     <div><strong>{match.title}</strong><bdi>{playersLabel(match.players)}</bdi></div>
+     <small>{t(scheduledModes[match.mode])} · {t(statusLabels[match.status])}</small>
+    </a>
+   </li>)}</ul>
+  </section>)}
+  {!unavailable && !matches && <p role="status">{t('جاري التحميل…')}</p>}
+  {month && matches && !days.size && <p className="scheduled-calendar-empty">{t(upcoming?.length ? 'مفيش ماتشات الشهر ده' : 'مفيش ماتشات قادمة')}</p>}
+ </section>;
 }
 
 function PlayerSearch({value, choose, excluded}: {value?: ScheduledPlayer; choose: (player?: ScheduledPlayer) => void; excluded: string[]}) {

@@ -2,7 +2,7 @@
 import {HomeBannerSlot} from './home-banner';
 import {NewsContent} from './news-content';
 import {newsImages as parseNewsImages,loadPlatformNews,type NewsImage} from '../lib/news';
-import {Cpu,SlidersHorizontal,Newspaper,Trophy,LayoutGrid,Zap} from 'lucide-react';
+import {Cpu,SlidersHorizontal,Newspaper,Trophy,LayoutGrid,Zap,CalendarDays} from 'lucide-react';
 import {useEffect,useState} from 'react';
 import {ActiveGames} from './active-games';
 import {HomeOverview} from './home-overview';
@@ -23,7 +23,6 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
  </div>;
  return <section className="home-dashboard">
    <HomeBannerSlot/>
-   <a className="text-action scheduled-dashboard-link" href="/scheduled-match">{t('الماتشات المجدولة')}</a>
    {signedIn?<HomeOverview signedIn welcome={welcome} onFriends={onFriends} onChallenge={onChallenge} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
      <section className="dashboard-stats-section">{welcome}<p>{t('سجّل دخولك عشان تشوف إحصائياتك وأصدقاءك الأونلاين')}</p></section>
      <section className="dashboard-friends-section dashboard-guest"><h2>{t('الأصدقاء')}</h2><button className="ghost-btn" onClick={onSignIn}>{t('سجّل الدخول')}</button></section>
@@ -38,7 +37,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
      </div>
    </section>
    <div className="dashboard-feed">
-     <section className="dashboard-card"><div className="panel-heading"><h2><Trophy size={19}/>{t('البطولات القادمة')}</h2><button className="text-action" onClick={onTournaments}>{t('كل البطولات')}</button></div>
+     <section className="dashboard-card"><div className="panel-heading"><h2><Trophy size={19}/>{t('البطولات القادمة')}</h2><div className="side-buttons"><button className="text-action" onClick={onTournaments}>{t('كل البطولات')}</button><a className="ghost-btn scheduled-calendar-button" href="/scheduled-match" title={t('تقويم الماتشات')} aria-label={t('تقويم الماتشات')}><CalendarDays size={18} aria-hidden="true"/></a></div></div>
        {eventError?<p role="status">{t('تعذر تحميل البطولات')}</p>:events===null?<p role="status">{t('جاري التحميل…')}</p>:events.length?<div className="dashboard-events">{events.map(e=><button className="dashboard-event" key={e.id} onClick={()=>onTournament(e.id)}><span className="dashboard-event-date" aria-hidden="true">{new Intl.DateTimeFormat(language,{day:'numeric'}).format(e.startAt)}</span><span><strong>{e.title}</strong><small>{t(e.status==='running'?'جارية الآن':'التسجيل مفتوح')} · {e.count} {t('لاعب')}</small><time dateTime={new Date(e.startAt).toISOString()}>{new Intl.DateTimeFormat(language,{dateStyle:'medium',timeStyle:'short'}).format(e.startAt)}</time></span></button>)}</div>:<p className="small">{t('مفيش بطولات مفتوحة دلوقتي')}</p>}
      </section>
      <section className="dashboard-card dashboard-news-card"><h2><Newspaper size={19}/>{t('أخبار PharChess')}</h2>{newsError?<p role="status">{t('تعذر تحميل الأخبار')}</p>:news===null?<p role="status">{t('جاري التحميل…')}</p>:<NewsContent text={news} images={images}/>}</section>

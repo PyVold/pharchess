@@ -7510,5 +7510,37 @@
   "شطرنج كلاسيكي": {
     "en": "Classic chess",
     "fr": "Échecs classiques"
+  },
+  "تقويم الماتشات": {
+    "en": "Match calendar",
+    "fr": "Calendrier des matchs"
+  },
+  "مفيش ماتشات قادمة": {
+    "en": "No upcoming matches",
+    "fr": "Aucun match à venir"
+  },
+  "الماتش المباشر التالي": {
+    "en": "Next live match",
+    "fr": "Match en direct suivant"
+  },
+  "إيقاف الحركة": {
+    "en": "Pause motion",
+    "fr": "Mettre le défilement en pause"
+  },
+  "استئناف الحركة": {
+    "en": "Resume motion",
+    "fr": "Reprendre le défilement"
+  },
+  "الشهر السابق": {
+    "en": "Previous month",
+    "fr": "Mois précédent"
+  },
+  "الشهر التالي": {
+    "en": "Next month",
+    "fr": "Mois suivant"
+  },
+  "مفيش ماتشات الشهر ده": {
+    "en": "No matches this month",
+    "fr": "Aucun match ce mois-ci"
   }
 }

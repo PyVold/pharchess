@@ -10,7 +10,7 @@ type Props = {searchParams: Promise<{id?: string}>};
 
 export async function generateMetadata({searchParams}: Props) {
  const {id} = await searchParams;
- if (!validScheduledId(id) || !env.DB) return shareMetadata('الماتشات المجدولة | PharChess', undefined, '/scheduled-match');
+ if (!validScheduledId(id) || !env.DB) return shareMetadata('تقويم الماتشات | PharChess', undefined, '/scheduled-match');
  try {
   const match = await scheduledMatchView(env.DB.withSession('first-primary'), id);
   if (match) {
