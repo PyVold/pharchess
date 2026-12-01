@@ -155,12 +155,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
  const finish = match?.result?.startsWith('white-win') ? 'فوز الأبيض' : match?.result?.startsWith('black-win') ? 'فوز الأسود' : 'تعادل';
  return <main className="scheduled-page" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
   <header className="scheduled-page-header">
-   <a className="scheduled-back ghost-btn" href={id ? '/scheduled-match' : '/'} onClick={event => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || history.length <= 1 || !document.referrer) return;
-    if (new URL(document.referrer).origin !== location.origin) return;
-    event.preventDefault();
-    history.back();
-   }}>
+   <a className="scheduled-back ghost-btn" href={id ? '/scheduled-match' : '/'}>
     {language === 'ar' ? <ArrowRight size={17} aria-hidden="true"/> : <ArrowLeft size={17} aria-hidden="true"/>}
     {t('رجوع')}
    </a>
