@@ -1490,11 +1490,27 @@ html:has(.match-screen){overscroll-behavior:none}
 .board-result-marker.win{background:#237346}
 .board-result-marker.loss{background:#b72f3e}
 .board-result-marker svg{width:70%;height:70%;stroke-width:2.5}
-:root .platform-shell .team-match .secret-pawn-confirm{
- min-height:44px;padding:6px 16px;background:#f1ce7d;color:#181207;border-color:#f1ce7d;opacity:1;
+:root .platform-shell .team-match .secret-pawn-confirm {
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #f4ca79;
+  border-radius: 6px;
+  background: #e8ba66;
+  color: #17252a;
+  font-size: 14px;
+  font-weight: 700;
 }
-:root .platform-shell .team-match .secret-pawn-confirm:disabled{
- background:#253349;color:#e9dfc9;border-color:#8e8268;
+
+:root .platform-shell .team-match .secret-pawn-confirm:hover:not(:disabled) {
+  background: #f4ca79;
+}
+
+:root .platform-shell .team-match .secret-pawn-confirm:disabled {
+  opacity: 1;
+  border-color: #8c7654;
+  background: #273e50;
+  color: #d6c6ab;
 }
 .room-invite-fields{display:grid;gap:8px;min-width:0;margin:12px 0;padding:0;border:0}
 .room-invite-fields legend{margin-bottom:8px;font-weight:600}
