@@ -31,8 +31,9 @@ export async function GET(request:Request) {
    return response({...readBannerConfig(row?.value),stats:stats.results,from,to});
   }
   const now=Date.now();
-  const [config, scheduled]=await Promise.all([read(db),scheduledBanners(db,now)]);
-  const items=[...readBannerConfig(config?.value).items,...scheduled];
+  const config=await read(db);
+  // Match banners have their own homepage cards, not an ads slot.
+  const items=readBannerConfig(config?.value).items;
   const eligible=activeBanners(items,now);
   const selected=pickBanner(eligible,Math.random());
   const next=items.filter(item=>item.enabled&&!item.archived).flatMap(item=>[item.start,item.end])

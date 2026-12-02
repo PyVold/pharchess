@@ -105,7 +105,7 @@ export function UpcomingScheduledMatches() {
   {upcoming.map(match => {
    const seconds = Math.ceil((match.startAt - now) / 1000);
    return <article className="scheduled-spotlight-card" key={match.id}>
-    {match.banner?.image && <div className="scheduled-spotlight-art">
+    {match.banner?.image && now >= match.banner.start && <div className="scheduled-spotlight-art">
      <img src={siteAsset('/api/banners/image?id=' + match.banner.image)} alt=""/>
     </div>}
     <div className="scheduled-spotlight-content">
@@ -476,9 +476,9 @@ export function AdminScheduledMatches({refreshKey, canPromote}: {refreshKey: num
       setSelected(current => {const next = [...current]; next[index] = player; return next})}/>
     </fieldset>)}
    </fieldset>
-   {canPromote && <label className="scheduled-form-wide scheduled-checkbox"><input type="checkbox" checked={promote} onChange={event => setPromote(event.target.checked)}/>{t('اعرض بانر الماتش في الإعلانات')}</label>}
+   {canPromote && <label className="scheduled-form-wide scheduled-checkbox"><input type="checkbox" checked={promote} onChange={event => setPromote(event.target.checked)}/>{t('اعرض البانر في كارت الماتش')}</label>}
    {promote && <>
-    <label>{t('بداية عرض البانر')}<input type="datetime-local" name="bannerStart" defaultValue={inputTime(previous?.banner?.start ?? Date.now())} required/></label>
+    <label>{t('بداية عرض البانر على الرئيسية')}<input type="datetime-local" name="bannerStart" defaultValue={inputTime(previous?.banner?.start ?? Date.now())} required/></label>
     <label>{t('صورة بانر اختيارية')}<input type="file" name="image" accept="image/png,image/jpeg,image/webp"/></label>
     {previous?.banner?.image && <label className="scheduled-checkbox"><input type="checkbox" name="removeImage" value="true"/>{t('احذف صورة البانر')}</label>}
    </>}

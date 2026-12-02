@@ -7387,13 +7387,13 @@
     "en": "Start time · Your local time",
     "fr": "Début · Heure locale"
   },
-  "اعرض بانر الماتش في الإعلانات": {
-    "en": "Show the match banner in ads",
-    "fr": "Afficher la bannière du match dans les annonces"
+  "اعرض البانر في كارت الماتش": {
+    "en": "Show the banner on the match card",
+    "fr": "Afficher la bannière sur la carte du match"
   },
-  "بداية عرض البانر": {
-    "en": "Banner start time",
-    "fr": "Début de diffusion de la bannière"
+  "بداية عرض البانر على الرئيسية": {
+    "en": "Show banner on the homepage from",
+    "fr": "Afficher la bannière sur l’accueil à partir de"
   },
   "صورة بانر اختيارية": {
     "en": "Optional banner image",

@@ -486,7 +486,17 @@ try{
  const liveScheduled=()=>call(scheduleApi,null,undefined,scheduleUrl+'?live=1').then(data);
  const classicScheduled=await createSchedule('classic',true);
  assert.equal(classicScheduled.status,'upcoming');
- assert.equal((await scheduledLib.scheduledBanners(db,Date.now()))[0].id,'match-'+classicScheduled.id);
+ const matchBanner=(await scheduledLib.scheduledBanners(db,Date.now()))[0];
+ assert.equal(matchBanner.id,'match-'+classicScheduled.id);
+ const featured=(await data(await call(scheduleApi,null,undefined,scheduleUrl+'?upcoming=1'))).matches.find(match=>match.id===classicScheduled.id);
+ assert.equal(featured.banner.image,matchBanner.image,'the cover stays on the homepage match card');
+ assert.equal((await matchAt(classicScheduled.id)).match.banner.image,matchBanner.image,'the match details retain the cover');
+ assert.equal((await data(await publicBanner())).banner.id,second.id,'an ordinary campaign still occupies the ads slot');
+ const campaignRow=sqlite.prepare('SELECT value FROM platform_settings WHERE key=?').get('home_banner_campaigns');
+ const savedCampaigns=JSON.parse(campaignRow.value);
+ settings.run('home_banner_campaigns',JSON.stringify({...savedCampaigns,items:savedCampaigns.items.map(item=>({...item,enabled:false}))}),Date.now());
+ try {assert.equal((await data(await publicBanner())).banner,null,'a scheduled match never fills an empty ads slot');}
+ finally {settings.run('home_banner_campaigns',campaignRow.value,Date.now());}
  assert.equal((await listScheduled(null)).status,200);
  assert.equal((await matchAt(classicScheduled.id)).match.players[0].uid,undefined);
  assert.equal((await checkIn(classicScheduled.id,scheduleUsers[0])).status,409);
