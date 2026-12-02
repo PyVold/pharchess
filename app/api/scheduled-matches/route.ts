@@ -18,6 +18,7 @@ export async function GET(request: Request) {
  try {
   const db = session();
   if (params.has('live')) return response({matches: await scheduledMatches(db, 'live')});
+  if (params.has('upcoming')) return response({matches: await scheduledMatches(db, 'upcoming')});
   if (params.has('admin')) {
    if (!can(await accessFor(await getPlayerUser()), 'tournaments')) return fail('الصلاحية غير متاحة لحسابك', 403);
    if (params.has('q')) {

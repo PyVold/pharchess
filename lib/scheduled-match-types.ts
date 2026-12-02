@@ -12,7 +12,7 @@ export const scheduledRoles = {
 export const scheduledTimes = [60, 180, 300, 600, 900, 1800];
 export const validScheduledId = (id: unknown): id is string => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
 export const scheduledHref = (id: string) => '/scheduled-match?id=' + id;
-export type ScheduledPlayer = {pid: string; name: string};
+export type ScheduledPlayer = {pid: string; name: string; avatar?: string; rating?: number | null};
 export type ScheduledStatus = 'upcoming' | 'waiting' | 'setup' | 'live' | 'finished' | 'cancelled';
 export type ScheduledMatchView = {
  id: string;

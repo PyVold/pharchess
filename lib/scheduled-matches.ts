@@ -3,6 +3,7 @@ import {appRoute} from './app-navigation';
 import {blocked, type Database} from './community';
 import {hash, newClock, result, type Room} from './game';
 import {accessRestriction} from './moderation';
+import {ratingCategory} from './rating';
 import {createSecretKingRoom, isSecretKing, playSecretKingTurn, secretKingSeats, secretKingView} from './secret-king';
 import {createTeamRoom, playTeamTurn, teamSeats, type TeamRoom} from './team-room';
 import {scheduledHref, type ScheduledMatchView, type ScheduledPlayer} from './scheduled-match-types';
@@ -23,8 +24,14 @@ export async function readScheduledMatch(db: Database, id: string) {
  return row ? JSON.parse(row.value) as ScheduledMatch : null;
 }
 
-type MatchRow = {value: string; classic: string | null; variant: string | null};
-const withRoom = `SELECT p.value, r.state AS classic, t.state AS variant
+type MatchRow = {value: string; classic: string | null; variant: string | null; avatars: string; ratings: string};
+const withRoom = `SELECT p.value, r.state AS classic, t.state AS variant,
+ (SELECT json_group_object(s.public_id, s.avatar) FROM social_profiles s
+  WHERE s.public_id IN (SELECT json_extract(value,'$.pid') FROM json_each(p.value,'$.players'))) AS avatars,
+ (SELECT json_group_object(json_extract(sp.value,'$.pid') || ':' || pr.category, pr.rating)
+  FROM json_each(p.value,'$.players') sp
+  JOIN player_ratings pr ON pr.user_id=json_extract(sp.value,'$.uid')
+  WHERE pr.games>0) AS ratings
  FROM platform_settings p
  LEFT JOIN rooms r ON r.id=json_extract(p.value,'$.room') AND json_extract(p.value,'$.mode')='classic'
  LEFT JOIN team_rooms t ON t.id=json_extract(p.value,'$.room') AND json_extract(p.value,'$.mode')<>'classic'`;
@@ -36,15 +43,19 @@ export async function scheduledMatchView(db: Database, id: string, uid?: string)
  return row ? view(row, Date.now(), uid) : null;
 }
 
-export async function scheduledMatches(db: Database, scope: 'live' | 'public' | 'admin', now = Date.now()) {
+export async function scheduledMatches(db: Database, scope: 'live' | 'upcoming' | 'public' | 'admin', now = Date.now()) {
  const condition = scope === 'admin' ? ''
+  : scope === 'upcoming' ? ` AND json_extract(p.value,'$.cancelled')=0 AND ${start}>?
+     AND json_extract(p.value,'$.room') IS NULL`
   : scope === 'public' ? " AND json_extract(p.value,'$.cancelled')=0"
   : ` AND (json_extract(r.state,'$.ended') IS NULL OR r.state IS NULL)
       AND (json_extract(t.state,'$.game.ended') IS NULL OR t.state IS NULL)
       AND COALESCE(json_extract(r.state,'$.clock.since'),json_extract(t.state,'$.game.clock.since')) IS NOT NULL`;
- const order = scope === 'public' ? `(${start}<?), CASE WHEN ${start}>=? THEN ${start} ELSE -${start} END` : start + ' DESC';
- const statement = db.prepare(withRoom + ' WHERE ' + range + condition + ' ORDER BY ' + order + ' LIMIT ' + (scope === 'live' ? 30 : 100));
- const rows = await (scope === 'public' ? statement.bind(now, now) : statement).all<MatchRow>();
+ const order = scope === 'public' ? `(${start}<?), CASE WHEN ${start}>=? THEN ${start} ELSE -${start} END`
+  : scope === 'upcoming' ? start + ' ASC' : start + ' DESC';
+ const limit = scope === 'upcoming' ? 3 : scope === 'live' ? 30 : 100;
+ const statement = db.prepare(withRoom + ' WHERE ' + range + condition + ' ORDER BY ' + order + ' LIMIT ' + limit);
+ const rows = await (scope === 'public' ? statement.bind(now, now) : scope === 'upcoming' ? statement.bind(now) : statement).all<MatchRow>();
  const matches = rows.results.map(row => view(row, now));
  return scope === 'live' ? matches.filter(match => match.status === 'live') : matches;
 }
@@ -60,9 +71,16 @@ function view(row: MatchRow, now: number, uid?: string): ScheduledMatchView {
  const status = match.cancelled || outcome === 'cancelled' ? 'cancelled' : outcome ? 'finished'
   : game?.clock?.since != null ? 'live' : game ? 'setup' : now < match.startAt ? 'upcoming' : 'waiting';
  const canOpen = status === 'live' || status === 'finished' || (status === 'setup' && viewer === 'ready');
+ const avatars: Record<string, string> = JSON.parse(row.avatars);
+ const category = ratingCategory({initialMs: match.seconds * 1000, incrementMs: match.increment * 1000});
+ const ratings: Record<string, number> = JSON.parse(row.ratings);
  return {
   id: match.id, title: match.title, mode: match.mode, startAt: match.startAt, seconds: match.seconds,
-  increment: match.increment, players: match.players.map(({pid, name}) => ({pid, name})), status, result: outcome,
+  increment: match.increment,
+  players: match.players.map(({pid, name}) => ({
+   pid, name, avatar: avatars[pid], rating: category ? ratings[pid + ':' + category] ?? null : null,
+  })),
+  status, result: outcome,
   checked: match.checked.length, viewer,
   roomHref: canOpen && match.room
    ? match.mode === 'classic' ? appRoute('play', match.room) : appRoute('team-room', '', '', '', '', {team: match.room})

@@ -66,6 +66,47 @@ try{
  const privateId=await create('arena');assert.equal((await act(privateId,'edit',{title:'Private test',mode:'arena',startAt:Date.now()+60000,visibility:'private',settings:{checkinMinutes:0}})).status,200);await act(privateId,'publish');assert.equal((await view(privateId,'outsider')).httpStatus,403);const privateTour=state(privateId);assert.equal((await view(privateId,'outsider','&code='+privateTour.code)).httpStatus,200);assert.equal((await act(privateId,'join',{code:privateTour.code},'outsider')).status,200);assert.equal((await view(privateId,'outsider')).httpStatus,200);
  const rolesId=await create('arena');await ensureProfileTest('helper');
  async function ensureProfileTest(uid){await context.run(user(uid),()=>module('lib/community').then(m=>m.ensureProfile(db,uid,uid)))}
+ const {scheduledKey, scheduledMatches, scheduledMatchView}=await module('lib/scheduled-matches');
+ await ensureProfileTest('showcase-one');
+ await ensureProfileTest('showcase-two');
+ const showcasePlayers=['showcase-one','showcase-two'].map(uid=>({
+  uid, pid:sqlite.prepare('SELECT public_id FROM social_profiles WHERE user_id=?').get(uid).public_id, name:uid,
+ }));
+ const insertRating=sqlite.prepare('INSERT INTO player_ratings(id,user_id,category,rating,games) VALUES(?,?,?,?,?)');
+ for(const [category,rating] of [['rapid',1462],['blitz',1711],['bullet',1942]]) {
+  const uid=showcasePlayers[0].uid;
+  insertRating.run(uid+':'+category,uid,category,rating,4);
+ }
+ const uid=showcasePlayers[1].uid;
+ insertRating.run(uid+':blitz',uid,'blitz',1555,9);
+ insertRating.run(uid+':rapid',uid,'rapid',1200,0);
+ const showcaseNow=Date.now();
+ const saveShowcase=(startAt,cancelled=false,seconds=600,increment=0)=>{
+  const id=crypto.randomUUID().replaceAll('-','');
+  const record={id,title:'Showcase',mode:'classic',startAt,seconds,increment,
+   players:showcasePlayers,checked:[],room:null,cancelled,banner:null,revision:crypto.randomUUID()};
+  sqlite.prepare('INSERT INTO platform_settings(key,value,updated) VALUES(?,?,?)').run(scheduledKey(id),JSON.stringify(record),showcaseNow);
+  return id;
+ };
+ const later=saveShowcase(showcaseNow+120000);
+ const featured=saveShowcase(showcaseNow+60000);
+ saveShowcase(showcaseNow+1000,true);
+ saveShowcase(showcaseNow-1000);
+ const showcasePhoto='/api/avatar?id='+crypto.randomUUID().replaceAll('-','');
+ sqlite.prepare('UPDATE social_profiles SET avatar=? WHERE user_id=?').run(showcasePhoto,showcasePlayers[0].uid);
+ const upcoming=await scheduledMatches(db,'upcoming',showcaseNow);
+ assert.deepEqual(upcoming.map(match=>match.id),[featured,later],'unpromoted upcoming events appear in start order');
+ assert.equal(upcoming[0].players[0].avatar,showcasePhoto);
+ assert.equal(upcoming[0].players[0].uid,undefined);
+ assert.equal((await scheduledMatchView(db,featured)).players[0].avatar,showcasePhoto,'existing records read current profile photos');
+ assert.deepEqual(upcoming[0].players.map(p=>p.rating),[1462,null],'Rapid uses the Rapid rating and never invents a rating');
+ const rapidByIncrement=saveShowcase(showcaseNow+180000,false,300,10);
+ const blitz=saveShowcase(showcaseNow+240000,false,300);
+ const bullet=saveShowcase(showcaseNow+300000,false,60);
+ assert.deepEqual((await scheduledMatchView(db,rapidByIncrement)).players.map(p=>p.rating),[1462,null]);
+ assert.deepEqual((await scheduledMatchView(db,blitz)).players.map(p=>p.rating),[1711,1555]);
+ assert.deepEqual((await scheduledMatchView(db,bullet)).players.map(p=>p.rating),[1942,null]);
+ assert.equal((await scheduledMatchView(db,featured)).players[0].uid,undefined,'never expose internal player IDs');
  const helper=sqlite.prepare("SELECT public_id FROM social_profiles WHERE user_id='helper'").get();assert.equal((await act(rolesId,'role',{target:helper.public_id,role:'arbiter'})).status,200);assert.equal((await act(rolesId,'publish',{},'helper')).status,403);assert.equal((await view(rolesId,'helper')).arbiter,true);
  const snapshot=JSON.stringify(state(rolesId));assert.equal((await act(rolesId,'role',{target:helper.public_id,role:'organizer'},'helper')).status,403);assert.equal(JSON.stringify(state(rolesId)),snapshot);
  for(const n of [3,4,5,8]){const ids=Array.from({length:n},(_,i)=>String(i)),seen=new Set();for(let r=1;r<=(n%2?n:n-1);r++)for(const [a,b] of circlePairs(ids,r)){if(b){const key=[a,b].sort().join(':');assert(!seen.has(key));seen.add(key)}}assert.equal(seen.size,n*(n-1)/2)}

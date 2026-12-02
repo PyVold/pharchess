@@ -1,12 +1,15 @@
 'use client';
 import {useEffect, useState, type FormEvent} from 'react';
 import {AccountPanel} from './account-panel';
+import {PlayerAvatar} from './player-avatar';
 import {ArrowLeft, ArrowRight, CalendarDays, Clock3, Pause, Play, Radio} from 'lucide-react';
 import {ratingCategory} from '../lib/rating';
-import {LanguagePicker, useI18n, type Language} from './i18n';
+import {nativeRuntime, siteAsset} from '../lib/client-runtime';
+import {useI18n, type Language} from './i18n';
 import {scheduledHref, scheduledModes, scheduledRoles, scheduledTimes, type ScheduledMatchView, type ScheduledMode, type ScheduledPlayer} from '../lib/scheduled-match-types';
 
 const endpoint = '/api/scheduled-matches';
+const schedulePage = (path: string) => (nativeRuntime()?.siteOrigin ?? '') + path;
 const statusLabels = {
  upcoming: 'ماتش قادم', waiting: 'في انتظار اللاعبين', setup: 'اللاعبون بيجهّزوا الماتش',
  live: 'مباشر', finished: 'الماتش خلص', cancelled: 'الماتش اتلغى',
@@ -30,6 +33,100 @@ async function read<T>(path: string, init?: RequestInit): Promise<T> {
  const data = await result.json() as T & {error?: string};
  if (!result.ok) throw Error(data.error || 'تعذر تحميل الماتشات المجدولة');
  return data;
+}
+
+function ScheduledRoster({match}: {match: ScheduledMatchView}) {
+ const {t, language} = useI18n();
+ const number = new Intl.NumberFormat(locales[language], {useGrouping: false});
+ return <ul className="scheduled-roster">{match.players.map((player, index) => <li key={player.pid}>
+  <span className="scheduled-player-avatar">
+   <PlayerAvatar avatar={player.avatar} color={index < match.players.length / 2 ? 'w' : 'b'}/>
+  </span>
+  <div>
+   <bdi>{player.name}</bdi>
+   <small>{t(scheduledRoles[match.mode][index])}</small>
+   <small className="scheduled-player-rating">{typeof player.rating === 'number'
+    ? <bdi>Elo {number.format(player.rating)}</bdi>
+    : t('بدون تقييم')}</small>
+  </div>
+ </li>)}</ul>;
+}
+
+function countdownLabel(seconds: number) {
+ const hours = Math.floor(seconds / 3600);
+ const minutes = Math.floor(seconds / 60) % 60;
+ return [hours, minutes, seconds % 60].map(unit => String(unit).padStart(2, '0')).join(':');
+}
+
+export function UpcomingScheduledMatches() {
+ const {t, language} = useI18n();
+ const [matches, setMatches] = useState<ScheduledMatchView[]>([]);
+ const [now, setNow] = useState(0);
+ useEffect(() => {
+  const controller = new AbortController();
+  let pending = false;
+  async function load() {
+   if (pending || document.hidden) return;
+   pending = true;
+   try {
+    const data = await read<{matches: ScheduledMatchView[]}>('?upcoming=1', {signal: controller.signal});
+    if (!controller.signal.aborted) {
+     setNow(Date.now());
+     setMatches(data.matches);
+    }
+   } catch {}
+   finally {pending = false}
+  }
+  void load();
+  const timer = setInterval(load, 30000);
+  document.addEventListener('visibilitychange', load);
+  window.addEventListener('pharaoh-banners-changed', load);
+  return () => {
+   controller.abort();
+   clearInterval(timer);
+   document.removeEventListener('visibilitychange', load);
+   window.removeEventListener('pharaoh-banners-changed', load);
+  };
+ }, []);
+ const hasMatches = matches.length > 0;
+ useEffect(() => {
+  if (!hasMatches) return;
+  const timer = setInterval(() => setNow(Date.now()), 1000);
+  return () => clearInterval(timer);
+ }, [hasMatches]);
+ const upcoming = matches.filter(match => match.startAt > now);
+ if (!upcoming.length) return null;
+ const relative = new Intl.RelativeTimeFormat(locales[language], {numeric: 'always'});
+ return <section className="scheduled-spotlight" aria-labelledby="upcoming-matches-heading">
+  <div className="scheduled-spotlight-heading">
+   <h2 id="upcoming-matches-heading"><CalendarDays size={20} aria-hidden="true"/>{t('الماتشات المنتظرة')}</h2>
+   <a className="text-action" href={schedulePage('/scheduled-match')}>{t('تقويم الماتشات')}</a>
+  </div>
+  {upcoming.map(match => {
+   const seconds = Math.ceil((match.startAt - now) / 1000);
+   return <article className="scheduled-spotlight-card" key={match.id}>
+    {match.banner?.image && <div className="scheduled-spotlight-art">
+     <img src={siteAsset('/api/banners/image?id=' + match.banner.image)} alt=""/>
+    </div>}
+    <div className="scheduled-spotlight-content">
+     <div className="scheduled-spotlight-meta">
+      <span>{t(scheduledModes[match.mode])} · <bdi>{matchPace(match, t)}</bdi></span>
+      <time dateTime={new Date(match.startAt).toISOString()}>{dateLabel(match.startAt, language)}</time>
+     </div>
+     <h3>{match.title}</h3>
+     <ScheduledRoster match={match}/>
+     <div className="scheduled-spotlight-actions">
+      <span className="scheduled-countdown">
+       <Clock3 size={16} aria-hidden="true"/>
+       {seconds >= 86400 ? relative.format(Math.floor(seconds / 86400), 'day')
+        : <>{t('متبقي')} <bdi dir="ltr">{countdownLabel(seconds)}</bdi></>}
+      </span>
+      <a className="gold-btn" href={schedulePage(scheduledHref(match.id))}>{t('تفاصيل الماتش')}</a>
+     </div>
+    </div>
+   </article>;
+  })}
+ </section>;
 }
 
 export function ScheduledLiveStrip() {
@@ -170,15 +267,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
 
  const countdown = match && now ? Math.max(0, Math.ceil((match.startAt - now) / 1000)) : 0;
  const finish = match?.result?.startsWith('white-win') ? 'فوز الأبيض' : match?.result?.startsWith('black-win') ? 'فوز الأسود' : 'تعادل';
- return <main className="scheduled-page" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
-  <header className="scheduled-page-header">
-   <a className="scheduled-back ghost-btn" href={id ? '/scheduled-match' : '/'}>
-    {language === 'ar' ? <ArrowRight size={17} aria-hidden="true"/> : <ArrowLeft size={17} aria-hidden="true"/>}
-    {t('رجوع')}
-   </a>
-   <a href="/" className="scheduled-page-brand" aria-label={t('الصفحة الرئيسية')}><img src="/icons/tut-icon-192.png" width={36} height={36} alt=""/>PharChess</a>
-   <LanguagePicker compact/>
-  </header>
+ return <>
   {error && <p className="error" role="alert">{t(error)}</p>}
   {match ? <article className="platform-panel scheduled-card">
    {match.banner?.image && <img className="scheduled-cover" src={'/api/banners/image?id=' + match.banner.image} alt=""/>}
@@ -188,10 +277,8 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
     <span><Clock3 size={16} aria-hidden="true"/> {t(scheduledModes[match.mode])} · <bdi>{matchPace(match, t)}</bdi></span>
     <span><CalendarDays size={16} aria-hidden="true"/> <time dateTime={new Date(match.startAt).toISOString()}>{now ? dateLabel(match.startAt, language) : new Intl.DateTimeFormat(locales[language], {dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(match.startAt) + ' UTC'}</time>{!!now && <small>{t('بتوقيت جهازك')}</small>}</span>
    </div>
-   {match.status === 'upcoming' && countdown > 0 && <p>{t('متبقي')} <bdi>{Math.floor(countdown / 3600)}:{String(Math.floor(countdown / 60) % 60).padStart(2, '0')}:{String(countdown % 60).padStart(2, '0')}</bdi></p>}
-   <ul className="scheduled-roster">{match.players.map((player, index) => <li key={player.pid}>
-    <small>{t(scheduledRoles[match.mode][index])}</small><bdi>{player.name}</bdi>
-   </li>)}</ul>
+   {match.status === 'upcoming' && countdown > 0 && <p>{t('متبقي')} <bdi dir="ltr">{countdownLabel(countdown)}</bdi></p>}
+   <ScheduledRoster match={match}/>
    {match.status === 'waiting' && <div className="scheduled-readiness">
     <label htmlFor="scheduled-readiness">{t('اللاعبون الجاهزون')} <bdi>{match.checked}/{match.players.length}</bdi></label>
     <progress id="scheduled-readiness" value={match.checked} max={match.players.length}/>
@@ -208,7 +295,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
    {shareLink && <input className="scheduled-share-link" aria-label={t('رابط الماتش')} dir="ltr" value={shareLink} readOnly onFocus={event => event.currentTarget.select()}/>}
   </article> : !id ? <MatchCalendar matches={matches} unavailable={!!error}/> : !error && <p role="status">{t('جاري التحميل…')}</p>}
   {signIn && <AccountPanel user={null} onClose={() => setSignIn(false)} onSave={() => setSignIn(false)}/>}
- </main>;
+ </>;
 }
 
 function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | null; unavailable: boolean}) {

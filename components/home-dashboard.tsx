@@ -1,5 +1,6 @@
 'use client';
 import {HomeBannerSlot} from './home-banner';
+import {UpcomingScheduledMatches} from './scheduled-matches';
 import {NewsContent} from './news-content';
 import {newsImages as parseNewsImages,loadPlatformNews,type NewsImage} from '../lib/news';
 import {Cpu,SlidersHorizontal,Newspaper,Trophy,LayoutGrid,Zap,CalendarDays} from 'lucide-react';
@@ -22,6 +23,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
    <button className="gold-btn" onClick={onPlay}><Zap size={16}/>{t('العب دلوقتي')}</button>
  </div>;
  return <section className="home-dashboard">
+   <UpcomingScheduledMatches/>
    <HomeBannerSlot/>
    {signedIn?<HomeOverview signedIn welcome={welcome} onFriends={onFriends} onChallenge={onChallenge} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
      <section className="dashboard-stats-section">{welcome}<p>{t('سجّل دخولك عشان تشوف إحصائياتك وأصدقاءك الأونلاين')}</p></section>

@@ -5871,6 +5871,14 @@
     "en": "Temple stone",
     "fr": "Pierre du temple"
   },
+  "حجر بركاني ونحاس": {
+    "en": "Volcanic Stone & Copper",
+    "fr": "Pierre volcanique et cuivre"
+  },
+  "رخام الملوك": {
+    "en": "Royal Marble",
+    "fr": "Marbre royal"
+  },
   "رقعة الأوبرا": {
     "en": "Opera Game",
     "fr": "Partie de l’opéra"
@@ -7570,6 +7578,14 @@
   "الماتش القادم": {
     "en": "Next match",
     "fr": "Prochain match"
+  },
+  "بدون تقييم": {
+    "en": "Unrated",
+    "fr": "Non classé"
+  },
+  "الماتشات المنتظرة": {
+    "en": "Upcoming matches",
+    "fr": "Matchs à venir"
   },
   "تفاصيل الماتش": {
     "en": "Match details",
