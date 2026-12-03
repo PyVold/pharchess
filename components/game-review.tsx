@@ -18,7 +18,7 @@ type Api={review?:GameReview|null;id?:string;lease?:string;error?:string};
 async function api(body:unknown){const r=await fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const d=await r.json() as Api;if(!r.ok)throw new ReviewRequestError(d.error||'تعذر تحليل المباراة',r.status);return d}
 class ReviewRequestError extends Error{constructor(message:string,public status:number){super(message)}}
 const grades:MoveGrade[]=['brilliant','best','excellent','good','book','inaccuracy','mistake','blunder'];
-const gradeArabic:Record<MoveGrade,string>={book:'نقلة افتتاحية',brilliant:'نقلة عبقرية',best:'أفضل نقلة',excellent:'نقلة ممتازة',good:'نقلة جيدة',inaccuracy:'نقلة غير دقيقة',mistake:'خطأ',blunder:'خطأ فادح'};
+const gradeArabic:Record<MoveGrade,string>={book:'نقلة افتتاحية',brilliant:'نقلة عبقرية',best:'أفضل نقلة',excellent:'نقلة ممتازة',good:'نقلة جيدة',inaccuracy:'نقلة غير دقيقة',mistake:'خطأ',blunder:'بلاندر'};
 export function ReviewOptions({settings,onChange,disabled=false}:{settings:ReviewSettings;onChange:(settings:ReviewSettings)=>void;disabled?:boolean}){
  const {t}=useI18n();
  return <div className="review-options">
