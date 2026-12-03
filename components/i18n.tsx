@@ -4,12 +4,21 @@ import messages from './translations.json';
 export type Language='ar'|'en'|'fr';
 type Translator=(text:string)=>string;
 const dictionary:Record<string,{en:string;fr:string}>=messages;
+// The installed web app's service worker can read this preference while the UI is closed.
+let languageWrite=Promise.resolve();
+function storeNotificationLanguage(language:Language){
+ languageWrite=languageWrite.then(async()=>{
+  if (!window.caches)return;
+  const cache=await window.caches.open('pharchess-preferences-v1');
+  await cache.put('/notification-language',new Response(language));
+ }).catch(()=>{});
+}
 const LanguageContext=createContext<{language:Language;setLanguage:(l:Language)=>void;t:Translator}>({language:'ar',setLanguage:()=>{},t:s=>s});
 export function LanguageProvider({children}:{children:ReactNode}){
  const [language,setLanguage]=useState<Language>('ar');
- useEffect(()=>{try{const saved=localStorage.getItem('pharaoh-language');if(saved==='ar'||saved==='en'||saved==='fr')setLanguage(saved)}catch{}},[]);
+ useEffect(()=>{let chosen:Language='ar';try{const saved=localStorage.getItem('pharaoh-language');if(saved==='ar'||saved==='en'||saved==='fr'){chosen=saved;setLanguage(saved)}}catch{}storeNotificationLanguage(chosen)},[]);
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=language==='ar'?'شطرنج الفراعنة':language==='en'?'Pharaoh Chess':'Échecs des Pharaons'},[language]);
- function change(l:Language){setLanguage(l);try{localStorage.setItem('pharaoh-language',l)}catch{}}
+ function change(l:Language){setLanguage(l);try{localStorage.setItem('pharaoh-language',l)}catch{}storeNotificationLanguage(l)}
  const t:Translator=useCallback(text=>language==='ar'?text:dictionary[text]?.[language]??text,[language]);
  return <LanguageContext.Provider value={{language,setLanguage:change,t}}>{children}</LanguageContext.Provider>
 }

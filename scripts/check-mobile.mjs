@@ -50,3 +50,28 @@ renderAppUpdate('release');assert.equal(reloads,1);
 renderAppUpdate('release');assert.equal(reloads,1);
 renderAppUpdate('next-release');assert.equal(reloads,2);
 console.log('Passed: silent refresh, live and loading guards, offline deferral, and one reload per release');
+
+// Stored notifications and the service worker agree on language, without translating user content.
+const noticeSource=ts.transpileModule(fs.readFileSync('lib/notification-copy.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const copyExports={};vm.runInNewContext(noticeSource,{exports:copyExports});
+const {notificationCopy,withPushLocales}=copyExports;
+const fixture={title:'عندك ماتش مجدول',body:'تحدي المؤسسين',url:'/scheduled-match?id=abc',tag:'scheduled-match:abc'};
+assert.equal(notificationCopy(fixture,'en').title,'You have a scheduled match');
+assert.equal(notificationCopy(fixture,'fr').title,'Vous avez un match programmé');
+assert.equal(notificationCopy(fixture,'ar').title,fixture.title);
+assert.equal(notificationCopy(fixture,'fr').body,fixture.body,'organizer title stays as authored');
+const messageCopy={title:'Osama',body:'أهلًا',url:'/?section=messages',tag:'message-user'};
+assert.equal(withPushLocales(messageCopy),messageCopy,'message preview stays as sent');
+const admin={...fixture,tag:'admin-abc'};assert.equal(withPushLocales(admin),admin,'custom campaign text stays as written');
+const friend={title:'PharChess · أسامة',body:'أسامة أرسل لك طلب صداقة',url:'/?section=friends',tag:'friend-id'};
+assert.equal(notificationCopy(friend,'en').body,'أسامة sent you a friend request.');
+const time={title:'الوقت قرب يخلص · تحدي مع Yasssoooo',body:'الحق العب في تحدي مع Yasssoooo · متبقي حوالي 5 دقيقة',tag:'game-123-time',url:'/?room=123'};
+assert.match(notificationCopy(time,'en').body,/5 min left/);
+const tour={title:'Pharaoh Chess · البطولة بدأت — Tournament started',body:'بطولة مصر',tag:'tournament-abc',url:'/?tournament=abc'};
+assert.equal(notificationCopy(tour,'fr').title,'Pharaoh Chess · Le tournoi a commencé');
+for(const [lang,title] of [['fr','Vous avez un match programmé'],['ar','عندك ماتش مجدول'],['en','You have a scheduled match']]){
+ await (await caches.open('pharchess-preferences-v1')).put('/notification-language',new Response(lang));
+ const promises=[];handlers.push({data:{json:()=>withPushLocales(fixture)},waitUntil(p){promises.push(p)}});await Promise.all(promises);
+ assert.equal(notification.title,title);assert.equal(notification.options.lang,lang);assert.equal(notification.options.body,fixture.body);assert.equal(notification.options.data.url,fixture.url);
+}
+console.log('Passed: notifications in Arabic, French and English; entered names and user/organizer text preserved');
