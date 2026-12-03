@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 import assert from 'node:assert/strict';
-let refs=[];
-const react={useRef(value){const ref={current:value};refs.push(ref);return ref},useState(value){return [value,()=>{}]},useEffect(){},useId(){return 'board-test'}};
+let refs=[],hooks=null,hookIndex=0;
+function hook(create){if(!hooks)return create();const index=hookIndex++;return hooks[index]??(hooks[index]=create())}
+const react={useRef(value){const ref=hook(()=>({current:value}));refs.push(ref);return ref},useState(value){const slot=hook(()=>[value]);return [slot[0],next=>{slot[0]=typeof next==='function'?next(slot[0]):next}]},useEffect(){},useId(){return 'board-test'}};
 const jsx=(type,props)=>({type,props});
 const code=ts.transpileModule(fs.readFileSync('components/chess-board.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;
 const exports={};vm.runInNewContext(code,{exports,require(name){if(name==='react')return react;if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};if(name==='./i18n')return {useI18n:()=>({t:s=>s})};if(name==='./chess-types')return {labels:{n:'knight'},colorName:()=> 'white'};return {Piece(){}}},setTimeout:fn=>fn(),window:{}});
@@ -24,3 +25,34 @@ function run(flipped=false){
  dropped=null;source.props.onPointerDown(event('g1'));tree.props.onPointerMove(event('f3'));tree.props.onPointerCancel();tree.props.onPointerUp(event('f3'));assert.equal(dropped,null,'cancelled gesture must not move');
 }
 run();run(true);console.log('Passed: mobile tap, implicit touch capture transfer, drag premove in both orientations, pointer cancellation, last-move source and destination');
+
+function cancelledDragDoesNotReplay(pointerType,from,flipped){
+ hooks=[];let captured=false,drops=0;
+ const props={game:{id:'match',round:1,board:[{square:'f3',type:'n',color:'w'},{square:'b1',type:'n',color:'w'}],joined:true,turn:'b',history:['Nf3'],last:{from:'g1',to:'f3'}},color:'w',selected:null,flipped,onSquare:()=>{},onDrop:()=>drops++};
+ const render=()=>{hookIndex=0;refs=[];return exports.Board(props)};
+ const rect={left:0,top:0,width:800,height:800};
+ const point=(sq,dx=0)=>({clientX:('abcdefgh'.indexOf(sq[0])*(flipped?-1:1)+(flipped?7:0))*100+50+dx,clientY:((flipped?Number(sq[1])-1:8-Number(sq[1])))*100+50,pointerId:1,pointerType,button:0,preventDefault(){},stopPropagation(){}});
+ const square=(tree,sq)=>tree.props.children[0].find(s=>s.props['data-square']===sq);
+ const moving=(tree,sq)=>square(tree,sq).props.children.props.children[0].props.className==='piece-moving';
+ let tree=render();
+ tree.props.ref.current={getBoundingClientRect:()=>rect,setPointerCapture(){captured=true},hasPointerCapture:()=>captured,releasePointerCapture(){captured=false}};
+ assert(moving(tree,'f3'),'a fresh move still animates');
+ square(tree,from).props.onPointerDown(point(from));
+ tree.props.onPointerMove(point(from,12));
+ tree=render();
+ assert(square(tree,from).props.className.includes('drag-source'),'the piece really entered drag state');
+ tree.props.onPointerUp(point(from));
+ tree=render();
+ assert.equal(drops,0,'dropping on the starting square is not a move');
+ assert(!moving(tree,'f3'),'returning a lifted piece to its square must not replay the previous move');
+ assert(square(tree,'f3').props.className.includes(' last'),'last-move square remains highlighted');
+ props.game={...props.game,board:[...props.game.board,{square:'e5',type:'p',color:'b'}],history:['Nf3','e5'],last:{from:'e7',to:'e5'}};
+ assert(moving(render(),'e5'),'a genuinely new move still animates');
+ props.game={...props.game,round:2,board:[{square:'f3',type:'n',color:'w'}],history:['Nf3'],last:{from:'g1',to:'f3'}};
+ assert(moving(render(),'f3'),'a new round does not inherit suppression');
+ hooks=null;
+}
+cancelledDragDoesNotReplay('mouse','b1',false);
+cancelledDragDoesNotReplay('mouse','f3',false);
+cancelledDragDoesNotReplay('touch','f3',true);
+console.log('Passed: returning mouse or touch drag to its source never replays the prior move; new moves and rounds still animate.');
