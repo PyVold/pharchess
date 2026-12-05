@@ -1,7 +1,7 @@
 import {env} from 'cloudflare:workers';
 import {getPlayerUser} from '../../player-auth';
 import {response,limited} from '../../../lib/community';
-import {assembleReview,defaultReviewSettings,parseReviewGame,reviewDay,reviewDepths,reviewEngines,reviewVersion,type PositionReview} from '../../../lib/game-review';
+import {addMissesToSavedReview,assembleReview,defaultReviewSettings,maxReviewDepth,parseReviewGame,reviewDay,reviewDepths,reviewEngines,reviewVersion,type PositionReview} from '../../../lib/game-review';
 import {reviewLeaseMs} from '../../../lib/benefits';
 export const dynamic='force-dynamic';
 const leaseMs=reviewLeaseMs;
@@ -28,13 +28,13 @@ export async function POST(request:Request){
   const {mode,depth}:{mode?:unknown;depth?:unknown}=data.settings===undefined?defaultReviewSettings:(data.settings??{});
   if((mode!=='full'&&mode!=='quick')||!reviewDepths.some(value=>value===depth))throw Error('إعدادات التحليل غير صالحة');
   // Keep existing results addressable for the original Full/maximum search.
-  const settings=mode===defaultReviewSettings.mode&&depth===defaultReviewSettings.depth?undefined:{mode,depth};
+  const settings=mode==='full'&&depth===maxReviewDepth?undefined:{mode,depth};
   const canonical=JSON.stringify({initial:game.initial,moves:game.moves.map(m=>m.from+m.to+(m.promotion||'')),headers:Object.entries(game.headers).filter(([name])=>name!=='PharChessTermination').sort(([a],[b])=>a.localeCompare(b)),version:reviewVersion,settings});
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical)),key=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''),id=uid+':'+key;
   const row=await db.prepare('SELECT * FROM game_reviews WHERE id=? AND user_id=?').bind(id,uid).first<ReviewRow>();
-  if(data.action==='lookup')return response({review:row?.result?JSON.parse(row.result):null});
+  if(data.action==='lookup')return response({review:row?.result?addMissesToSavedReview(JSON.parse(row.result)):null});
   if(data.action==='start'){
-   if(row?.result)return response({review:JSON.parse(row.result)});
+   if(row?.result)return response({review:addMissesToSavedReview(JSON.parse(row.result))});
    if(row&&row.created>now-leaseMs)return response({error:'تحليل نفس المباراة شغال بالفعل. استنى لما يخلص'},409);
    if(row)await db.prepare('DELETE FROM game_reviews WHERE id=? AND user_id=? AND result IS NULL AND created<=?').bind(id,uid,now-leaseMs).run();
    const lease=crypto.randomUUID();
@@ -43,13 +43,13 @@ export async function POST(request:Request){
    ).bind(id,uid,key,reviewDay(now),now,lease).first<{id:string}>();
    if(!claimed){
     const existing=await db.prepare('SELECT result FROM game_reviews WHERE id=? AND user_id=?').bind(id,uid).first<{result:string|null}>();
-    if(existing?.result)return response({review:JSON.parse(existing.result)});
+    if(existing?.result)return response({review:addMissesToSavedReview(JSON.parse(existing.result))});
     return response({error:'تحليل نفس المباراة شغال بالفعل. استنى لما يخلص'},409);
    }
    return response({id,lease});
   }
   if(data.action==='complete'){
-   if(row?.result)return response({review:JSON.parse(row.result)});
+   if(row?.result)return response({review:addMissesToSavedReview(JSON.parse(row.result))});
    if(!row||row.lease!==data.lease||row.created<=now-leaseMs)throw Error('جلسة التحليل انتهت. حاول تاني');
    const supplied=data.review;if(!supplied||supplied.version!==reviewVersion||!Array.isArray(supplied.moves)||supplied.moves.length!==game.moves.length)throw Error('التحليل غير مكتمل');
    const rawPositions=[supplied.initial,...supplied.moves.map((m:{after:PositionReview})=>m.after)];

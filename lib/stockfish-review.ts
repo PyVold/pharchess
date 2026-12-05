@@ -1,10 +1,12 @@
-import {assembleReview,bookMove,classifyMove,parseReviewGame,sacrifice,defaultReviewSettings,reviewEngines,type PositionReview,type ReviewDepth,type ReviewEngineMode} from './game-review';
+import type {Move} from 'chess.js';
+import {assembleReview,bookMove,classifyMove,parseReviewGame,sacrifice,defaultReviewSettings,maxReviewDepth,reviewEngines,type PositionReview,type ReviewDepth,type ReviewEngineMode} from './game-review';
 export function parseEngineInfo(line:string,turn:'w'|'b'):PositionReview|null{
  if(!line.startsWith('info ')||/\b(?:lowerbound|upperbound)\b/.test(line))return null;
  const depth=line.match(/\bdepth (\d+)/),score=line.match(/\bscore (cp|mate) (-?\d+)/),pv=line.match(/\bpv (.+)/);if(!depth||!score)return null;
  const value=Number(score[2]),sign=turn==='w'?1:-1,mate=score[1]==='mate'?value*sign:null;
  return {depth:Number(depth[1]),mate,score:mate===null?value*sign:(mate===0?-sign:Math.sign(mate))*(100000-Math.abs(mate)*100),best:pv?.[1].split(' ')[0]||null,pv:pv?.[1].split(' ').slice(0,12)||[]};
 }
+const moveTimes:Record<ReviewDepth,number>={7:60,12:200,16:450,20:900,24:900};
 export class ReviewEngine{
  private worker:Worker;private receive:((line:string)=>void)|null=null;private fail:((error:Error)=>void)|null=null;
  constructor(private mode:ReviewEngineMode=defaultReviewSettings.mode){this.worker=new Worker(mode==='quick'?'/engines/stockfish-19-lite-single.js':'/engines/stockfish-full-worker.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
@@ -42,10 +44,16 @@ export class ReviewEngine{
   }
   return summary;
  }
+ async analyzeTrial(move:Move,depth:ReviewDepth){
+  const moveTime=depth===maxReviewDepth?2000:moveTimes[depth];
+  const before=await this.search(move.before,depth,moveTime);
+  const after=await this.search(move.after,depth,moveTime);
+  return assembleReview([move],[before,after]).moves[0];
+ }
  async analyze(pgn:string,onProgress:(done:number,total:number)=>void,depth:ReviewDepth=defaultReviewSettings.depth){
   const {moves,fens}=parseReviewGame(pgn),positions:PositionReview[]=[];
-  const maxDeepPositions=depth===defaultReviewSettings.depth?Math.min(24,fens.length):0;
-  const moveTime={7:60,12:200,16:450,20:900,24:900}[depth];
+  const maxDeepPositions=depth===maxReviewDepth?Math.min(24,fens.length):0;
+  const moveTime=moveTimes[depth];
   const total=fens.length+maxDeepPositions;
   this.worker.postMessage('ucinewgame');
   for(const fen of fens){
@@ -56,9 +64,9 @@ export class ReviewEngine{
   // At maximum depth, revisit sacrifices and the largest evaluation losses.
   const candidates=maxDeepPositions?moves.flatMap((move,i)=>{
    if(bookMove(moves,i+1))return [];
-   const {grade,loss}=classifyMove(move,positions[i],positions[i+1],false);
+   const {grade,loss}=classifyMove(move,positions[i],positions[i+1],false,positions[i-1]);
    const isSacrifice=sacrifice(move);
-   return isSacrifice||grade==='blunder'||grade==='mistake'?[{i,isSacrifice,loss}]:[];
+   return isSacrifice||grade==='blunder'||grade==='mistake'||grade==='miss'?[{i,isSacrifice,loss}]:[];
   }).sort((a,b)=>Number(b.isSacrifice)-Number(a.isSacrifice)||b.loss-a.loss):[];
   const deepPositions=new Set<number>();
   for(const {i} of candidates){

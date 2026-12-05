@@ -25,7 +25,7 @@ import {MatchResult} from '../components/match-result';
 import {appRoute,parseAppRoute,hasActiveSeat,type Section} from '../lib/app-navigation';
 import {moveHaptic,isNewMove} from '../lib/move-haptics';
 import {MoveAudio,soundForMove,soundForGameEnd,type MoveSound} from '../lib/move-audio';
-import {boardPalette,boardThemes,readPreferences,normalizePreferences} from '../lib/preferences';
+import {boardPalette,boardThemes,memberBoardTheme,readPreferences,normalizePreferences} from '../lib/preferences';
 import {PlatformNotice} from '../components/platform-notice';
 import {LiveGames} from '../components/live-games';
 import {Tournaments,TournamentNotice} from '../components/tournaments';
@@ -128,9 +128,10 @@ export default function Home({initialRoom='',onLiveMatchChange}:{initialRoom?:st
   (preferredSet&&benefits?.available.includes(preferredSet)?preferredSet:null)||
   (benefits?.available.includes(defaults.pieceStyle)?defaults.pieceStyle:benefits?.available[0])||
   (account?preferences.pieceStyle:defaults.pieceStyle);
- const activeTheme=benefits&&!benefits.availableBoards.includes(preferences.theme)
+ const preferredTheme=preferences.themeChosen?preferences.theme:account?memberBoardTheme:defaults.theme;
+ const activeTheme=benefits&&!benefits.availableBoards.includes(preferredTheme)
   ?boardThemes.find(theme=>benefits.availableBoards.includes(theme.id))?.id??defaults.theme
-  :preferences.theme;
+  :preferredTheme;
  function selectSet(id:SetId){
   if(account){setPreferences(current=>({...current,pieceStyle:id}));return}
   setVisitorSet(id);

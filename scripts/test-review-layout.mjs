@@ -16,7 +16,7 @@ for(const width of [215,360,900]) {
 const fullHD=layout.reviewColumnSize({width:1200,height:1080,top:90,bottom:0,chrome:110,rail:28}),large=layout.reviewColumnSize({width:1800,height:1440,top:90,bottom:0,chrome:110,rail:28});assert(fullHD.width>850,'full-HD review takes the available screen height');assert(large.width>1200,'large desktop grows beyond old board cap');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),preferences=load('lib/preferences.ts'),appearance=load('lib/review-appearance.ts',{'./preferences':preferences}),review=load('lib/game-review.ts');
 const component=load('components/game-review.tsx',{'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
- '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
+ '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/review-explanation':load('lib/review-explanation.ts'),'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
 });
 const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;
 for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');const fixed=html.indexOf('review-board-fixed'),nearBoard=html.indexOf('review-near-board');
@@ -36,7 +36,8 @@ const picker=renderImport(true,false);
 assert.match(picker,/type="file"/);
 assert.match(picker,/<option value="full" selected="">Stockfish 19 Full<\/option>/);
 assert.match(picker,/<option value="quick">Stockfish 19 Lite<\/option>/);
-assert.match(picker,/<option value="24" selected="">24 · أقصى عمق<\/option>/);
+assert.match(picker,/<option value="16" selected="">16<\/option>/);
+assert.match(picker,/<option value="24">24 · أقصى عمق<\/option>/);
 assert(picker.includes('تحليل مجاني بلا حدود'));
 assert(renderImport(false,false).includes('التحليل مجاني وبلا حدود لكل الأعضاء المسجّلين.'));
 assert.doesNotMatch(renderImport(false,false),/type="file"/);

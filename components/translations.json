@@ -5199,6 +5199,14 @@
     "en": "Excellent",
     "fr": "Excellent"
   },
+  "فرصة ضايعة": {
+    "en": "Miss",
+    "fr": "Occasion manquée"
+  },
+  "النقلة فوّتت فرصة للوصول لوضع كسبان حسب المحرك.": {
+    "en": "The engine found a winning opportunity that this move missed.",
+    "fr": "Le moteur a trouvé une occasion de prendre l’avantage décisif que ce coup a manquée."
+  },
   "بلاندر": {
     "en": "Blunder",
     "fr": "Gaffe"
@@ -5226,6 +5234,94 @@
   "النقلة ضيعت جزء من أفضلية الوضع. شوف البديل المقترح.": {
     "en": "This move lost value from the position. Explore the suggested alternative.",
     "fr": "Ce coup a dégradé la position. Explorez la variante proposée."
+  },
+  "جاري تحليل النقلة التجريبية…": {
+    "en": "Analyzing your trial move…",
+    "fr": "Analyse du coup essayé…"
+  },
+  "تعذر تحليل النقلة التجريبية.": {
+    "en": "The trial move could not be analyzed.",
+    "fr": "Impossible d’analyser le coup essayé."
+  },
+  "اختار نقلة عشان تشوف شرحها.": {
+    "en": "Select a move to see its explanation.",
+    "fr": "Sélectionnez un coup pour voir son explication."
+  },
+  "النقلة أنهت المباراة بكش مات.": {
+    "en": "This move ended the game with checkmate.",
+    "fr": "Ce coup a terminé la partie par un échec et mat."
+  },
+  "النقلة جزء من افتتاح معروف.": {
+    "en": "This move is part of a known opening.",
+    "fr": "Ce coup fait partie d’une ouverture connue."
+  },
+  "النقلة سمحت للخصم بكش مات فورًا: {move}.": {
+    "en": "This move allowed immediate checkmate with {move}.",
+    "fr": "Ce coup a permis un mat immédiat avec {move}."
+  },
+  "بعد النقلة، المحرك وجد كش مات إجباري للخصم.": {
+    "en": "After this move, the engine found a forced mate for the opponent.",
+    "fr": "Après ce coup, le moteur a trouvé un mat forcé pour l’adversaire."
+  },
+  "كان فيه خط بيؤدي لكش مات إجباري قبل النقلة.": {
+    "en": "A forced checkmate was available before this move.",
+    "fr": "Un mat forcé était possible avant ce coup."
+  },
+  "بعد النقلة، المحرك وجد خط بيؤدي لكش مات إجباري لصالحك.": {
+    "en": "After this move, the engine found a forced mate in your favor.",
+    "fr": "Après ce coup, le moteur a trouvé un mat forcé en votre faveur."
+  },
+  "في خط المحرك، الخصم يقدر يرد بالأخذ {move}.": {
+    "en": "In the engine’s line, the opponent can respond by capturing with {move}.",
+    "fr": "Dans la variante du moteur, l’adversaire peut répondre par la prise {move}."
+  },
+  "التقييم نزل، والمحرك يقترح للخصم الرد {move}.": {
+    "en": "The evaluation dropped. The engine suggests {move} for the opponent.",
+    "fr": "L’évaluation a baissé. Le moteur suggère {move} à l’adversaire."
+  },
+  "تقييم وضعك نزل بعد النقلة.": {
+    "en": "The engine’s evaluation of your position dropped after this move.",
+    "fr": "L’évaluation de votre position par le moteur a baissé après ce coup."
+  },
+  "النقلة عرضت قطعة للتضحية وحافظت على قوة وضعك حسب المحرك.": {
+    "en": "This move offered a sacrifice and kept a strong position according to the engine.",
+    "fr": "Ce coup a proposé un sacrifice tout en gardant une position solide selon le moteur."
+  },
+  "النقلة رقّت بيدق.": {
+    "en": "This move promoted a pawn.",
+    "fr": "Ce coup a promu un pion."
+  },
+  "النقلة حرّكت الملك والقلعة بالتبييت.": {
+    "en": "This move castled, repositioning the king and rook.",
+    "fr": "Ce coup a déplacé le roi et la tour en roquant."
+  },
+  "النقلة أخذت قطعة من الخصم.": {
+    "en": "This move captured an opposing piece.",
+    "fr": "Ce coup a pris une pièce adverse."
+  },
+  "النقلة أجبرت الخصم يتعامل مع الكش.": {
+    "en": "This move gave check, forcing the opponent to respond.",
+    "fr": "Ce coup a mis le roi adverse en échec, forçant une réponse."
+  },
+  "المحرك فضّل النقلة دي في الوضع ده.": {
+    "en": "The engine preferred this move in this position.",
+    "fr": "Le moteur a préféré ce coup dans cette position."
+  },
+  "النقلة حافظت على تقييم قريب من أفضل اختيار للمحرك.": {
+    "en": "This move kept the evaluation close to the engine’s first choice.",
+    "fr": "Ce coup a conservé une évaluation proche de celle du premier choix du moteur."
+  },
+  "تقييم الأبيض قبل وبعد النقلة": {
+    "en": "White’s evaluation before and after",
+    "fr": "Évaluation des Blancs avant et après"
+  },
+  "خط أفضل بديل": {
+    "en": "Best alternative line",
+    "fr": "Meilleure variante"
+  },
+  "رد الخصم": {
+    "en": "Opponent’s reply",
+    "fr": "Réponse de l’adversaire"
   },
   "ارجع للنقلة الملعوبة": {
     "en": "Show played move",

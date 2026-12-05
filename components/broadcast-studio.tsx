@@ -32,7 +32,7 @@ export function BroadcastStage({frame}:{frame:Frame}){
  const palette=boardPalette(frame.boardTheme);
  const {t}=useI18n(),[synced,setSynced]=useState(0);useEffect(()=>setSynced(performance.now()),[frame]);
  const ending=(g:Game)=>!g.result?t(g.spectatorDelayed?'بث متأخر':'المباراة شغالة'):g.result.startsWith('white-win')?t('فوز الأبيض'):g.result.startsWith('black-win')?t('فوز الأسود'):g.result==='cancelled'?t('تم إغلاق الغرفة'):t('تعادل');
- return <section className={'broadcast-stage'+(frame.boards===4?' broadcast-multi':!frame.ranks.length?' broadcast-single':'')} translate="no" data-piece-style={frame.pieceStyle} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties} aria-label={t('معاينة البث')}>
+ return <section className={'broadcast-stage'+(frame.boards===4?' broadcast-multi':!frame.ranks.length?' broadcast-single':'')} translate="no" data-piece-style={frame.pieceStyle} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties} aria-label={t('معاينة البث')}>
   <header className="broadcast-brand"><img src="/icons/tut-icon-192.png" alt="" width={46} height={46}/><div><b dir="ltr">PharChess</b><span>{frame.title}</span></div><span className="broadcast-watermark" dir="ltr">PharChess.com</span></header>
   <div className="broadcast-content"><div className="broadcast-games">{frame.games.map(g=><article className="broadcast-game" key={g.id}>
    <div className="broadcast-player"><span><Piece type="k" color={frame.flipped?'w':'b'}/><b>{g.names[frame.flipped?'w':'b']} <BotBadge computer={g.computers?.[frame.flipped?'w':'b']}/></b></span><ChessClock clock={g.clock} color={frame.flipped?'w':'b'} syncedAt={synced} onExpire={()=>{}}/></div>

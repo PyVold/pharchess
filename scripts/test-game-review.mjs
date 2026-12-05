@@ -18,9 +18,33 @@ assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-20),false).
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-70),false).grade,'inaccuracy');
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-150),false).grade,'mistake');
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-400),false).grade,'blunder');
+const missedTactic=review.classifyMove(first,position(300,'d2d4'),position(10),false,position(0));
+assert.equal(missedTactic.grade,'miss');
+assert.equal(review.classifyMove(first,position(300,'d2d4'),position(10),false,position(285)).grade,'blunder','squandering a pre-existing advantage is not a new missed opportunity');
+assert.equal(review.classifyMove(first,{...position(99900,'d2d4'),mate:1},position(60),false).grade,'miss');
+assert.equal(review.classifyMove(first,position(300,'d2d4'),{...position(-99900),mate:-1},false).grade,'blunder','allowing forced mate takes precedence');
+assert.equal(review.defaultReviewSettings.depth,16);
 const blackGame=new Chess();blackGame.move('e4');const blackMove=blackGame.move('e5');assert.equal(review.classifyMove(blackMove,position(-20,'c7c5'),position(400),false).grade,'blunder','black score perspective');
 const sacGame=new Chess('6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1'),sac=sacGame.move('Qd8+');assert.equal(review.sacrifice(sac),false,'checking alone is not brilliant');
 const hanging=new Chess('6k1/5ppp/8/4p3/8/8/5PPP/3Q2K1 w - - 0 1'),sacrifice=hanging.move('Qd4');assert(review.sacrifice(sacrifice),'queen offered to pawn');assert.equal(review.classifyMove(sacrifice,position(0,'d1d4'),position(0),false).grade,'brilliant');assert.notEqual(review.classifyMove(sacrifice,position(0,'d1d4',4),position(0,null,4),false).grade,'brilliant','shallow search never brilliant');
+const explanations={};vm.runInNewContext(compile('lib/review-explanation.ts'),{exports:explanations,require});
+const mateTrap=new Chess();
+for(const san of ['f3','e5'])mateTrap.move(san);
+const mistake=mateTrap.move('g4');
+const mateReply=explanations.reviewLine(mistake.after,['d8h4','a1a8']);
+assert.deepEqual(Array.from(mateReply,move=>move.san),['Qh4#'],'a variation stops at the first illegal move');
+assert.equal(explanations.reviewMoveExplanation(mistake,{grade:'blunder',before:position(0),after:{...position(-99900),mate:-1}},mateReply[0]).san,'Qh4#');
+assert.equal(explanations.reviewScoreText({...position(-100000),mate:0}),'−M0');
+const alternative=explanations.reviewLine(mistake.before,['g2g3','b8c6']);
+assert.deepEqual(Array.from(alternative,move=>move.san),['g3','Nc6'],'the best alternative starts before the played move');
+const captureGame=new Chess();
+for(const san of ['e4','d5'])captureGame.move(san);
+const pawnLeft=captureGame.move('Nf3');
+const [capture]=explanations.reviewLine(pawnLeft.after,['d5e4']);
+assert.equal(explanations.reviewMoveExplanation(pawnLeft,{grade:'mistake',before:position(50),after:position(-150)},capture).san,'dxe4');
+const translations=JSON.parse(fs.readFileSync('components/translations.json','utf8'));
+const immediateMate=explanations.reviewMoveExplanation(mistake,{grade:'blunder',before:position(0),after:{...position(-99900),mate:-1}},mateReply[0]);
+for(const locale of ['en','fr'])assert.match(translations[immediateMate.message][locale],/\{move\}/);
 const opening=new Chess();for(const m of ['e4','e5','Nf3','Nc6','Bb5'])opening.move(m);assert(review.bookMove(opening.history({verbose:true}),5));opening.move('a5');assert(!review.bookMove(opening.history({verbose:true}),6));
 assert.equal(stockfish.parseEngineInfo('info depth 15 score cp 123 pv e7e5 g1f3','b').score,-123);assert.equal(stockfish.parseEngineInfo('info depth 15 score mate 2 pv a1a8','b').mate,-2);assert.equal(stockfish.parseEngineInfo('info depth 12 score cp 50 lowerbound pv a1a2','w'),null);
 assert.equal(review.reviewDay(Date.parse('2026-11-01T22:59:59Z')),'2026-11-01');assert.equal(review.reviewDay(Date.parse('2026-11-01T23:00:00Z')),'2026-11-02');
@@ -82,6 +106,21 @@ assert.equal((await call('complete',{settings:lite12,lease:liteClaim.lease,revie
 assert.equal((await call('lookup',{settings:lite12})).review.engine,'Stockfish 19 Lite');
 assert.equal((await call('lookup',{settings:full12})).review,null);
 assert.equal((await call('lookup',{settings:lite24})).review,null);
+const full24={mode:'full',depth:24};
+const maxClaim=await call('start',{settings:full24});
+assert.equal(maxClaim.status,200,'depth 24 keeps a separate cache from the new default');
+const tactics=review.parseReviewGame('1. f3 e5 2. g4 Nf6 *');
+const tacticalPositions=[position(0),position(0),position(0),{...position(-99900,'d8h4'),mate:-1},position(-50)];
+const freshTactics=review.assembleReview(tactics.moves,tacticalPositions);
+assert.equal(freshTactics.moves[3].grade,'miss');
+assert.equal(freshTactics.moves[3].bestSan,'Qh4#');
+const cachedReview={...complete,moves:[
+ {...complete.moves[0],grade:'best'},
+ {...complete.moves[1],grade:'blunder',before:position(-300,'c7c5'),after:position(0)},
+ ...complete.moves.slice(2)
+]};
+sql.prepare('UPDATE game_reviews SET result=? WHERE id=?').run(JSON.stringify(cachedReview),claim.id);
+assert.equal((await call('lookup')).review.moves[1].grade,'miss','cached reviews recover missed opportunities from saved engine evaluations');
 assert.equal((await call('start',{settings:{mode:'full',depth:999}})).status,400);
 uid='b';assert.equal((await call('lookup')).review,null,'saved reviews are isolated by user');
 uid='a';sql.prepare('UPDATE game_reviews SET created=? WHERE result IS NULL').run(Date.now()-16*60000);
@@ -129,7 +168,7 @@ try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok'
  };
  const engine=new stockfish.ReviewEngine();
  await engine.ready();
- const result=await engine.analyze('[SetUp "1"]\n[FEN "6k1/5ppp/8/4p3/8/8/5PPP/3Q2K1 w - - 0 1"]\n\n1. Qd4 *',(done,total)=>progress.push(done/total));
+ const result=await engine.analyze('[SetUp "1"]\n[FEN "6k1/5ppp/8/4p3/8/8/5PPP/3Q2K1 w - - 0 1"]\n\n1. Qd4 *',(done,total)=>progress.push(done/total),review.maxReviewDepth);
  engine.terminate();
  assert.deepEqual(searches,['go depth 20 movetime 900','go depth 20 movetime 900','go depth 24 movetime 2000','go depth 24 movetime 2000'],'the review searches both sides of a potential sacrifice more deeply');
  assert.equal(result.moves[0].san,'Qd4');
@@ -144,5 +183,15 @@ try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok'
  assert.deepEqual(workerUrls,['/engines/stockfish-full-worker.js','/engines/stockfish-19-lite-single.js']);
  assert.deepEqual(searches,['go depth 12 movetime 200','go depth 12 movetime 200']);
  assert.equal(liteResult.engine,'Stockfish 19 Lite');
+ searches.length=0;
+ const trialEngine=new stockfish.ReviewEngine('quick');
+ await trialEngine.ready();
+ const trialReview=await trialEngine.analyzeTrial(mistake,12);
+ trialEngine.terminate();
+ assert.deepEqual(searches,['go depth 12 movetime 200','go depth 12 movetime 200']);
+ assert.equal(trialReview.san,'g4');
+ assert.equal(trialReview.after.mate,-1,'testing a move analyzes the new position');
+ assert.equal(trialReview.after.pv[0],'d8h4');
+
 }finally{child.stdin.end('quit\n');child.kill()}
 console.log('PASS: real Stockfish 19 WASM loads and evaluates normal, checkmate and stalemate positions, and runs the deeper review pass.');

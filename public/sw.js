@@ -1,4 +1,4 @@
-// Release:f7f1902d2b1aa0b1
+// Release:27b2d063a5fe2e96
 // Release:d3e654d9c6712119
 /* Static assets only. Live games, account data and auth always use the network. */
 const CACHE='pharaoh-mobile-royals-v2';

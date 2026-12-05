@@ -2,14 +2,15 @@ import {Chess,type Move} from 'chess.js';
 export const reviewVersion='stockfish19-v1';
 export const reviewEngines={full:'Stockfish 19 Full',quick:'Stockfish 19 Lite'} as const;
 export const reviewEngine=reviewEngines.full;
-export const reviewDepths=[7,12,16,20,24] as const;
+export const maxReviewDepth=24;
+export const reviewDepths=[7,12,16,20,maxReviewDepth] as const;
 export type ReviewDepth=typeof reviewDepths[number];
 export type ReviewEngineMode=keyof typeof reviewEngines;
 export type ReviewSettings={mode:ReviewEngineMode;depth:ReviewDepth};
-export const defaultReviewSettings:ReviewSettings={mode:'full',depth:24};
-export type MoveGrade='book'|'brilliant'|'best'|'excellent'|'good'|'inaccuracy'|'mistake'|'blunder';
-export const gradeSymbols:Record<MoveGrade,string>={book:'B',brilliant:'!!',best:'★',excellent:'!',good:'✓',inaccuracy:'?!',mistake:'?',blunder:'??'};
-export const gradeLabels:Record<MoveGrade,string>={book:'Book',brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder'};
+export const defaultReviewSettings:ReviewSettings={mode:'full',depth:16};
+export type MoveGrade='book'|'brilliant'|'best'|'excellent'|'good'|'inaccuracy'|'mistake'|'miss'|'blunder';
+export const gradeSymbols:Record<MoveGrade,string>={book:'B',brilliant:'!!',best:'★',excellent:'!',good:'✓',inaccuracy:'?!',mistake:'?',miss:'×',blunder:'??'};
+export const gradeLabels:Record<MoveGrade,string>={book:'Book',brilliant:'Brilliant',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',miss:'Miss',blunder:'Blunder'};
 export type PositionReview={score:number;mate:number|null;depth:number;best:string|null;pv:string[]};
 export type MoveReview={ply:number;san:string;from:string;to:string;color:'w'|'b';grade:MoveGrade;loss:number;accuracy:number;best:string|null;bestSan:string|null;before:PositionReview;after:PositionReview};
 export type GameReview={version:string;engine:string;moves:MoveReview[];initial:PositionReview;accuracy:{w:number;b:number}};
@@ -86,19 +87,34 @@ export function bookMove(moves:Move[],ply:number){return moves[0]?.before===new 
 const values:Record<string,number>={p:100,n:320,b:330,r:500,q:900,k:0};
 export function sacrifice(m:Move){if(m.piece==='k'||m.piece==='p'||m.promotion)return false;const c=new Chess(m.after);for(const capture of c.moves({verbose:true}).filter(x=>x.to===m.to&&x.captured)){const d=new Chess(m.after);d.move(capture);const recapture=d.moves({verbose:true}).some(x=>x.to===m.to&&x.captured);const loss=values[m.piece]-(recapture?values[capture.piece]:0)-(m.captured?values[m.captured]:0);if(loss>=180)return true}return false}
 const chance=(score:number)=>100/(1+Math.exp(-Math.max(-2000,Math.min(2000,score))/250));
-export function classifyMove(m:Move,before:PositionReview,after:PositionReview,isBook:boolean):{grade:MoveGrade;loss:number;accuracy:number}{
+function missedWin(color:'w'|'b',before:PositionReview,after:PositionReview,previous?:PositionReview){
+ const sign=color==='w'?1:-1;
+ if(!before.best||after.mate!==null||after.score*sign>100)return false;
+ return (before.mate??0)*sign>0
+  || before.score*sign>=250&&(!previous||previous.score*sign<=100);
+}
+export function addMissesToSavedReview(review:GameReview):GameReview{
+ const moves=review.moves.map((move,i)=>{
+  if((move.grade==='mistake'||move.grade==='blunder')&&missedWin(move.color,move.before,move.after,review.moves[i-2]?.after??(i===1?review.initial:undefined))){
+   return {...move,grade:'miss' as const};
+  }
+  return move;
+ });
+ return {...review,moves};
+}
+export function classifyMove(m:Move,before:PositionReview,after:PositionReview,isBook:boolean,previous?:PositionReview):{grade:MoveGrade;loss:number;accuracy:number}{
  const sign=m.color==='w'?1:-1,cpLoss=Math.max(0,(before.score-after.score)*sign),loss=Math.max(0,chance(before.score*sign)-chance(after.score*sign));
  const accuracy=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*loss)-3.1668));
  if(isBook)return {grade:'book',loss:cpLoss,accuracy};
  const uci=m.from+m.to+(m.promotion||''),best=before.best===uci;
  // Brilliant requires a sound non-pawn sacrifice, a real choice and sufficient search depth.
  const brilliant=best&&before.depth>=10&&after.depth>=10&&cpLoss<=25&&after.score*sign>=-50&&before.score*sign<500&&new Chess(m.before).moves().length>1&&sacrifice(m);
- const grade:MoveGrade=brilliant?'brilliant':best?'best':loss>=20||cpLoss>=300&&loss>=10?'blunder':loss>=10||cpLoss>=150&&loss>=5?'mistake':loss>=5||cpLoss>=80&&loss>=2?'inaccuracy':cpLoss<=25?'excellent':'good';
+ const grade:MoveGrade=brilliant?'brilliant':best?'best':missedWin(m.color,before,after,previous)?'miss':loss>=20||cpLoss>=300&&loss>=10?'blunder':loss>=10||cpLoss>=150&&loss>=5?'mistake':loss>=5||cpLoss>=80&&loss>=2?'inaccuracy':cpLoss<=25?'excellent':'good';
  return {grade,loss:cpLoss,accuracy};
 }
 export function assembleReview(moves:Move[],positions:PositionReview[]):GameReview{
  if(positions.length!==moves.length+1)throw Error('Incomplete review');
- const reviewed=moves.map((m,i)=>{const before=positions[i],after=positions[i+1];let bestSan:string|null=null;if(before.best)try{bestSan=new Chess(m.before).move({from:before.best.slice(0,2),to:before.best.slice(2,4),promotion:before.best[4]}).san}catch{}return {ply:i+1,san:m.san,from:m.from,to:m.to,color:m.color,...classifyMove(m,before,after,bookMove(moves,i+1)),best:before.best,bestSan,before,after}});
+ const reviewed=moves.map((m,i)=>{const before=positions[i],after=positions[i+1];let bestSan:string|null=null;if(before.best)try{bestSan=new Chess(m.before).move({from:before.best.slice(0,2),to:before.best.slice(2,4),promotion:before.best[4]}).san}catch{}return {ply:i+1,san:m.san,from:m.from,to:m.to,color:m.color,...classifyMove(m,before,after,bookMove(moves,i+1),positions[i-1]),best:before.best,bestSan,before,after}});
  const accuracy=(color:'w'|'b')=>{const selected=reviewed.filter(m=>m.color===color);return selected.length?Math.round(selected.reduce((n,m)=>n+m.accuracy,0)/selected.length):100};
  return {version:reviewVersion,engine:reviewEngine,initial:positions[0],moves:reviewed,accuracy:{w:accuracy('w'),b:accuracy('b')}};
 }
