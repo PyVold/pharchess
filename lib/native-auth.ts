@@ -11,7 +11,7 @@ async function readGrant(db:Database,key:string):Promise<NativeGrant|null>{
  if(!row)return null;
  const value=JSON.parse(row.value) as NativeGrant;
  if(value.expires<=Date.now())return null;
- if(!value.user||typeof value.user.userId!=='string'||typeof value.user.email!=='string'||!['google','chatgpt'].includes(value.user.provider))return null;
+ if(!value.user||typeof value.user.userId!=='string'||typeof value.user.email!=='string'||!['google','chatgpt','email'].includes(value.user.provider))return null;
  return value;
 }
 export async function nativePlayer(db:Database,token:string){

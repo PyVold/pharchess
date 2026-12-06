@@ -17,7 +17,8 @@ try{
  error={message:'invalid JWT'};assert.equal(await getPlayerUser(),null);error={status:503,message:'auth temporarily unavailable'};await assert.rejects(getPlayerUser(),/تعذر التحقق/);error=null;
  user.email_confirmed_at=null;assert.equal(await getPlayerUser(),null);user.email_confirmed_at='now';
  user.is_anonymous=true;assert.equal(await getPlayerUser(),null);user.is_anonymous=false;
- user.identities=[{provider:'email'}];assert.equal(await getPlayerUser(),null);
+ user.identities=[{provider:'email'}];assert.equal((await getPlayerUser()).provider,'email');assert.equal((await getPlayerUser()).userId,'supabase:123');
+ user.identities=[{provider:'phone'}];assert.equal(await getPlayerUser(),null);
  hosted={userId:'old-chatgpt-id',email:'owner@example.test',fullName:'Owner'};assert.equal((await getPlayerUser()).userId,'old-chatgpt-id');assert.equal((await getPlayerUser()).provider,'chatgpt');
  // Test the actual return-path validation without importing platform bindings.
  source=fs.readFileSync('lib/supabase-auth.ts','utf8');source=source.slice(source.indexOf('export const AUTH_ORIGIN'),source.indexOf('export async function authClient'));

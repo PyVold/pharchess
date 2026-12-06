@@ -12,7 +12,7 @@ export async function GET(request:Request){
  const {url,challenge,state}=value;
  if(url.origin!=='https://pharchess.com')return Response.redirect('https://pharchess.com'+url.pathname+url.search,302);
  const user=await getPlayerUser(),returnTo='/native-login'+url.search;
- if(!user)return page('<h2>تسجيل الدخول لتطبيق أندرويد</h2><p>اختار حسابك، وبعدها ارجع لتطبيق PharChess.</p>'+['google','chatgpt'].map(provider=>'<a href="/api/auth/entry?provider='+provider+'&amp;return_to='+encodeURIComponent(returnTo)+'">'+(provider==='google'?'Google':'ChatGPT')+'</a>').join(''));
+ if(!user)return page('<h2>تسجيل الدخول لتطبيق أندرويد</h2><p>اختار حسابك، وبعدها ارجع لتطبيق PharChess.</p><a href="/email-account?return_to='+encodeURIComponent(returnTo)+'">Sign in with email / الدخول بالإيميل</a>'+['google','chatgpt'].map(provider=>'<a href="/api/auth/entry?provider='+provider+'&amp;return_to='+encodeURIComponent(returnTo)+'">'+(provider==='google'?'Google':'ChatGPT')+'</a>').join(''));
  const csrf=nativeRandom(),jar=await cookies();jar.set(cookieName,csrf,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:600});
  return page('<h2>ربط حسابك بالتطبيق</h2><p>المتابعة بحساب '+escape(user.fullName||user.displayName||'Player')+'</p><form method="post" action="/native-login?challenge='+challenge+'&amp;state='+state+'"><input type="hidden" name="csrf" value="'+csrf+'"><button>متابعة والرجوع للتطبيق</button></form><p>اضغط المتابعة لو أنت اللي بدأت تسجيل الدخول من تطبيق PharChess.</p>');
 }
