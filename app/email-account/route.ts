@@ -36,7 +36,7 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, char => ({
 }[char]!));
 const headers = {
  'Cache-Control': 'private, no-store',
- 'Referrer-Policy': 'no-referrer',
+ 'Referrer-Policy': 'same-origin',
  'X-Content-Type-Options': 'nosniff',
  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
 };
