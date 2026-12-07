@@ -2,6 +2,7 @@
 import {createContext,useEffect,useRef,useState} from 'react';
 import {useI18n} from './i18n';
 import {Piece} from './chess-pieces';
+import {RoyalAppearanceShortcut} from './royal-appearance';
 import {pieceSets,type BenefitView,type SetId} from '../lib/benefit-catalog';
 import type {ReviewThemeId} from '../lib/review-appearance';
 
@@ -32,7 +33,7 @@ export function useBenefits(signedIn:boolean){
  return {data:loaded?.signedIn===signedIn?loaded.data:null,error,setData:(data:BenefitView)=>{controller.current?.abort();setLoaded({signedIn,data});setError('')}};
 }
 
-export function PieceAccessPicker({selected,data,error,signedIn,onSelect,onSaved}:{selected:SetId;data:BenefitView|null;error:string;signedIn:boolean;onSelect:(id:SetId)=>void;onSaved:(data:BenefitView)=>void}){
+export function PieceAccessPicker({selected,data,error,signedIn,onSelect,onSaved,onRoyalAppearance}:{selected:SetId;data:BenefitView|null;error:string;signedIn:boolean;onSelect:(id:SetId)=>void;onSaved:(data:BenefitView)=>void;onRoyalAppearance?:()=>void}){
  const {t}=useI18n(),[saveError,setSaveError]=useState(''),[busy,setBusy]=useState(false);
  async function select(id:SetId){
   if(!signedIn){onSelect(id);return}
@@ -50,10 +51,10 @@ export function PieceAccessPicker({selected,data,error,signedIn,onSelect,onSaved
   {signedIn&&data&&<p>{t('العضوية')}: {t(data.tier.name)} · {t('تحليل مجاني بلا حدود')}</p>}
   {data&&<div className="piece-style-options">{pieceSets.map(set=>{
    const available=data.available.includes(set.id),rule=data.policy.sets[set.id];
-   return <button key={set.id} disabled={busy||!available} aria-pressed={selected===set.id} onClick={()=>void select(set.id)}>
+   return <div className="piece-access-item" key={set.id}><button type="button" disabled={busy||!available} aria-pressed={selected===set.id} onClick={()=>void select(set.id)}>
     <span className="piece-style-preview" data-piece-style={set.id}><Piece type="k" color="w"/><Piece type="q" color="b"/><Piece type="n" color="w"/></span>
     {t(set.label)}{!available&&<small>{t(rule.mode==='members'?'حسب العضوية':rule.mode==='disabled'?'غير متاح حاليا':'يفتح بجائزة أو منحة')}</small>}
-   </button>
+   </button>{set.id==='egyptian'&&available&&onRoyalAppearance&&<RoyalAppearanceShortcut onClick={onRoyalAppearance}/>}</div>
   })}</div>}
   {!data&&!error&&<p role="status">{t('جاري التحميل…')}</p>}{(saveError||error)&&<p role="alert">{t(saveError||error)}</p>}
  </section>

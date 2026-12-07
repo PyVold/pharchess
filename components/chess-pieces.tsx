@@ -1,7 +1,10 @@
 import {EgyptianRookPawn} from './egyptian-rook-pawn';
 import {DynasticPiece} from './dynastic-piece';
 import {ClassicPiece} from './classic-piece';
-import {useId} from 'react';
+import {createContext,useContext,useId} from 'react';
+import {defaultRoyalAppearance,type RoyalAppearance} from '../lib/preferences';
+export const RoyalAppearanceContext=createContext<RoyalAppearance>(defaultRoyalAppearance);
+
 // Render the approved 3D sculptures with individual silhouette clips.
 const royalOutlines:Record<string,string>={
  k:'M35 469 L42 422 L45 415 L40 374 Q42 362 58 348 L31 313 L54 237 Q66 192 94 177 L130 164 Q132 151 146 152 Q158 153 163 165 L200 177 Q227 188 237 231 L262 312 L230 348 Q246 361 249 375 L246 416 L253 426 L257 469 Q147 482 35 469Z',
@@ -12,11 +15,14 @@ const royalOutlines:Record<string,string>={
  p:'M1308 470 L1314 424 L1328 416 Q1317 395 1330 376 L1344 350 Q1310 354 1298 325 Q1285 290 1299 259 Q1310 223 1341 222 Q1371 220 1391 242 Q1406 237 1422 244 Q1445 216 1470 223 Q1495 233 1497 264 Q1504 306 1490 334 Q1476 352 1454 346 L1468 374 Q1477 392 1470 415 L1482 424 L1489 470 Q1401 482 1308 470Z',
 };
 export function Pyramid(){return <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 39 24 6l20 33H4Z M24 6l-5 33 M13 24h22 M9 32h30" stroke="currentColor" strokeWidth="1.6"/><circle cx="37" cy="10" r="3" stroke="currentColor"/></svg>}
-export function Piece({type,color}:{type:string;color:string}){
+export function Piece({type,color,royalAppearance}:{type:string;color:string;royalAppearance?:RoyalAppearance}){
+ const inheritedRoyalAppearance=useContext(RoyalAppearanceContext),appearance=royalAppearance??inheritedRoyalAppearance;
+ const choice=type==='k'&&appearance.king==='ramesside'?'k-ramesses':type==='q'&&appearance.queen==='amarna'?'q-fit':null;
+ const choiceSrc=choice?'/pieces/royal-choices/'+(color==='b'?'b':'w')+choice+'.webp':null;
  const clipId=useId().replace(/:/g,'');
  const fill=color==='w'?'#fff4df':'#17242c',stroke=color==='w'?'#263b3d':'#e1e9df',gold=color==='w'?'#a87831':'#cfaa60',inlay=color==='w'?'#305c64':'#caa15c';
  const design=type==='k'?'q':type==='q'?'k':type;
- // All sets use Nefertiti for engine k (queen) and Tutankhamun for engine q (king).
+ // Preserve the original atlas mapping for players who keep the default appearance.
  const royalColumn=['k','q','n','r','b','p'].indexOf(design);
  const royalX=[25,302,538,780,1042,1283][royalColumn]??25;
  const royalTop=[145,140,143,167,140,213][royalColumn]??145;
@@ -24,7 +30,7 @@ export function Piece({type,color}:{type:string;color:string}){
  const royalHeight=480-royalTop;
  const royalWidth=[244,195,230,235,217,225][royalColumn]??244;
  const column=['p','n','b','r','q','k'].indexOf(design);
- return <span className={'piece piece-'+type} data-color={color} aria-hidden="true"><ClassicPiece type={type} color={color}/>{(['ramesside','amarna','theban','ottoman'] as const).map(set=><DynasticPiece key={set} set={set} type={type} color={color}/>)}{(type==='r'||type==='p')?<EgyptianRookPawn type={type} color={color}/>:<svg className="piece-egyptian" viewBox={`${royalX} ${royalTop+royalOffset} ${royalWidth} ${royalHeight}`} preserveAspectRatio="xMidYMid meet"><defs><clipPath id={clipId}><path d={royalOutlines[design]} transform={color==='b'?'translate(0 354)':undefined}/></clipPath></defs><image href="/pieces/egyptian-royals-v2.png" width="1536" height="1024" clipPath={`url(#${clipId})`}/></svg>}<span className="piece-sculpture" style={{backgroundPosition:`${column*20}% ${color==='w'?0:100}%`}}>{type==='p'&&<svg className="sculpted-foot" viewBox="0 0 20 24" fill={color==='w'?'#795a2b':'#d1af6c'} stroke="none"><path data-hieroglyph="D58" d="M4 1h7v13l6 3q3 2 1 5H1v-6h3Z"/></svg>}</span><svg className="piece-engraving" viewBox="0 0 60 68" fill={fill} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+ return <span className={'piece piece-'+type} data-color={color} aria-hidden="true"><ClassicPiece type={type} color={color}/>{(['ramesside','amarna','theban','ottoman'] as const).map(set=><DynasticPiece key={set} set={set} type={type} color={color}/>)}{(type==='r'||type==='p')?<EgyptianRookPawn type={type} color={color}/>:choiceSrc?<svg className="piece-egyptian piece-royal-choice" viewBox="0 0 160 228" aria-hidden="true"><image href={choiceSrc} x="0" y="0" width="160" height="220" preserveAspectRatio="xMidYMax meet"/></svg>:<svg className="piece-egyptian" viewBox={`${royalX} ${royalTop+royalOffset} ${royalWidth} ${royalHeight}`} preserveAspectRatio="xMidYMid meet"><defs><clipPath id={clipId}><path d={royalOutlines[design]} transform={color==='b'?'translate(0 354)':undefined}/></clipPath></defs><image href="/pieces/egyptian-royals-v2.png" width="1536" height="1024" clipPath={`url(#${clipId})`}/></svg>}<span className="piece-sculpture" style={{backgroundPosition:`${column*20}% ${color==='w'?0:100}%`}}>{type==='p'&&<svg className="sculpted-foot" viewBox="0 0 20 24" fill={color==='w'?'#795a2b':'#d1af6c'} stroke="none"><path data-hieroglyph="D58" d="M4 1h7v13l6 3q3 2 1 5H1v-6h3Z"/></svg>}</span><svg className="piece-engraving" viewBox="0 0 60 68" fill={fill} stroke={stroke} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
  {type==='p'&&<><path d="M22 25v-6c0-12 16-12 16 0v6Z"/><path d="M21 19h18l-2-8-7-5-7 5-2 8Z" fill={inlay}/><path d="M25 25v6h10v-6M24 31h12l4 19H20l4-19Z"/><path data-hieroglyph="D58" d="M26 32h6v9l5 2c2 1 3 2 2 4H24v-5h2V32Z" fill={inlay} stroke="none"/><path d="M25 23h2m7 0h2"/></>}
  {type==='r'&&<><path d="m12 49 5-35h12v35H12Zm19 0V14h12l5 35H31Z"/><path d="M14 14h33v-5H14v5ZM27 26h6v23h-6Z" fill={inlay}/><path d="M17 23h9m-10 7h10m-11 8h11m9-15h8m-8 7h9m-9 8h10" stroke={gold}/><path d="M30 9V3l8 3-8 3Z" fill={gold}/></>}
  {type==='n'&&<><path d="m18 49 1-15 8-7-14-4 6-9 7-5 1-6 6 6c14 1 17 13 14 24l-4 16H18Z"/><path d="M20 30h23l-3 18H22l-2-18Z" fill={inlay}/><path d="M24 35h16m-15 5h14m-13 5h11" stroke={gold}/><path d="m19 20 8 2m8-3h3"/><circle cx="35" cy="18" r="1.5" fill={stroke}/></>}

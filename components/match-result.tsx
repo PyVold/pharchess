@@ -7,8 +7,9 @@ import {DialogFrame} from './action-dialog';
 import {useI18n} from './i18n';
 import {ReviewEngine} from '../lib/stockfish-review';
 import {Piece} from './chess-pieces';
+import {RoyalAppearanceNudge} from './royal-appearance';
 import {colorName,type Game,type Seat,type Color} from './chess-types';
-export function MatchResult({game,seat,ratings,detail,busy,error,signedIn,onAction,onSignIn,onClose,reviewPgn,onReview,search:matchSearch}:{ratings?:Partial<Record<Color,PlayerRatingValue>>;search:MatchSearch;game:Game;seat:Seat;detail:string;busy:boolean;error:string;signedIn:boolean;onAction:(action:string)=>Promise<void>;onSignIn:()=>void;onClose:()=>void;reviewPgn:string;onReview:()=>void}){
+export function MatchResult({game,seat,ratings,detail,busy,error,signedIn,onAction,onSignIn,onClose,reviewPgn,onReview,onRoyalAppearance,search:matchSearch}:{ratings?:Partial<Record<Color,PlayerRatingValue>>;search:MatchSearch;game:Game;seat:Seat;detail:string;busy:boolean;error:string;signedIn:boolean;onAction:(action:string)=>Promise<void>;onSignIn:()=>void;onClose:()=>void;reviewPgn:string;onReview:()=>void;onRoyalAppearance?:()=>void}){
  const {t}=useI18n(),[localBusy,setSearchBusy]=useState(false),[localError,setSearchError]=useState('');
  const [summary,setSummary]=useState<Partial<Record<Color,number>>|null>(null);
  const [summaryFailed,setSummaryFailed]=useState(false);
@@ -37,6 +38,7 @@ export function MatchResult({game,seat,ratings,detail,busy,error,signedIn,onActi
  if(matchSearch.offer)return null;
  return <DialogFrame title={t('نتيجة المباراة')} description={detail} onCancel={()=>{if(!busy&&!searchBusy)onClose()}}>
  <div className="match-result-summary">{game.result==='cancelled'?<strong>{t('المباراة اتلغت بدون تغيير النقط')}</strong>:winner?<><span className={'result-color '+winner}><Piece type="k" color={winner}/></span><strong>{game.names[winner]}</strong><span>{t('الفائز')} · {t(colorName(winner))}</span></>:<><strong>{t('انتهت المباراة بالتعادل')}</strong><span>{game.names.w} · {game.names.b}</span></>}</div>
+ {onRoyalAppearance&&game.result!=='cancelled'&&game.history.length>0&&<RoyalAppearanceNudge onTry={onRoyalAppearance}/>}
  {game.clock&&game.clock.initialMs>0&&game.clock.initialMs<86400000&&<div className="result-ratings">{(['w','b'] as const).map(c=><div key={c}><span>{game.names[c]} <BotBadge computer={game.computers?.[c]}/></span>{ratings?.[c]?<PlayerRating value={ratings[c]!} finished/>:game.rated?<span role="status">{t('جاري تحديث التقييم')}</span>:<span>{t('غير مصنّفة · بدون تغيير تقييم')}</span>}</div>)}</div>}
  {game.seriesScore&&<p className='match-series-score' dir='ltr'><bdi>{game.names.w}</bdi><strong>{game.seriesScore.w} – {game.seriesScore.b}</strong><bdi>{game.names.b}</bdi></p>}
  {reviewPgn&&<div className="match-quick-review">

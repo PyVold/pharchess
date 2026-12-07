@@ -15,8 +15,14 @@ export const boardThemes=[
  {id:'terracotta',label:'طوبي وحجر',light:'#d1ccc4',dark:'#a86743'},
 ] as const;
 export type BoardTheme=typeof boardThemes[number]['id'];
-export type Preferences={pieceStyle:SetId;theme:BoardTheme;themeChosen:boolean;coordinates:boolean;hints:boolean;sound:boolean;haptics:boolean;soundChoiceVersion:1;cinematics:boolean;contrast:boolean;keepAwake:boolean};
-export const defaults:Preferences={pieceStyle:'sculpted',theme:'royal',themeChosen:false,coordinates:true,hints:true,sound:true,haptics:true,soundChoiceVersion:1,cinematics:true,contrast:true,keepAwake:true};
+export type RoyalAppearance={king:'original'|'ramesside';queen:'original'|'amarna'};
+export const defaultRoyalAppearance:RoyalAppearance={king:'original',queen:'original'};
+export function normalizeRoyalAppearance(value:unknown):RoyalAppearance{
+ const a=value&&typeof value==='object'?value as Record<string,unknown>:{};
+ return {king:a.king==='ramesside'?'ramesside':'original',queen:a.queen==='amarna'?'amarna':'original'};
+}
+export type Preferences={pieceStyle:SetId;royalAppearance:RoyalAppearance;theme:BoardTheme;themeChosen:boolean;coordinates:boolean;hints:boolean;sound:boolean;haptics:boolean;soundChoiceVersion:1;cinematics:boolean;contrast:boolean;keepAwake:boolean};
+export const defaults:Preferences={pieceStyle:'sculpted',royalAppearance:defaultRoyalAppearance,theme:'royal',themeChosen:false,coordinates:true,hints:true,sound:true,haptics:true,soundChoiceVersion:1,cinematics:true,contrast:true,keepAwake:true};
 export const memberBoardTheme:BoardTheme='royal-marble';
 export const boardPalette=(id:unknown)=>boardThemes.find(t=>t.id===id)||boardThemes[0];
 export function normalizePreferences(value:unknown):Preferences{
@@ -24,7 +30,7 @@ export function normalizePreferences(value:unknown):Preferences{
  const theme=boardPalette(p.theme).id;
  // The old settings saved the default even when the board picker was never used.
  const themeChosen=theme===p.theme&&(p.themeChosen===true||(p.themeChosen===undefined&&theme!==defaults.theme));
- return {...defaults,pieceStyle:p.pieceStyle==='ottoman'?'ottoman':p.pieceStyle==='ramesside'?'ramesside':p.pieceStyle==='amarna'?'amarna':p.pieceStyle==='theban'?'theban':p.pieceStyle==='classic'?'classic':p.pieceStyle==='egyptian'?'egyptian':p.pieceStyle==='engraved'?'engraved':p.pieceStyle==='sculpted'?'sculpted':defaults.pieceStyle,theme,themeChosen,coordinates:typeof p.coordinates==='boolean'?p.coordinates:defaults.coordinates,hints:typeof p.hints==='boolean'?p.hints:defaults.hints,cinematics:typeof p.cinematics==='boolean'?p.cinematics:defaults.cinematics,contrast:typeof p.contrast==='boolean'?p.contrast:defaults.contrast,keepAwake:typeof p.keepAwake==='boolean'?p.keepAwake:defaults.keepAwake,
+ return {...defaults,royalAppearance:normalizeRoyalAppearance(p.royalAppearance),pieceStyle:p.pieceStyle==='ottoman'?'ottoman':p.pieceStyle==='ramesside'?'ramesside':p.pieceStyle==='amarna'?'amarna':p.pieceStyle==='theban'?'theban':p.pieceStyle==='classic'?'classic':p.pieceStyle==='egyptian'?'egyptian':p.pieceStyle==='engraved'?'engraved':p.pieceStyle==='sculpted'?'sculpted':defaults.pieceStyle,theme,themeChosen,coordinates:typeof p.coordinates==='boolean'?p.coordinates:defaults.coordinates,hints:typeof p.hints==='boolean'?p.hints:defaults.hints,cinematics:typeof p.cinematics==='boolean'?p.cinematics:defaults.cinematics,contrast:typeof p.contrast==='boolean'?p.contrast:defaults.contrast,keepAwake:typeof p.keepAwake==='boolean'?p.keepAwake:defaults.keepAwake,
  haptics:typeof p.haptics==='boolean'?p.haptics:defaults.haptics,
  // Older versions saved sound:false even when the player never chose to mute.
  sound:p.soundChoiceVersion===1&&typeof p.sound==='boolean'?p.sound:true};

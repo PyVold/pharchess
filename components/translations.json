@@ -1485,7 +1485,7 @@
   },
   "وزير": {
     "en": "Queen",
-    "fr": "Reine"
+    "fr": "Dame"
   },
   "ملكة": {
     "en": "Queen",
@@ -7694,5 +7694,57 @@
   "اليوم": {
     "en": "Today",
     "fr": "Aujourd’hui"
+  },
+  "غيّر شكل الملك والوزير": {
+    "en": "Customize King and Queen",
+    "fr": "Personnaliser le roi et la dame"
+  },
+  "ملوك مصر: شكل الملك والوزير": {
+    "en": "Kings of Egypt: King and Queen",
+    "fr": "Rois d’Égypte : roi et dame"
+  },
+  "الأشكال دي بتبان على رقعتك إنت بس، ومش بتغيّر حركة القطع.": {
+    "en": "These designs only change your board. The pieces still move the same way.",
+    "fr": "Ces apparences ne changent que votre échiquier. Les pièces gardent les mêmes déplacements."
+  },
+  "الشكل الحالي": {
+    "en": "Current design",
+    "fr": "Apparence actuelle"
+  },
+  "تاج الرعامسة": {
+    "en": "Ramesside crown",
+    "fr": "Couronne ramesside"
+  },
+  "طراز العمارنة": {
+    "en": "Amarna court",
+    "fr": "Cour d’Amarna"
+  },
+  "رجّع الشكل الأصلي": {
+    "en": "Reset to original",
+    "fr": "Rétablir les apparences d’origine"
+  },
+  "جديد: اختار شكل ملكك ووزيرك": {
+    "en": "New: choose your King and Queen designs",
+    "fr": "Nouveau : choisissez l’apparence de votre roi et de votre dame"
+  },
+  "جرّب الأشكال": {
+    "en": "Try the designs",
+    "fr": "Essayer les apparences"
+  },
+  "تاج الرعامسة · مربع واحد في أي اتجاه": {
+    "en": "Ramesside crown · One square in any direction",
+    "fr": "Couronne ramesside · Une case dans toutes les directions"
+  },
+  "طراز العمارنة · مستقيم وقطري لأي مسافة": {
+    "en": "Amarna court · Any distance in a straight line or diagonally",
+    "fr": "Cour d’Amarna · À toute distance en ligne droite ou en diagonale"
+  },
+  "تم": {
+    "en": "Done",
+    "fr": "Terminé"
+  },
+  "الوزير (اختيار الشكل)": {
+    "en": "Wazir (Queen)",
+    "fr": "Dame"
   }
 }

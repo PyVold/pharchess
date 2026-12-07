@@ -32,7 +32,7 @@ console.log('PASS: all 64 full-motion movie/poster routes, both colors, four out
 // Render actual pieces to check the shared character mapping, including the clip.
 const classic={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/classic-piece.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:classic,require:name=>({jsx,jsxs:jsx})});
 const rookPawn={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/egyptian-rook-pawn.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:rookPawn,require:name=>name==='react'?{useId:()=> 'swap-test'}:{jsx,jsxs:jsx}});
-const pieces={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/chess-pieces.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:pieces,require(name){if(name==='./egyptian-rook-pawn')return rookPawn;if(name==='./dynastic-piece')return {DynasticPiece:'dynasty-piece'};if(name==='./classic-piece')return classic;if(name==='react')return {useId:()=> 'piece-test'};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};throw Error(name)}});
+const pieces={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/chess-pieces.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports:pieces,require(name){if(name==='./egyptian-rook-pawn')return rookPawn;if(name==='./dynastic-piece')return {DynasticPiece:'dynasty-piece'};if(name==='./classic-piece')return classic;if(name==='../lib/preferences')return {defaultRoyalAppearance:{king:'original',queen:'original'}};if(name==='react')return {useId:()=> 'piece-test',createContext:value=>value,useContext:value=>value};if(name==='react/jsx-runtime')return {jsx,jsxs:jsx};throw Error(name)}});
 for(const color of ['w','b']){
  const king=pieces.Piece({type:'k',color}),queen=pieces.Piece({type:'q',color});
  assert.equal(king.props.className,'piece piece-k');assert.equal(queen.props.className,'piece piece-q');
@@ -43,6 +43,13 @@ for(const color of ['w','b']){
  const queenClip=queenArt.props.children[0].props.children.props.children.props.d;
  assert(kingClip.startsWith('M310 '));assert(queenClip.startsWith('M35 '));
  assert.equal(find(king,'piece-sculpture').props.style.backgroundPosition,`80% ${color==='w'?0:100}%`);
+ for(const [type,asset] of [['k','k-ramesses'],['q','q-fit']]){
+  const portrait=pieces.Piece({type,color,royalAppearance:{king:'ramesside',queen:'amarna'}});
+  const art=find(portrait,'piece-egyptian piece-royal-choice');
+  assert.equal(art.props.children.props.href,'/pieces/royal-choices/'+color+asset+'.webp');
+  assert(fs.existsSync('public'+art.props.children.props.href));
+  assert.equal(find(portrait,'piece-sculpture').props.style.backgroundPosition,find(type==='k'?king:queen,'piece-sculpture').props.style.backgroundPosition,'other themes keep their own art');
+ }
  assert.equal(find(queen,'piece-sculpture').props.style.backgroundPosition,`100% ${color==='w'?0:100}%`);
 }
 console.log('PASS: Nefertiti king and Tutankhamun queen across both colors, correct sprite crop/clip and legacy sculptures.');
@@ -55,7 +62,11 @@ let latest=false;const updated=mount({scene:{key:'timer',kind:'vizier',duration:
 const short=mount({scene:{key:'short',kind:'vizier',duration:100},onEnd(){}});short.effects[1].fn();assert.equal(short.timers[0].ms,600);
 console.log('PASS: authoritative deadlines, timer cleanup, callback changes and minimum remaining duration.');
 const names={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components/chess-types.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:names});assert.equal(names.labels.k,'ملكة');assert.equal(names.labels.q,'ملك');
-const guide=fs.readFileSync('app/home-client.tsx','utf8').split('{showGuide&&')[1];assert(guide);assert.equal((guide.match(/\['k',t\("الملكة"\),t\("نفرتيتي · مربع واحد في أي اتجاه"\)\]/g)||[]).length,3);assert.equal((guide.match(/\['q',t\("الملك"\),t\("توت عنخ آمون · مستقيم وقطري لأي مسافة"\)\]/g)||[]).length,3);assert(!guide.includes('وزير'));console.log('PASS: queen/king names and matching movement descriptions in all three piece guides.');
+const guide=fs.readFileSync('app/home-client.tsx','utf8').split('{showGuide&&')[1];assert(guide);
+assert.equal((guide.match(/\['k',t\("الملكة"\),t\("نفرتيتي · مربع واحد في أي اتجاه"\)\]/g)||[]).length,2);
+assert.equal((guide.match(/\['q',t\("الملك"\),t\("توت عنخ آمون · مستقيم وقطري لأي مسافة"\)\]/g)||[]).length,2);
+assert(guide.includes('egyptian:[[\'k\',t("الملك")')&&guide.includes('[\'q\',t("وزير"),t(preferences.royalAppearance.queen'));
+console.log('PASS: role labels and selected art in the Egyptian guide; legacy sets and sculptures unchanged.');
 
 for(const style of styles)for(const flags of [[true,false],[false,true]]){const {tree}=mount({scene:{key:'fallback',kind:'resign',color:'b',duration:5200},pieceStyle:style,onEnd(){}},{states:flags});assert.equal(find(tree,'royal-movie'),null);assert.equal(find(tree,'royal-scene-poster').props.src,`/cinematics/sets-v5/${style}/resign-b.jpg`)}
 const resumed=mount({scene:{key:'resumed-capture',kind:'vizier',color:'w',duration:1300},pieceStyle:'ottoman',onEnd(){}}),resumedVideo={currentTime:0,playbackRate:1,play:()=>Promise.resolve()};find(resumed.tree,'royal-movie').props.onCanPlay({currentTarget:resumedVideo});assert(Math.abs(resumedVideo.playbackRate-5.03125/1.3)<0.001);
