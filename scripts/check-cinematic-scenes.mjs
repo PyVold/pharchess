@@ -39,6 +39,12 @@ for(const color of ['w','b']){
  const kingArt=find(king,'piece-egyptian'),queenArt=find(queen,'piece-egyptian');
  assert(kingArt.props.viewBox.startsWith('302 '),'king uses Nefertiti silhouette');
  assert(queenArt.props.viewBox.startsWith('25 '),'queen uses Tutankhamun silhouette');
+ const preset={king:'ramesside',queen:'amarna',preset:'king-queen'};
+ const presetKing=pieces.Piece({type:'k',color,royalAppearance:preset});
+ const presetQueen=pieces.Piece({type:'q',color,royalAppearance:preset});
+ assert(find(presetKing,'piece-egyptian').props.viewBox.startsWith('25 '),'preset King is Tutankhamun');
+ assert(find(presetQueen,'piece-egyptian').props.viewBox.startsWith('302 '),'preset Queen is Nefertiti');
+ assert.equal(find(presetKing,'piece-sculpture').props.style.backgroundPosition,find(king,'piece-sculpture').props.style.backgroundPosition,'other themes stay unchanged');
  const kingClip=kingArt.props.children[0].props.children.props.children.props.d;
  const queenClip=queenArt.props.children[0].props.children.props.children.props.d;
  assert(kingClip.startsWith('M310 '));assert(queenClip.startsWith('M35 '));
@@ -67,7 +73,7 @@ const names={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('components
 const guide=fs.readFileSync('app/home-client.tsx','utf8').split('{showGuide&&')[1];assert(guide);
 assert.equal((guide.match(/\['k',t\("الملكة"\),t\("نفرتيتي · مربع واحد في أي اتجاه"\)\]/g)||[]).length,2);
 assert.equal((guide.match(/\['q',t\("الملك"\),t\("توت عنخ آمون · مستقيم وقطري لأي مسافة"\)\]/g)||[]).length,2);
-assert(guide.includes('egyptian:[[\'k\',t("الملك")')&&guide.includes('[\'q\',t("وزير"),t(preferences.royalAppearance.queen'));
+assert(guide.includes('egyptian:[[\'k\',t("الملك")')&&guide.includes('[\'q\',t("وزير"),t(preferences.royalAppearance.preset'));
 console.log('PASS: role labels and selected art in the Egyptian guide; legacy sets and sculptures unchanged.');
 
 for(const style of styles)for(const flags of [[true,false],[false,true]]){const {tree}=mount({scene:{key:'fallback',kind:'resign',color:'b',duration:5200},pieceStyle:style,onEnd(){}},{states:flags});assert.equal(find(tree,'royal-movie'),null);assert.equal(find(tree,'royal-scene-poster').props.src,`/cinematics/sets-v5/${style}/resign-b.jpg`)}

@@ -15,11 +15,11 @@ export const boardThemes=[
  {id:'terracotta',label:'طوبي وحجر',light:'#d1ccc4',dark:'#a86743'},
 ] as const;
 export type BoardTheme=typeof boardThemes[number]['id'];
-export type RoyalAppearance={king:'original'|'ramesside';queen:'original'|'amarna'};
+export type RoyalAppearance={king:'original'|'ramesside';queen:'original'|'amarna';preset?:'king-queen'};
 export const defaultRoyalAppearance:RoyalAppearance={king:'original',queen:'original'};
 export function normalizeRoyalAppearance(value:unknown):RoyalAppearance{
  const a=value&&typeof value==='object'?value as Record<string,unknown>:{};
- return {king:a.king==='ramesside'?'ramesside':'original',queen:a.queen==='amarna'?'amarna':'original'};
+ return {king:a.king==='ramesside'?'ramesside':'original',queen:a.queen==='amarna'?'amarna':'original',...(a.preset==='king-queen'?{preset:'king-queen' as const}:{})};
 }
 export type Preferences={pieceStyle:SetId;royalAppearance:RoyalAppearance;theme:BoardTheme;themeChosen:boolean;coordinates:boolean;hints:boolean;sound:boolean;haptics:boolean;soundChoiceVersion:1;cinematics:boolean;contrast:boolean;keepAwake:boolean};
 export const defaults:Preferences={pieceStyle:'sculpted',royalAppearance:defaultRoyalAppearance,theme:'royal',themeChosen:false,coordinates:true,hints:true,sound:true,haptics:true,soundChoiceVersion:1,cinematics:true,contrast:true,keepAwake:true};

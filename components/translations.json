@@ -7746,5 +7746,13 @@
   "الوزير (اختيار الشكل)": {
     "en": "Wazir (Queen)",
     "fr": "Dame"
+  },
+  "الملك والملكة": {
+    "en": "King & Queen",
+    "fr": "Roi et Dame"
+  },
+  "توت عنخ آمون ملك، ونفرتيتي ملكة": {
+    "en": "Tutankhamun as King, Nefertiti as Queen",
+    "fr": "Toutânkhamon comme roi, Néfertiti comme dame"
   }
 }

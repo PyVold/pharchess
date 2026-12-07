@@ -16,14 +16,20 @@ const queenChoices=[['original','الشكل الحالي'],['amarna','طراز �
 
 export function RoyalAppearanceDialog({value,onChange,onClose}:{value:RoyalAppearance;onChange:(next:RoyalAppearance)=>void;onClose:()=>void}){
  const {t,language}=useI18n();
+ const preset=value.preset==='king-queen';
+ const manual={...value,preset:undefined};
  const queenLabel=t(language==='ar'?'الوزير':'الوزير (اختيار الشكل)');
  return <DialogFrame title={t('ملوك مصر: شكل الملك والوزير')} description={t('الأشكال دي بتبان على رقعتك إنت بس، ومش بتغيّر حركة القطع.')} onCancel={onClose}>
   <div className="royal-appearance-options">
-   <fieldset><legend>{t('ملك')}</legend><div className="royal-option-grid">{kingChoices.map(([id,label])=><button type="button" key={id} onClick={()=>onChange({...value,king:id})} aria-pressed={value.king===id} className="royal-option">
-    <span className="royal-option-pair" data-piece-style="egyptian" dir="ltr" aria-hidden="true">{(['w','b'] as const).map(color=><span key={color}><Piece type="k" color={color} royalAppearance={{...value,king:id}}/></span>)}</span>{t(label)}
+   <button type="button" className="royal-option" data-royal-preset="king-queen" aria-pressed={preset} onClick={()=>onChange(preset?manual:{...value,preset:'king-queen'})}>
+    <span className="royal-option-pair" data-piece-style="egyptian" dir="ltr" aria-hidden="true">{(['w','b'] as const).map(color=><span key={color} style={{gridAutoFlow:'column',gridAutoColumns:'minmax(0,1fr)'}}>{(['k','q'] as const).map(type=><Piece key={type} type={type} color={color} royalAppearance={{...value,preset:'king-queen'}}/>)}</span>)}</span>
+    <strong>{t('الملك والملكة')}</strong><small>{t('توت عنخ آمون ملك، ونفرتيتي ملكة')}</small>
+   </button>
+   <fieldset><legend>{t('ملك')}</legend><div className="royal-option-grid">{kingChoices.map(([id,label])=><button type="button" key={id} onClick={()=>onChange({...manual,king:id})} aria-pressed={!preset&&value.king===id} className="royal-option">
+    <span className="royal-option-pair" data-piece-style="egyptian" dir="ltr" aria-hidden="true">{(['w','b'] as const).map(color=><span key={color}><Piece type="k" color={color} royalAppearance={{...manual,king:id}}/></span>)}</span>{t(label)}
    </button>)}</div></fieldset>
-   <fieldset><legend>{queenLabel}</legend><div className="royal-option-grid">{queenChoices.map(([id,label])=><button type="button" key={id} onClick={()=>onChange({...value,queen:id})} aria-pressed={value.queen===id} className="royal-option">
-    <span className="royal-option-pair" data-piece-style="egyptian" dir="ltr" aria-hidden="true">{(['w','b'] as const).map(color=><span key={color}><Piece type="q" color={color} royalAppearance={{...value,queen:id}}/></span>)}</span>{t(label)}
+   <fieldset><legend>{queenLabel}</legend><div className="royal-option-grid">{queenChoices.map(([id,label])=><button type="button" key={id} onClick={()=>onChange({...manual,queen:id})} aria-pressed={!preset&&value.queen===id} className="royal-option">
+    <span className="royal-option-pair" data-piece-style="egyptian" dir="ltr" aria-hidden="true">{(['w','b'] as const).map(color=><span key={color}><Piece type="q" color={color} royalAppearance={{...manual,queen:id}}/></span>)}</span>{t(label)}
    </button>)}</div></fieldset>
   </div>
   <div className="side-buttons royal-appearance-actions"><button type="button" className="ghost-btn" onClick={()=>onChange(defaultRoyalAppearance)}>{t('رجّع الشكل الأصلي')}</button><button type="button" className="gold-btn" onClick={onClose}>{t('تم')}</button></div>
