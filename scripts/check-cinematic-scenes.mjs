@@ -48,7 +48,7 @@ for(const color of ['w','b']){
   const art=find(portrait,'piece-egyptian piece-royal-choice');
   assert.equal(art.props.children.props.href,'/pieces/royal-choices/'+color+asset+'.webp');
   assert(fs.existsSync('public'+art.props.children.props.href));
-  assert.equal(art.props.children.props.transform,type==='k'?'translate(7.2 0) scale(.91 1)':undefined,'only the alternate king is narrowed, centered in its square');
+  assert.equal(art.props.children.props.transform,type==='k'?'translate(-9.6 0) scale(1.12 1)':undefined,'only the alternate king is widened, centered in its square');
   assert.equal(art.props.children.props.y,type==='k'?4:0,'only the alternate king baseline is aligned');
   assert.equal(find(portrait,'piece-sculpture').props.style.backgroundPosition,find(type==='k'?king:queen,'piece-sculpture').props.style.backgroundPosition,'other themes keep their own art');
  }
