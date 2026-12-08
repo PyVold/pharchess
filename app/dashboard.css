@@ -336,3 +336,64 @@ body:has(.platform-shell) { background: #070a11; }
     align-content: start;
   }
 }
+
+/* Give the desktop dashboard a readable scale without stretching its panels. */
+@media (min-width: 1440px) {
+  .section-home.home-cockpit-shell .home-dashboard {
+    width: 100%;
+    max-width: 1640px;
+    margin-inline: auto;
+    padding: 18px clamp(20px, 2vw, 36px);
+    gap: 18px;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard .dashboard-stats-section {
+    min-height: 76px;
+    padding: 10px 16px;
+    gap: 14px;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-rating {
+    padding: 6px 10px;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-rating small {
+    font-size: 11px;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-cockpit-grid {
+    gap: 18px;
+  }
+
+  .section-home.home-cockpit-shell :is(.dashboard-play-hub, .dashboard-play-hero, .dashboard-feed, .dashboard-mode-grid, .dashboard-action-grid) {
+    gap: 14px;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard :is(.quick-play, .dashboard-mode-card, .dashboard-feed > .dashboard-card) {
+    padding: 16px;
+    gap: 8px;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard :is(.quick-play h2, .dashboard-section-heading h2, .dashboard-feed h2) {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-mode-card h3 {
+    font-size: 17px;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard :is(.dashboard-mode-card p, .dashboard-feed-content, .dashboard-feed-content .small) {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard :is(.quick-controls button, .dashboard-mode-card .ghost-btn, .dashboard-action-card) {
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-news-compact .news-gallery img {
+    height: 64px;
+  }
+}
