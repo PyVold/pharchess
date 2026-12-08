@@ -20,7 +20,10 @@ export function LanguageProvider({children}:{children:ReactNode}){
  useEffect(()=>{let chosen=defaultLanguage;try{const saved=localStorage.getItem('pharaoh-language');if(saved==='ar'||saved==='en'||saved==='fr'){chosen=saved;setLanguage(saved)}}catch{}storeNotificationLanguage(chosen)},[]);
  useEffect(()=>{document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';document.title=language==='ar'?'شطرنج الفراعنة':language==='en'?'Pharaoh Chess':'Échecs des Pharaons'},[language]);
  function change(l:Language){setLanguage(l);try{localStorage.setItem('pharaoh-language',l)}catch{}storeNotificationLanguage(l)}
- const t:Translator=useCallback(text=>language==='ar'?text:dictionary[text]?.[language]??text,[language]);
+ const t:Translator=useCallback(text=>{
+  if(language==='ar')return text.replaceAll(/ديب\s*و\s*دمير/g,'دمب و دمبر');
+  return dictionary[text]?.[language]??text;
+ },[language]);
  return <LanguageContext.Provider value={{language,setLanguage:change,t}}>{children}</LanguageContext.Provider>
 }
 export const useI18n=()=>useContext(LanguageContext);
