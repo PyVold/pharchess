@@ -304,3 +304,35 @@ body:has(.platform-shell) { background: #070a11; }
   :root .platform-shell .top .language-options button { min-width: 34px; min-height: 40px; padding-inline: 4px; }
   :root .platform-shell.match-screen .board { box-shadow: none; }
 }
+
+/* Keep widescreen home panels sized to their content inside the viewport. */
+@media (min-width: 1024px) {
+  .section-home.home-cockpit-shell .home-dashboard,
+  .section-home.home-cockpit-shell .home-dashboard:has(> .notification-opt-in) {
+    grid-template-rows: max-content max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-cockpit-grid {
+    align-items: start;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-play-hub {
+    overflow: visible;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-feed {
+    grid-template-rows: auto auto;
+    align-content: start;
+  }
+
+  .section-home.home-cockpit-shell .dashboard-feed > .dashboard-card {
+    grid-template-rows: auto auto;
+  }
+
+  .section-home.home-cockpit-shell .home-dashboard .dashboard-mode-card {
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+  }
+}
