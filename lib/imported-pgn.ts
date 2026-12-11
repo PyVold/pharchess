@@ -17,13 +17,13 @@ function splitGames(source:string) {
   else if (!depth&&(completedResults.has(value)||value==='*')) {
    const end=token.index+value.length;
    games.push(source.slice(start,end).trim());
-   if (games.length>maxGames) throw Error('الملف فيه أكتر من ٥٠ مباراة');
+   if (games.length>maxGames) throw Error('الـPGN فيه أكتر من ٥٠ مباراة');
    start=end;
   }
  }
  const rest=source.slice(start).replace(/\{[^}]*\}|;[^\r\n]*|^%[^\r\n]*/gm,'').trim();
  if (rest) games.push(source.slice(start).trim());
- if (games.length>maxGames) throw Error('الملف فيه أكتر من ٥٠ مباراة');
+ if (games.length>maxGames) throw Error('الـPGN فيه أكتر من ٥٠ مباراة');
  return games;
 }
 

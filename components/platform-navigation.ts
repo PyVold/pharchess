@@ -16,7 +16,7 @@ export const secondaryNavigation = [
  ['classics','مباريات تاريخية',History],
  ['custom','تشكيلة خاصة',SlidersHorizontal],
  ['history','مبارياتك',History],
- ['import-game','حلّل مباراة من ملف PGN',FileUp],
+ ['import-game','حلّل مباراة من PGN',FileUp],
  ['ratings','التصنيف',Trophy],
  ['profile','بروفايلي',UserRound],
 ] as const;

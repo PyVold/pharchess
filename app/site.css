@@ -1566,6 +1566,12 @@ html:has(.match-screen){overscroll-behavior:none}
 .banner-image-input{display:grid;gap:6px}
 
 .pgn-import {max-width:760px;margin-inline:auto}
+.pgn-paste {display:grid;gap:.45rem;margin-block:1rem}
+.pgn-paste textarea {
+ width:100%;min-width:0;box-sizing:border-box;resize:vertical;padding:.7rem;
+ background:#0b101b;color:inherit;border:1px solid #c5a05980;border-radius:8px;
+ font:1rem/1.5 ui-monospace,monospace;
+}
 .pgn-import-actions {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
 .pgn-import > .pgn-import-actions {margin-block:1rem}
 .pgn-import-actions button {display:inline-flex;align-items:center;gap:.45rem}

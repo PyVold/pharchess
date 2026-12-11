@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState} from 'react';
-import {FileUp} from 'lucide-react';
+import {ClipboardPaste,FileUp} from 'lucide-react';
 import {importPgnByteLimit,importPgnGames} from '../lib/imported-pgn';
 import {defaultReviewSettings} from '../lib/game-review';
 import {GameReviewBoard,ReviewOptions} from './game-review';
@@ -11,6 +11,7 @@ type ImportedGames=ReturnType<typeof importPgnGames>;
 export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checking:boolean;onSignIn:()=>void}) {
  const {t}=useI18n();
  const [fileName,setFileName]=useState('');
+ const [pgnText,setPgnText]=useState('');
  const [games,setGames]=useState<ImportedGames>([]);
  const [selected,setSelected]=useState<number|null>(null);
  const [reviewing,setReviewing]=useState(false);
@@ -20,28 +21,30 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
  const [error,setError]=useState('');
  const game=selected===null?null:games[selected];
 
- async function openFile(file:File) {
-  setFileName(file.name);
+ async function importPgn(read:()=>string|Promise<string>,bytes:number,name='') {
+  if (busy) return;
+  setFileName(name);
   setError('');
   setGames([]);
   setSelected(null);
-  if (file.size>importPgnByteLimit) {
-   setError('اختار ملف PGN حجمه ٥١٢ كيلوبايت أو أقل');
+  if (bytes>importPgnByteLimit) {
+   setError('حجم الـPGN لازم يكون ٥١٢ كيلوبايت أو أقل');
    return;
   }
   setBusy(true);
   try {
-   const imported=importPgnGames(await file.text());
-   const count=imported.filter(Boolean).length;
-   if (!count) {
-    setError('الملف مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل');
+   const imported=importPgnGames(await read());
+   const firstGame=imported.findIndex(Boolean);
+   if (firstGame===-1) {
+    setError('الـPGN مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل');
     return;
    }
    setGames(imported);
-   setSelected(imported.findIndex(Boolean));
+   setSelected(firstGame);
+   if (!name) setPgnText('');
   } catch (e) {
-   setError(e instanceof Error&&e.message==='الملف فيه أكتر من ٥٠ مباراة'
-    ?e.message:'تعذر قراءة ملف PGN');
+   setError(e instanceof Error&&e.message==='الـPGN فيه أكتر من ٥٠ مباراة'
+    ?e.message:'تعذر قراءة الـPGN');
   } finally {
    setBusy(false);
   }
@@ -51,19 +54,29 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
 
  if (signedIn&&reviewing&&game) return <GameReviewBoard key={game.index} pgn={game.pgn} canShare={false} details={fileStatus} initialSettings={settings} startOnOpen onClose={()=>setReviewing(false)}/>;
  return <section className="platform-panel pgn-import">
-  <h1>{t('حلّل مباراة من ملف PGN')}</h1>
-  <p>{t('صدّر مباراة شطرنج عادي منتهية من موقعك أو تطبيقك بصيغة PGN، وارفعها هنا عشان تراجعها مع Stockfish.')}</p>
+  <h1>{t('حلّل مباراة من PGN')}</h1>
+  <p>{t('ارفع ملف PGN أو الصق محتواه عشان تحلّل مباراة شطرنج عادي منتهية مع Stockfish.')}</p>
   {signedIn?<>
    <p>{t('تحليل مجاني بلا حدود')}</p>
    <input ref={fileInput} type="file" hidden onChange={event=>{
     const file=event.currentTarget.files?.[0];
     event.currentTarget.value='';
-    if (file) void openFile(file);
+    if (file) void importPgn(()=>file.text(),file.size,file.name);
    }}/>
+   <label className="pgn-paste">
+    {t('الصق محتوى الـPGN')}
+    <textarea dir="ltr" rows={5} value={pgnText} disabled={busy} spellCheck={false} autoCorrect="off" autoCapitalize="off"
+     onChange={event=>setPgnText(event.currentTarget.value)}/>
+   </label>
    <ReviewOptions settings={settings} onChange={setSettings}/>
    <div className="pgn-import-actions">
     <button type="button" className="ghost-btn" disabled={busy} onClick={()=>fileInput.current?.click()}>
      <FileUp size={18} aria-hidden="true"/>{t('اختار ملف PGN')}
+    </button>
+    <button type="button" className="ghost-btn" disabled={busy||!pgnText.trim()} onClick={()=>{
+     void importPgn(()=>pgnText,new Blob([pgnText]).size);
+    }}>
+     <ClipboardPaste size={18} aria-hidden="true"/>{t('استورد النص')}
     </button>
     <button type="button" className="gold-btn" disabled={busy||!game} onClick={()=>setReviewing(true)}>
      {t('ابدأ التحليل')}
@@ -71,9 +84,9 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
    </div>
    <div role="status">
     {fileStatus}
-    {busy?<p>{t('جاري قراءة ملف PGN…')}</p>:game&&<p>{t('ملف PGN جاهز. اختار ماتش واضغط ابدأ التحليل.')}</p>}
+    {busy?<p>{t('جاري قراءة الـPGN…')}</p>:game&&<p>{t('الـPGN جاهز. اختار ماتش واضغط ابدأ التحليل.')}</p>}
    </div>
-   <p className="small">{t('لحد ٥٠ مباراة في الملف · ٥١٢ كيلوبايت')}</p>
+   <p className="small">{t('لحد ٥٠ مباراة · ٥١٢ كيلوبايت')}</p>
    {!!games.length&&<ul className="pgn-game-list">
     {games.map((entry,index)=><li key={entry?.index??index}>
      {entry?<button type="button" className="ghost-btn" aria-pressed={selected===index} onClick={()=>setSelected(index)}>

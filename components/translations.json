@@ -167,9 +167,9 @@
     "en": "Start analysis",
     "fr": "Lancer l’analyse"
   },
-  "ملف PGN جاهز. اختار ماتش واضغط ابدأ التحليل.": {
-    "en": "PGN file ready. Choose a game and select Start analysis.",
-    "fr": "Fichier PGN prêt. Choisissez une partie et lancez l’analyse."
+  "الـPGN جاهز. اختار ماتش واضغط ابدأ التحليل.": {
+    "en": "PGN ready. Choose a game and select Start analysis.",
+    "fr": "PGN prêt. Choisissez une partie et lancez l’analyse."
   },
   "جاري التحقق من رصيد التحليل…": {
     "en": "Checking analysis credits…",
@@ -179,25 +179,33 @@
     "en": "Analysis ready",
     "fr": "Analyse prête"
   },
-  "حلّل مباراة من ملف PGN": {
+  "حلّل مباراة من PGN": {
     "en": "Analyze a game from PGN",
     "fr": "Analyser une partie depuis un PGN"
   },
-  "صدّر مباراة شطرنج عادي منتهية من موقعك أو تطبيقك بصيغة PGN، وارفعها هنا عشان تراجعها مع Stockfish.": {
-    "en": "Export a completed standard chess game from your site or app as PGN, then upload it here to review with Stockfish.",
-    "fr": "Exportez une partie d’échecs classique terminée au format PGN, puis importez-la ici pour l’analyser avec Stockfish."
+  "ارفع ملف PGN أو الصق محتواه عشان تحلّل مباراة شطرنج عادي منتهية مع Stockfish.": {
+    "en": "Upload a PGN file or paste its contents to analyze a completed standard chess game with Stockfish.",
+    "fr": "Importez un fichier PGN ou collez son contenu pour analyser une partie d’échecs classique terminée avec Stockfish."
   },
   "اختار ملف PGN": {
     "en": "Choose a PGN file",
     "fr": "Choisir un fichier PGN"
   },
-  "لحد ٥٠ مباراة في الملف · ٥١٢ كيلوبايت": {
-    "en": "Up to 50 games per file · 512 KB",
-    "fr": "Jusqu’à 50 parties par fichier · 512 Ko"
+  "الصق محتوى الـPGN": {
+    "en": "Paste PGN text",
+    "fr": "Collez le texte PGN"
   },
-  "جاري قراءة ملف PGN…": {
-    "en": "Reading the PGN file…",
-    "fr": "Lecture du fichier PGN…"
+  "استورد النص": {
+    "en": "Import text",
+    "fr": "Importer le texte"
+  },
+  "لحد ٥٠ مباراة · ٥١٢ كيلوبايت": {
+    "en": "Up to 50 games · 512 KB",
+    "fr": "Jusqu’à 50 parties · 512 Ko"
+  },
+  "جاري قراءة الـPGN…": {
+    "en": "Reading PGN…",
+    "fr": "Lecture du PGN…"
   },
   "مباراة غير صالحة للتحليل": {
     "en": "Game unavailable for analysis",
@@ -211,21 +219,21 @@
     "en": "Sign up for free",
     "fr": "Inscrivez-vous gratuitement"
   },
-  "اختار ملف PGN حجمه ٥١٢ كيلوبايت أو أقل": {
-    "en": "Choose a PGN file of 512 KB or less",
-    "fr": "Choisissez un fichier PGN de 512 Ko maximum"
+  "حجم الـPGN لازم يكون ٥١٢ كيلوبايت أو أقل": {
+    "en": "PGN must be 512 KB or less",
+    "fr": "Le PGN doit faire 512 Ko maximum"
   },
-  "الملف مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل": {
-    "en": "This file has no completed standard chess game that can be analyzed",
-    "fr": "Ce fichier ne contient aucune partie d’échecs classique terminée et analysable"
+  "الـPGN مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل": {
+    "en": "This PGN has no completed standard chess game that can be analyzed",
+    "fr": "Ce PGN ne contient aucune partie d’échecs classique terminée et analysable"
   },
-  "الملف فيه أكتر من ٥٠ مباراة": {
-    "en": "This file contains more than 50 games",
-    "fr": "Ce fichier contient plus de 50 parties"
+  "الـPGN فيه أكتر من ٥٠ مباراة": {
+    "en": "This PGN contains more than 50 games",
+    "fr": "Ce PGN contient plus de 50 parties"
   },
-  "تعذر قراءة ملف PGN": {
-    "en": "Could not read the PGN file",
-    "fr": "Impossible de lire le fichier PGN"
+  "تعذر قراءة الـPGN": {
+    "en": "Could not read the PGN",
+    "fr": "Impossible de lire le PGN"
   },
   "١٠ تحليلات مجانية يوميًا للأعضاء الجدد. ارفع ماتشك بصيغة PGN.": {
     "en": "10 free analyses every day for new members. Import your PGN.",
