@@ -807,6 +807,9 @@ html:has(.match-screen){overscroll-behavior:none}
  :root .platform-shell.match-screen .arena{grid-template-columns:minmax(0,1fr) 300px}
 }
 
+.profile-photo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;margin-top:.7rem}
+.profile-photo-controls .ghost-btn{min-height:44px}
+.profile-photo-controls [role="status"]{font-size:.875rem;overflow-wrap:anywhere}
 .player-photo{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.profile-avatar,.avatar,.visitor-avatar{overflow:hidden}.profile-avatar{display:block}.dashboard-friend-avatar .player-photo{border-radius:12px}
 
 /* Shared Tutankhamun chess identity */
