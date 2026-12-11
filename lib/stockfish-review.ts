@@ -65,7 +65,7 @@ export class ReviewEngine{
   const candidates=maxDeepPositions?moves.flatMap((move,i)=>{
    if(bookMove(moves,i+1))return [];
    const {grade,loss}=classifyMove(move,positions[i],positions[i+1],false,positions[i-1]);
-   const isSacrifice=sacrifice(move);
+   const isSacrifice=sacrifice(move,moves.slice(Math.max(0,i-2),i));
    return isSacrifice||grade==='blunder'||grade==='mistake'||grade==='miss'?[{i,isSacrifice,loss}]:[];
   }).sort((a,b)=>Number(b.isSacrifice)-Number(a.isSacrifice)||b.loss-a.loss):[];
   const deepPositions=new Set<number>();
