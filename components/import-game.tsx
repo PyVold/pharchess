@@ -1,6 +1,6 @@
 'use client';
 import {useRef,useState} from 'react';
-import {ClipboardPaste,FileUp} from 'lucide-react';
+import {FileUp} from 'lucide-react';
 import {importPgnByteLimit,importPgnGames} from '../lib/imported-pgn';
 import {defaultReviewSettings} from '../lib/game-review';
 import {GameReviewBoard,ReviewOptions} from './game-review';
@@ -20,8 +20,9 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const game=selected===null?null:games[selected];
+ const hasPgnText=Boolean(pgnText.trim());
 
- async function importPgn(read:()=>string|Promise<string>,bytes:number,name='') {
+ async function importPgn(read:()=>string|Promise<string>,bytes:number,name='',startSingleGame=false) {
   if (busy) return;
   setFileName(name);
   setError('');
@@ -41,12 +42,21 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
    }
    setGames(imported);
    setSelected(firstGame);
-   if (!name) setPgnText('');
+   setPgnText('');
+   if (startSingleGame&&imported.length===1) setReviewing(true);
   } catch (e) {
    setError(e instanceof Error&&e.message==='الـPGN فيه أكتر من ٥٠ مباراة'
     ?e.message:'تعذر قراءة الـPGN');
   } finally {
    setBusy(false);
+  }
+ }
+
+ function startAnalysis() {
+  if (hasPgnText) {
+   void importPgn(()=>pgnText,new Blob([pgnText]).size,'',true);
+  } else if (game) {
+   setReviewing(true);
   }
  }
 
@@ -66,28 +76,26 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
    <label className="pgn-paste">
     {t('الصق محتوى الـPGN')}
     <textarea dir="ltr" rows={5} value={pgnText} disabled={busy} spellCheck={false} autoCorrect="off" autoCapitalize="off"
-     onChange={event=>setPgnText(event.currentTarget.value)}/>
+     onChange={event=>{
+      setPgnText(event.currentTarget.value);
+      setError('');
+     }}/>
    </label>
    <ReviewOptions settings={settings} onChange={setSettings}/>
    <div className="pgn-import-actions">
     <button type="button" className="ghost-btn" disabled={busy} onClick={()=>fileInput.current?.click()}>
      <FileUp size={18} aria-hidden="true"/>{t('اختار ملف PGN')}
     </button>
-    <button type="button" className="ghost-btn" disabled={busy||!pgnText.trim()} onClick={()=>{
-     void importPgn(()=>pgnText,new Blob([pgnText]).size);
-    }}>
-     <ClipboardPaste size={18} aria-hidden="true"/>{t('استورد النص')}
-    </button>
-    <button type="button" className="gold-btn" disabled={busy||!game} onClick={()=>setReviewing(true)}>
+    <button type="button" className="gold-btn" disabled={busy||(!hasPgnText&&!game)} onClick={startAnalysis}>
      {t('ابدأ التحليل')}
     </button>
    </div>
    <div role="status">
-    {fileStatus}
-    {busy?<p>{t('جاري قراءة الـPGN…')}</p>:game&&<p>{t('الـPGN جاهز. اختار ماتش واضغط ابدأ التحليل.')}</p>}
+    {!hasPgnText&&fileStatus}
+    {busy?<p>{t('جاري قراءة الـPGN…')}</p>:!hasPgnText&&game&&<p>{t('الـPGN جاهز. اختار ماتش واضغط ابدأ التحليل.')}</p>}
    </div>
    <p className="small">{t('لحد ٥٠ مباراة · ٥١٢ كيلوبايت')}</p>
-   {!!games.length&&<ul className="pgn-game-list">
+   {!hasPgnText&&!!games.length&&<ul className="pgn-game-list">
     {games.map((entry,index)=><li key={entry?.index??index}>
      {entry?<button type="button" className="ghost-btn" aria-pressed={selected===index} onClick={()=>setSelected(index)}>
       <span><bdi>{entry.white||t('الأبيض')}</bdi> × <bdi>{entry.black||t('الأسود')}</bdi></span>
