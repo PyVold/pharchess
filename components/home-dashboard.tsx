@@ -18,7 +18,9 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
   fetch('/api/tournaments',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json() as Promise<{tournaments?:EventCard[]}>}).then(d=>{if(!Array.isArray(d.tournaments))throw Error();if(!stopped){setEvents(d.tournaments.filter((e:EventCard)=>['open','running'].includes(e.status)).sort((a:EventCard,b:EventCard)=>(a.status==='running'?0:1)-(b.status==='running'?0:1)||a.startAt-b.startAt).slice(0,3));setEventError(false)}}).catch(()=>{if(!stopped)setEventError(true)})
  ]);};void load();const refresh=()=>{if(!document.hidden)void load()},timer=setInterval(refresh,60000);window.addEventListener('focus',refresh);window.addEventListener('pharaoh-news-changed',refresh);return()=>{stopped=true;clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('pharaoh-news-changed',refresh)}},[signedIn]);
  const welcome=<div className="dashboard-heading">
-   <span className="dashboard-welcome-avatar">{signedIn?<PlayerAvatar player="me"/>:<img src="/icons/tut-icon-192.png" alt="" width={56} height={56}/>}</span>
+   {signedIn
+    ? <button type="button" className="dashboard-welcome-avatar" onClick={onProfile} aria-label={t('بروفايلي')} title={t('بروفايلي')}><PlayerAvatar player="me"/></button>
+    : <span className="dashboard-welcome-avatar"><img src="/icons/tut-icon-192.png" alt="" width={56} height={56}/></span>}
    <div><h1>{t('الصفحة الرئيسية')}</h1><p>{signedIn&&name?<bdi>{name}</bdi>:t('تحدّي بين الملوك، من أي مكان')}</p></div>
    <button className="gold-btn" onClick={onPlay}><Zap size={16}/>{t('العب دلوقتي')}</button>
  </div>;

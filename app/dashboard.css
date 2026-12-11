@@ -107,6 +107,7 @@ button.dashboard-menu-trigger { display: none; }
 .section-home .dashboard-heading p { font-size: 13px; margin-top: 5px; overflow-wrap: anywhere; }
 .dashboard-welcome-avatar { display: grid; place-items: center; width: 53px; height: 53px; border-radius: 11px; border: 1px solid var(--dashboard-border); background: #d4af3711; overflow: hidden; }
 .dashboard-welcome-avatar img, .dashboard-welcome-avatar .piece { width: 100%; height: 100%; }
+button.dashboard-welcome-avatar { padding: 0; cursor: pointer; }
 .section-home .home-dashboard .gold-btn, .section-home .home-dashboard .ghost-btn { border-radius: 9px; min-height: 39px; }
 .section-home .home-dashboard .ghost-btn { color: var(--dashboard-gold); border: 1px solid var(--dashboard-border); background: #d4af3709; box-shadow: none; }
 .section-home .dashboard-heading .gold-btn { display: inline-flex; align-items: center; gap: 6px; justify-content: center; padding-inline: 11px; }
