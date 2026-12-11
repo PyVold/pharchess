@@ -1,5 +1,5 @@
 import {Chess,type Move} from 'chess.js';
-export const reviewVersion='stockfish19-v2';
+export const reviewVersion='stockfish19-v3';
 export const reviewEngines={full:'Stockfish 19 Full',quick:'Stockfish 19 Lite'} as const;
 export const reviewEngine=reviewEngines.full;
 export const maxReviewDepth=24;
@@ -110,6 +110,13 @@ export function sacrifice(move:Move,recentMoves:readonly Move[]=[]){
   &&offered-gained+values[reply.captured]-values[first.captured]>=180;
 }
 const chance=(score:number)=>100/(1+Math.exp(-Math.max(-2000,Math.min(2000,score))/250));
+function gradeByExpectedLoss(loss:number):MoveGrade{
+ if(loss>=20)return 'blunder';
+ if(loss>=10)return 'mistake';
+ if(loss>=5)return 'inaccuracy';
+ if(loss>=2)return 'good';
+ return 'excellent';
+}
 function missedWin(color:'w'|'b',before:PositionReview,after:PositionReview,previous?:PositionReview){
  const sign=color==='w'?1:-1;
  if(!before.best||after.mate!==null||after.score*sign>100)return false;
@@ -132,7 +139,7 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
  const uci=m.from+m.to+(m.promotion||''),best=before.best===uci;
  // Brilliant requires a sound non-pawn sacrifice, a real choice and sufficient search depth.
  const brilliant=best&&before.depth>=10&&after.depth>=10&&cpLoss<=25&&after.score*sign>=-50&&before.score*sign<500&&new Chess(m.before).moves().length>1&&sacrifice(m,recentMoves);
- const grade:MoveGrade=brilliant?'brilliant':best?'best':missedWin(m.color,before,after,previous)?'miss':loss>=20||cpLoss>=300&&loss>=10?'blunder':loss>=10||cpLoss>=150&&loss>=5?'mistake':loss>=5||cpLoss>=80&&loss>=2?'inaccuracy':cpLoss<=25?'excellent':'good';
+ const grade:MoveGrade=brilliant?'brilliant':best?'best':missedWin(m.color,before,after,previous)?'miss':gradeByExpectedLoss(loss);
  return {grade,loss:cpLoss,accuracy};
 }
 export function assembleReview(moves:Move[],positions:PositionReview[]):GameReview{

@@ -18,6 +18,8 @@ assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-20),false).
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-70),false).grade,'inaccuracy');
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-150),false).grade,'mistake');
 assert.equal(review.classifyMove(first,position(20,'d2d4'),position(-400),false).grade,'blunder');
+assert.equal(review.classifyMove(first,position(742,'d2d4'),position(309),false).grade,'mistake','a large engine swing in a winning position can cost fewer than 20 expected points');
+assert.equal(review.classifyMove(first,position(100,'d2d4'),position(-120),false).grade,'blunder','a smaller engine swing near equality can cost more than 20 expected points');
 const missedTactic=review.classifyMove(first,position(300,'d2d4'),position(10),false,position(0));
 assert.equal(missedTactic.grade,'miss');
 assert.equal(review.classifyMove(first,position(300,'d2d4'),position(10),false,position(285)).grade,'blunder','squandering a pre-existing advantage is not a new missed opportunity');
