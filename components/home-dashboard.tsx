@@ -25,7 +25,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
    <button className="gold-btn" onClick={onPlay}><Zap size={16}/>{t('العب دلوقتي')}</button>
  </div>;
  return <section className="home-dashboard">
-   <UpcomingScheduledMatches/>
+   <UpcomingScheduledMatches featured/>
    <HomeBannerSlot/>
    {signedIn?<HomeOverview signedIn welcome={welcome} onFriends={onFriends} onChallenge={onChallenge} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
      <section className="dashboard-stats-section">{welcome}<p>{t('سجّل دخولك عشان تشوف إحصائياتك وأصدقاءك الأونلاين')}</p></section>

@@ -1811,6 +1811,19 @@ html:has(.match-screen){overscroll-behavior:none}
  .scheduled-spotlight-card:has(.scheduled-spotlight-art){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 }
 
+@media(min-width:1024px){
+ .scheduled-spotlight-featured{gap:.4rem}
+ .scheduled-spotlight-featured .scheduled-spotlight-card ~ .scheduled-spotlight-card{display:none}
+ .scheduled-spotlight-featured .scheduled-spotlight-card{padding:.65rem .85rem;gap:.45rem 1rem}
+ .scheduled-spotlight-featured .scheduled-spotlight-card:has(.scheduled-spotlight-art){grid-template-columns:minmax(0,clamp(7.5rem,15vw,15rem)) minmax(0,1fr)}
+ .scheduled-spotlight-featured .scheduled-spotlight-art img{height:clamp(6rem,15vh,9rem)}
+ .scheduled-spotlight-featured .scheduled-spotlight-content h3{margin:.2rem 0;font-size:clamp(1.2rem,2vw,1.8rem)}
+ .scheduled-spotlight-featured .scheduled-roster{margin-block:.45rem;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(min(7.5rem,100%),1fr))}
+ .scheduled-spotlight-featured .scheduled-roster li{padding:.3rem;gap:.35rem}
+ .scheduled-spotlight-featured .scheduled-player-avatar{width:2rem;height:2rem}
+ .scheduled-spotlight-featured .scheduled-spotlight-actions a{padding:.4rem .8rem;min-height:36px}
+}
+
 .scheduled-calendar-button{display:inline-flex;align-items:center;gap:.45rem}
 .scheduled-calendar-button{justify-content:center;min-width:44px;min-height:44px;color:var(--gold);text-decoration:none}
 .scheduled-exit{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.45rem .8rem;border-radius:.5rem;background:#edcb8a;color:#271a0e;text-decoration:none;font-weight:750}

@@ -58,7 +58,7 @@ function countdownLabel(seconds: number) {
  return [hours, minutes, seconds % 60].map(unit => String(unit).padStart(2, '0')).join(':');
 }
 
-export function UpcomingScheduledMatches() {
+export function UpcomingScheduledMatches({featured = false}: {featured?: boolean}) {
  const {t, language} = useI18n();
  const [matches, setMatches] = useState<ScheduledMatchView[]>([]);
  const [now, setNow] = useState(0);
@@ -97,7 +97,7 @@ export function UpcomingScheduledMatches() {
  const upcoming = matches.filter(match => match.startAt > now);
  if (!upcoming.length) return null;
  const relative = new Intl.RelativeTimeFormat(locales[language], {numeric: 'always'});
- return <section className="scheduled-spotlight" aria-labelledby="upcoming-matches-heading">
+ return <section className={'scheduled-spotlight' + (featured ? ' scheduled-spotlight-featured' : '')} aria-labelledby="upcoming-matches-heading">
   <div className="scheduled-spotlight-heading">
    <h2 id="upcoming-matches-heading"><CalendarDays size={20} aria-hidden="true"/>{t('الماتشات المنتظرة')}</h2>
    <a className="text-action" href={schedulePage('/scheduled-match')}>{t('تقويم الماتشات')}</a>
