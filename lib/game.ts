@@ -1,4 +1,6 @@
 import { Chess } from 'chess.js';
+// Keep capture assets for a future release, but do not pause live games.
+export const QUEEN_CAPTURE_SCENE_ENABLED: boolean = false;
 export type Color = 'w' | 'b';
 export type Clock = {perMove?:boolean;initialMs:number;incrementMs?:number;remaining:{w:number;b:number};since:number|null};
 export type ArchivedRound = {bots?:Partial<Record<Color,BotSeat>>;round:number;names:{w:string;b:string};history:string[];historyTimes?:number[];created:number;updated:number;ended:string;clock?:Clock};
@@ -90,7 +92,7 @@ export function apply(room:Room,color:Color,action:string,data:Record<string,unk
    if(typeof data.from!=='string'||typeof data.to!=='string')throw Error('نقلة غير صحيحة');
    let san:string,captured:string|undefined;try{const move=c.move({from:data.from,to:data.to,promotion:typeof data.promotion==='string'?data.promotion:undefined});san=move.san;captured=move.captured}catch{throw Error('النقلة دي مش قانونية')}
    const cv=clockView(r,now);if(cv&&r.clock){r.clock.remaining=cv.remaining;if(r.clock.perMove)r.clock.remaining[color]=r.clock.initialMs;else r.clock.remaining[color]+=r.clock.incrementMs||0;r.clock.since=now}
-   r.history.push(san);if(r.historyTimes)r.historyTimes.push(now);r.draw=null;const captureScene=r.variant!=='team'&&captured==='q'&&(r.clock?.initialMs||0)>=600000;r.sceneUntil=captureScene?now+5200:0;if(captureScene&&r.clock)r.clock.since=r.sceneUntil;
+   r.history.push(san);if(r.historyTimes)r.historyTimes.push(now);r.draw=null;const captureScene=QUEEN_CAPTURE_SCENE_ENABLED&&r.variant!=='team'&&captured==='q'&&(r.clock?.initialMs||0)>=600000;r.sceneUntil=captureScene?now+5200:0;if(captureScene&&r.clock)r.clock.since=r.sceneUntil;
   }else if(action==='resign')r.ended=color==='w'?'black-win-resign':'white-win-resign';
   else if(action==='draw'){if(r.draw&&r.draw!==color){r.ended='agreement';r.draw=null}else r.draw=color}
   else if(action==='decline')r.draw=null;

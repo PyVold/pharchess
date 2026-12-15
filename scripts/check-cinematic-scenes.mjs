@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import ts from 'typescript';
-const logic={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/cinematic-scenes.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:logic});
+import * as actualSceneConfig from '../lib/game.ts';
+function loadSceneLogic(config){const logic={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/cinematic-scenes.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,{exports:logic,require(name){assert.equal(name,'./game.ts');return config}});return logic;}
+const logic=loadSceneLogic({QUEEN_CAPTURE_SCENE_ENABLED:true}),liveLogic=loadSceneLogic(actualSceneConfig);
 const {endingScene,scenesForUpdate}=logic;
 for(const viewer of ['w','b']){const other=viewer==='w'?'b':'w',win=viewer==='w'?'white-win':'black-win',lose=viewer==='w'?'black-win':'white-win';
  for(const [result,kind,color] of [[lose+'-resign','resign',viewer],[lose,'queen',viewer],[win+'-resign','victory',viewer],[win,'victory',viewer]]){const s=endingScene(result,viewer);assert.equal(s.kind,kind);assert.equal(s.color,color)}
@@ -108,3 +110,14 @@ for(const result of ['white-win-resign','black-win-resign','white-win','black-wi
 assert.equal(logic.broadcastScenesForUpdate(broadcastOld,{...broadcastOld,result:'draw'}).length,0);
 assert.equal(logic.broadcastScenesForUpdate(broadcastOld,{...broadcastCapture,round:2}).length,0);
 console.log('PASS: broadcast visible-position capture, delayed streams, polling deduplication, both resignation colors, checkmate, draws and round isolation.');
+
+assert.equal(actualSceneConfig.QUEEN_CAPTURE_SCENE_ENABLED,false);
+for(const mover of ['w','b']){
+ const next={...broadcastCapture,last:{captured:'q',color:mover},clock:{initialMs:900000},sceneUntil:105000};
+ assert.equal(liveLogic.broadcastScenesForUpdate(broadcastOld,next).length,0);
+ assert.equal(liveLogic.broadcastScenesForUpdate(null,next).length,0);
+ assert.equal(liveLogic.scenesForUpdate(broadcastOld,next,mover).length,0);
+ assert.equal(liveLogic.scenesForUpdate(null,next,mover).length,0);
+ assert.deepEqual(Array.from(liveLogic.scenesForUpdate(broadcastOld,{...next,result:mover==='w'?'white-win':'black-win'},mover),s=>s.kind),['victory']);
+}
+console.log('PASS: no queen-capture scene in active play, reconnect or broadcasts; ending scenes unchanged.');

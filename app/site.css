@@ -1925,3 +1925,19 @@ button.scheduled-month-day:hover,button.scheduled-month-day[aria-pressed="true"]
 .royal-appearance-nudge .ghost-btn{min-height:44px;padding:4px 8px}
 .royal-appearance-nudge .icon-button{min-width:44px;min-height:44px}
 @media(max-width:390px){.royal-appearance-gear{min-width:36px;width:36px;padding:0}}
+
+/* A top-layer dialog keeps all promotions inside the viewport, even in a clipped arena. */
+.promotion-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(380px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid var(--gold);border-radius:12px;background:#162a30;color:var(--papyrus);overscroll-behavior:contain}
+.promotion-dialog::backdrop{background:#000b}
+.promotion-dialog h2{margin:0 0 12px;font-size:1.15rem}
+.promotion-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;direction:ltr}
+.promotion-options button{min-width:0;min-height:62px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:3px;background:#d4c099;color:#132731;border-radius:6px;overflow-wrap:anywhere;font-size:12px}
+.promotion-options .piece{width:32px;height:34px}
+.promotion-dialog .promotion-cancel{margin-top:12px;min-height:44px;width:100%}
+.practice-history-list{display:flex;gap:4px;flex-wrap:wrap}
+.practice-history-list button{background:#153145;color:var(--papyrus);border-radius:4px;padding:3px 7px;min-height:36px}
+.practice-history-list button[aria-pressed=true]{background:var(--gold);color:#15252c}
+@media(max-width:350px){.promotion-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-height:350px){.promotion-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.practice-classic-toggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.piece-moving{animation-duration:185ms;animation-timing-function:cubic-bezier(.2,.7,.25,1)}
