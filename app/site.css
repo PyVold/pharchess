@@ -1941,3 +1941,41 @@ button.scheduled-month-day:hover,button.scheduled-month-day[aria-pressed="true"]
 @media(max-height:350px){.promotion-options{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .practice-classic-toggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
 .piece-moving{animation-duration:185ms;animation-timing-function:cubic-bezier(.2,.7,.25,1)}
+
+/* Captures use their own line on phones so names and controls cannot clip them. */
+.match-player-summary { display: contents; }
+.match-player-summary > .player-rating { flex-shrink: 0; }
+@media (max-width: 720px) {
+  :root .platform-shell.match-screen .game-temple>.player-bar:has(.match-player-details>.captured-strip:not(:empty)) {
+    height: 56px;
+    min-height: 56px;
+  }
+  :root .platform-shell.match-screen .game-temple .match-player-details {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 2px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .match-player-details .match-player-summary {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 5px;
+  }
+  .match-player-details .match-player-identity { flex: 0 1 auto; max-width: none; }
+  :root .platform-shell.match-screen .game-temple .match-player-details>.captured-strip:not(:empty) {
+    display: flex;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Only the name may yield space; the flag must never paint over the Elo. */
+.match-player-meta{display:inline-flex;align-items:center;gap:6px;flex:none;white-space:nowrap}
+.match-player-meta>.country-flag{position:static;flex:none;inline-size:20px;block-size:15px;margin:0;object-fit:contain}
+.match-player-meta>.player-rating{flex:none}
+@media(max-width:720px){
+ .match-player-details .match-player-identity{flex:0 1 auto;min-width:0;overflow:hidden}
+ .match-player-details .match-player-meta{gap:5px}
+}

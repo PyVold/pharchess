@@ -416,17 +416,21 @@ export default function Home({initialRoom='',onLiveMatchChange}:{initialRoom?:st
   const resultLabel=winner===c?t('الفائز'):result&&!winner&&position==='bottom'?title():null;
   return <div className={'player-bar '+position}>
    <span className="avatar player-portrait"><PlayerAvatar player={playerProfiles[c]} color={c}/></span>
-   <div className="player-info">
+   <div className="player-info match-player-details">
+    <div className="match-player-summary">
     <div className="match-player-identity">
      {playerProfiles[c]?<button className="player-profile-link match-player-name" onClick={()=>setOpponentProfile(playerProfiles[c]!)} aria-label={t('بروفايل اللاعب')+' '+name} title={name}>{name}</button>:<bdi className="match-player-name" title={name}>{name}</bdi>}
      <WinnerBadge player={playerProfiles[c]}/>
      <BotBadge computer={game?.computers?.[c]}/>
-     <CountryFlag code={playerCountries[c]}/>
      {position==='bottom'&&game?.joined&&!game.result&&spectators?.room===room&&spectators.count>0&&<span className="match-spectators" title={t('عدد المشاهدين')} aria-label={t('عدد المشاهدين')+' '+spectators.count}><Eye size={15} aria-hidden="true"/><bdi>{new Intl.NumberFormat(language).format(spectators.count)}</bdi></span>}{position==='bottom'&&game?.guestMatch&&<small>{t('مباراة ودية')}</small>}
     </div>
-    {playerRatings[c]&&<PlayerRating value={playerRatings[c]!} finished={!!game?.result}/>}
+    {(playerCountries[c]||playerRatings[c])&&<div className="match-player-meta">
+     <CountryFlag code={playerCountries[c]}/>
+     {playerRatings[c]&&<PlayerRating value={playerRatings[c]!} finished={!!game?.result}/>}
+    </div>}
     <span className="match-player-title"><WinnerTitle player={playerProfiles[c]}/></span>
     <span data-presence-color={c}/>
+    </div>
     <Captures game={reviewGame||game} by={c}/>
    </div>
    {score&&((game?.round||1)>1||score.w+score.b>0)&&<bdi className="match-player-score" title={t('سكور الريماتش')} aria-label={t('سكور الريماتش')+': '+name+' '+score[c]}>{score[c]}</bdi>}
