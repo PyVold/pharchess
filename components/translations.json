@@ -1,4 +1,20 @@
 {
+  "حفظ المباراة بصيغة PGN": {
+    "en": "Save game as PGN",
+    "fr": "Enregistrer en PGN"
+  },
+  "الجليد القطبي": {
+    "en": "Glacier",
+    "fr": "Glacier"
+  },
+  "كيوتو": {
+    "en": "Kyoto",
+    "fr": "Kyoto"
+  },
+  "التاج الملكي": {
+    "en": "Regent",
+    "fr": "Régence"
+  },
   "الدخول أو التسجيل بالإيميل": {
     "en": "Sign in or sign up with email",
     "fr": "Se connecter ou créer un compte par e-mail"

@@ -43,7 +43,7 @@ export function AdminAppearance({policy,onChange}:{policy:BenefitPolicy;onChange
   <h3>{t('إتاحة أطقم القطع')}</h3>
   <div className="reward-grid">{pieceSets.map(set=><AppearanceRule key={set.id} label={set.label} tiers={policy.tiers} rule={policy.sets[set.id]} reward
    onChange={rule=>onChange({...policy,sets:{...policy.sets,[set.id]:rule}})}
-   preview={<div className="piece-style-preview" data-piece-style={set.id}><Piece type="k" color="w"/><Piece type="q" color="b"/><Piece type="n" color="w"/></div>}/>)}</div>
+   preview={<div className="piece-style-preview" data-piece-style={set.id}><Piece styleId={set.id} type="k" color="w"/><Piece styleId={set.id} type="q" color="b"/><Piece styleId={set.id} type="n" color="w"/></div>}/>)}</div>
   <h3>{t('إتاحة الرقعات')}</h3>
   <div className="reward-grid">{reviewThemes.map(theme=><AppearanceRule key={theme.id} label={theme.label} tiers={policy.tiers} rule={policy.boards[theme.id]}
    onChange={({mode,tiers,visitors})=>{if(mode!=='reward')onChange({...policy,boards:{...policy.boards,[theme.id]:{mode,tiers,visitors}}})}}

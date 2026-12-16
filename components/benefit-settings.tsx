@@ -52,7 +52,7 @@ export function PieceAccessPicker({selected,data,error,signedIn,onSelect,onSaved
   {data&&<div className="piece-style-options">{pieceSets.map(set=>{
    const available=data.available.includes(set.id),rule=data.policy.sets[set.id];
    return <div className="piece-access-item" key={set.id}><button type="button" disabled={busy||!available} aria-pressed={selected===set.id} onClick={()=>void select(set.id)}>
-    <span className="piece-style-preview" data-piece-style={set.id}><Piece type="k" color="w"/><Piece type="q" color="b"/><Piece type="n" color="w"/></span>
+    <span className="piece-style-preview" data-piece-style={set.id}>{['k','q','n','r','b','p'].map((type,i)=><span key={type}><Piece styleId={set.id} type={type} color={i%2?'b':'w'}/></span>)}</span>
     {t(set.label)}{!available&&<small>{t(rule.mode==='members'?'حسب العضوية':rule.mode==='disabled'?'غير متاح حاليا':'يفتح بجائزة أو منحة')}</small>}
    </button>{set.id==='egyptian'&&available&&onRoyalAppearance&&<RoyalAppearanceShortcut onClick={onRoyalAppearance}/>}</div>
   })}</div>}

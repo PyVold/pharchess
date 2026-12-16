@@ -1,7 +1,7 @@
 import {boardThemes} from './preferences';
 import {reviewThemes,type ReviewThemeId} from './review-appearance';
 
-export const pieceSets=[{id:'classic',label:'قطع كلاسيكية'},{id:'sculpted',label:'مجسّمات فرعونية 3D'},{id:'engraved',label:'نقوش كلاسيكية'},{id:'egyptian',label:'ملوك مصر'},{id:'ramesside',label:'رمسيس ونفرتاري'},{id:'amarna',label:'عصر إخناتون'},{id:'theban',label:'ملوك طيبة'},{id:'ottoman',label:'السراي العثماني'}] as const;
+export const pieceSets=[{id:'classic',label:'قطع كلاسيكية'},{id:'glacier',label:'الجليد القطبي'},{id:'kyoto',label:'كيوتو'},{id:'regent',label:'التاج الملكي'},{id:'sculpted',label:'مجسّمات فرعونية 3D'},{id:'engraved',label:'نقوش كلاسيكية'},{id:'egyptian',label:'ملوك مصر'},{id:'ramesside',label:'رمسيس ونفرتاري'},{id:'amarna',label:'عصر إخناتون'},{id:'theban',label:'ملوك طيبة'},{id:'ottoman',label:'السراي العثماني'}] as const;
 export type SetId=typeof pieceSets[number]['id'];
 export type Tier={id:string;name:string;daily:number};
 export type AccessRule={mode:'all'|'members'|'disabled';tiers:string[];visitors?:boolean};

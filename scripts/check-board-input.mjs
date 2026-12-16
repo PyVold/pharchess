@@ -56,3 +56,13 @@ cancelledDragDoesNotReplay('mouse','b1',false);
 cancelledDragDoesNotReplay('mouse','f3',false);
 cancelledDragDoesNotReplay('touch','f3',true);
 console.log('Passed: returning mouse or touch drag to its source never replays the prior move; new moves and rounds still animate.');
+for(const flipped of [true,false])for(const rank of ['1','8'])for(const short of [true,false]){
+ const to=(short?'g':'c')+rank,rook=(short?'f':'d')+rank,color=rank==='1'?'w':'b';
+ const game={id:'castling',board:[{square:to,type:'k',color},{square:rook,type:'r',color}],history:['castle'],last:{from:'e'+rank,to}};
+ const tree=exports.Board({game,color,flipped,onSquare(){}});
+ const motion=sq=>tree.props.children[0].find(s=>s.props['data-square']===sq).props.children.props.children[0].props.style;
+ assert.equal(motion(to)['--piece-from-x'],(short?-200:200)*(flipped?-1:1)+'%');
+ assert.equal(motion(rook)['--piece-from-x'],(short?200:-300)*(flipped?-1:1)+'%');
+ assert.equal(motion(to)['--slide-duration'],motion(rook)['--slide-duration']);
+}
+console.log('Passed synchronized castling for both sides, ranks and orientations');

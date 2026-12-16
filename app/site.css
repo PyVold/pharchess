@@ -1979,3 +1979,30 @@ button.scheduled-month-day:hover,button.scheduled-month-day[aria-pressed="true"]
  .match-player-details .match-player-identity{flex:0 1 auto;min-width:0;overflow:hidden}
  .match-player-details .match-player-meta{gap:5px}
 }
+/* Let each picker preview use the current board palette. */
+.platform-shell .benefit-panel .piece-style-options:has(.piece-access-item){
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,218px),1fr));gap:12px
+}
+.platform-shell .piece-access-item>button[aria-pressed]{padding:10px;line-height:1.45;min-height:100px;white-space:normal}
+.platform-shell .piece-access-item>button[aria-pressed=true]{border-color:#f1c979;box-shadow:inset 0 0 0 1px #f1c979}
+.platform-shell .piece-access-item button:focus-visible{outline:3px solid #87e9fc;outline-offset:3px}
+.piece-access-item .piece-style-preview{width:100%;max-width:324px;margin:0 auto 9px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:hidden;border-radius:6px}
+.piece-access-item .piece-style-preview>span{display:grid;place-items:center;aspect-ratio:1;background:var(--light-square,#efdfc0)}
+.piece-access-item .piece-style-preview>span:nth-child(even){background:var(--dark-square,#486c67)}
+.platform-shell .piece-access-item .piece-style-preview .piece{width:94%;height:94%;min-width:0;min-height:0}
+.platform-shell .square .studio-piece{width:96%;height:96%}
+.platform-shell .studio-piece svg{stroke-width:2.7;filter:drop-shadow(0 1px 1px #0005)}
+.board .square .piece-moving{animation-duration:var(--slide-duration,160ms);animation-timing-function:cubic-bezier(.22,.65,.3,1)}
+.board .drag-ghost{left:0;top:0;will-change:transform;transition:none}
+@media(min-width:1000px) and (max-width:1510px){
+ :root .platform-shell:not(.match-screen) .platform-workspace>.top .brand>div:not(.brand-mark){display:none}
+ :root .platform-shell:not(.match-screen) .platform-workspace>.top .brand{width:44px;min-width:44px;flex:0 0 44px}
+}
+:root .piece[data-color=b] svg.piece-classic{filter:var(--black-piece-contour) drop-shadow(0 1px 1px #0007)}
+.platform-shell .piece-access-item .piece-style-preview{height:auto;min-height:0;align-items:center}
+
+.practice-panel .practice-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.practice-panel .practice-steps button{min-height:44px;white-space:normal;padding:6px 8px;line-height:1.35}
+.practice-panel .practice-steps .gold-btn{grid-column:1/-1}
+.practice-panel .training-tools button:disabled{opacity:.52;cursor:default}
+.practice-panel .training-tools button:focus-visible{outline:2px solid #f4cd76;outline-offset:2px}

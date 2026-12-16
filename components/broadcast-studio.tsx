@@ -1,4 +1,5 @@
 'use client';
+import {PieceStyleContext} from './chess-pieces';
 import {BotBadge} from './bot-badge';
 import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react';
 import {Cinematic,type Scene} from './cinematic';
@@ -32,7 +33,7 @@ export function BroadcastStage({frame}:{frame:Frame}){
  const palette=boardPalette(frame.boardTheme);
  const {t}=useI18n(),[synced,setSynced]=useState(0);useEffect(()=>setSynced(performance.now()),[frame]);
  const ending=(g:Game)=>!g.result?t(g.spectatorDelayed?'بث متأخر':'المباراة شغالة'):g.result.startsWith('white-win')?t('فوز الأبيض'):g.result.startsWith('black-win')?t('فوز الأسود'):g.result==='cancelled'?t('تم إغلاق الغرفة'):t('تعادل');
- return <section className={'broadcast-stage'+(frame.boards===4?' broadcast-multi':!frame.ranks.length?' broadcast-single':'')} translate="no" data-piece-style={frame.pieceStyle} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties} aria-label={t('معاينة البث')}>
+ return <PieceStyleContext.Provider value={frame.pieceStyle}><section className={'broadcast-stage'+(frame.boards===4?' broadcast-multi':!frame.ranks.length?' broadcast-single':'')} translate="no" data-piece-style={frame.pieceStyle} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties} aria-label={t('معاينة البث')}>
   <header className="broadcast-brand"><img src="/icons/tut-icon-192.png" alt="" width={46} height={46}/><div><b dir="ltr">PharChess</b><span>{frame.title}</span></div><span className="broadcast-watermark" dir="ltr">PharChess.com</span></header>
   <div className="broadcast-content"><div className="broadcast-games">{frame.games.map(g=><article className="broadcast-game" key={g.id}>
    <div className="broadcast-player"><span><Piece type="k" color={frame.flipped?'w':'b'}/><b>{g.names[frame.flipped?'w':'b']} <BotBadge computer={g.computers?.[frame.flipped?'w':'b']}/></b></span><ChessClock clock={g.clock} color={frame.flipped?'w':'b'} syncedAt={synced} onExpire={()=>{}}/></div>
@@ -42,7 +43,7 @@ export function BroadcastStage({frame}:{frame:Frame}){
   </article>)}{!frame.games.length&&<p className="broadcast-waiting">{t('في انتظار مباريات البطولة')}</p>}</div>
   {frame.ranks.length>0&&<aside className="broadcast-standings"><h2>{t('ترتيب البطولة')}</h2>{frame.ranks.map((p,i)=><div key={i}><b>{p.rank}</b><span>{p.name}</span><strong>{p.points}</strong></div>)}</aside>}</div>
   <div className="broadcast-bottom"><span>{t('شطرنج الفراعنة')}</span><span>{t('نقلات مباشرة من السيرفر')}</span></div>
- </section>;
+ </section></PieceStyleContext.Provider>;
 }
 
 export function BroadcastSource({session,token}:{session:string;token?:string}){
@@ -67,7 +68,7 @@ export function BroadcastStudio({embedded=false}:{embedded?:boolean}){
    <label>{t(kind==='room'?'المباراة':'البطولة')}<select value={source} disabled={!!running} onChange={e=>setSource(e.target.value)}><option value="">{t('اختار من القائمة')}</option>{kind==='room'?catalog.matches.map(m=><option key={m.id} value={m.id}>{m.mine?t('مباراتك')+' · ':''}{m.white} — {m.black}{m.tournament?' · '+m.tournament:''}</option>):catalog.tournaments.map(m=><option key={m.id} value={m.id}>{m.title}</option>)}</select></label>
    <p className="small">{t('مبارياتك بتظهر الأول، بما فيها الكمبيوتر والغرف الخاصة. مباريات غيرك والبطولات لازم تكون عامة.')}</p>
    <label>{t('عنوان البث')}<input maxLength={100} value={title} disabled={!!running} onChange={e=>setTitle(e.target.value)}/></label>
-   <label>{t('شكل القطع')}<select value={pieceStyle} disabled={!!running} onChange={e=>setPieceStyle(e.target.value)}><option value='ramesside'>{t('رمسيس ونفرتاري')}</option><option value='amarna'>{t('عصر إخناتون')}</option><option value='theban'>{t('ملوك طيبة')}</option><option value='ottoman'>{t('السراي العثماني')}</option><option value="classic">{t('قطع كلاسيكية')}</option><option value="egyptian">{t('مجسمات فرعونية')}</option><option value="sculpted">{t('مجسمات ٣دي')}</option><option value="engraved">{t('قطع مرسومة')}</option></select></label>
+   <label>{t('شكل القطع')}<select value={pieceStyle} disabled={!!running} onChange={e=>setPieceStyle(e.target.value)}><option value='ramesside'>{t('رمسيس ونفرتاري')}</option><option value='amarna'>{t('عصر إخناتون')}</option><option value='theban'>{t('ملوك طيبة')}</option><option value='ottoman'>{t('السراي العثماني')}</option><option value="glacier">{t('الجليد القطبي')}</option><option value="kyoto">{t('كيوتو')}</option><option value="regent">{t('التاج الملكي')}</option><option value="classic">{t('قطع كلاسيكية')}</option><option value="egyptian">{t('مجسمات فرعونية')}</option><option value="sculpted">{t('مجسمات ٣دي')}</option><option value="engraved">{t('قطع مرسومة')}</option></select></label>
    <label>{t('لون الرقعة')}<select value={boardTheme} disabled={!!running} onChange={e=>setBoardTheme(e.target.value as BoardTheme)}>{boardThemes.map(p=><option key={p.id} value={p.id}>{t(p.label)}</option>)}</select></label>
    {kind==='tournament'&&<label>{t('عدد الرقع')}<select value={boards} disabled={!!running} onChange={e=>setBoards(Number(e.target.value))}><option value={1}>1</option><option value={4}>4</option></select></label>}
    <label className="broadcast-check"><input type="checkbox" checked={flipped} disabled={!!running} onChange={e=>setFlipped(e.target.checked)}/>{t('الأسود أسفل الرقعة')}</label><button className="gold-btn" disabled={busy||!source||!!running} onClick={()=>void action('preview')}>{t('جهز المعاينة')}</button></div>
