@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Home,LayoutGrid,Users,Menu,X,Trophy,SlidersHorizontal,Zap} from 'lucide-react';
 import {useI18n} from './i18n';
-import {primaryNavigation,secondaryNavigation} from './platform-navigation';
+import {navigationGroups} from './platform-navigation';
 import type {Section} from '../lib/app-navigation';
 export type {Section} from '../lib/app-navigation';
 
@@ -52,7 +52,7 @@ export function MobileNavigation({section,onSelect,isAdmin,hidden,onQuickPlay}:{
   {open&&<div className="mobile-menu-backdrop" onClick={event=>{if(event.target===event.currentTarget)setOpen(false)}}>
    <div ref={dialog} id="mobile-more-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-labelledby="mobile-menu-title">
     <div className="panel-heading platform-menu-brand"><h2 id="mobile-menu-title"><img src="/icons/tut-icon-192.png" alt="" width={39} height={39}/><span>PharChess<small>{t('شطرنج الفراعنة')}</small></span></h2><button className="icon-button" aria-label={t('إغلاق')} onClick={()=>setOpen(false)}><X size={19}/></button></div>
-    <div className="mobile-menu-grid">{[...primaryNavigation,...secondaryNavigation].map(([key,label,Icon])=><button key={key} aria-current={(key==='play'?playActive:section===key)?'page':undefined} onClick={()=>select(key)}><Icon size={21}/>{t(label)}</button>)}{isAdmin&&<button onClick={()=>select('admin')}><SlidersHorizontal size={21}/>{t('إدارة الموقع')}</button>}</div>
+    <div className="mobile-menu-grid"><div className="site-nav-groups">{navigationGroups.map(({title,items})=><section className="site-nav-group" key={title}><h2>{t(title)}</h2>{items.map(([key,label,Icon])=><button key={key} aria-current={(key==='play'?playActive:section===key)?'page':undefined} onClick={()=>select(key)}><Icon size={21}/>{t(label)}</button>)}</section>)}</div>{isAdmin&&<button onClick={()=>select('admin')}><SlidersHorizontal size={21}/>{t('إدارة الموقع')}</button>}</div>
    </div>
   </div>}
  </>;

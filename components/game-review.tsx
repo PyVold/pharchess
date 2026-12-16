@@ -96,7 +96,12 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine(settings.mode);engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn,settings});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))},settings.depth);const saved=await api({action:'complete',pgn,settings,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
  useEffect(()=>{
   const key=(event:KeyboardEvent)=>{
-   if((event.target as HTMLElement)?.closest('input,textarea,select,button')||!parsed)return;
+   if(!parsed||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+   const target=event.target as HTMLElement|null;
+   if(target?.isContentEditable||target?.closest?.('input,textarea,select,[role="slider"],[role="tablist"],[role="menu"]')||document.querySelector('[aria-modal="true"],dialog[open]'))return;
+   if(target?.closest?.('button')&&!target.closest('.game-review-panel'))return;
+   if(event.key==='Home'){event.preventDefault();jump(0);return}
+   if(event.key==='End'){event.preventDefault();jump(parsed.moves.length);return}
    if(event.key==='ArrowRight'){event.preventDefault();jump(Math.min(parsed.moves.length,ply+1));}
    if(event.key==='ArrowLeft'){event.preventDefault();jump(Math.max(0,ply-1));}
   };

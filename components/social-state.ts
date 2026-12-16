@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useSyncExternalStore} from 'react';
-export type Friend={id:string;status:string;outgoing:number;name:string;public_id:string;avatar:string;country?:string;online:boolean;lastSeen?:number|null};
+export type Friend={id:string;status:string;outgoing:number;name:string;public_id:string;avatar:string;country?:string;online:boolean;playingRoom?:string|null;bullet?:number;blitz?:number;rapid?:number;lastSeen?:number|null};
 export type Social={unreadMessages?:number;user:{public_id:string;friend_code?:string}|null;friends:Friend[];invites:{id:string;name:string;room_id:string;initialMs?:number;incrementMs?:number;creatorColor?:'w'|'b';mode?:'team'|'secret-king'|null}[];notices:{id:string;name:string;type:string;created:number}[];blocks:{public_id:string;name:string}[]};
 let cached:Social|null=null,inflight:Promise<void>|null=null,timer:ReturnType<typeof setInterval>|undefined,users=0,refreshAgain=false;
 const subscribers=new Set<()=>void>();

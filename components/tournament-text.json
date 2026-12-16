@@ -1,4 +1,29 @@
 {
+  "noMatch": [
+    "مفيش بطولة مطابقة للبحث",
+    "No matching tournaments",
+    "Aucun tournoi correspondant"
+  ],
+  "resetSearch": [
+    "مسح البحث والفلاتر",
+    "Clear search and filters",
+    "Effacer la recherche et les filtres"
+  ],
+  "loading": [
+    "جاري التحميل…",
+    "Loading…",
+    "Chargement…"
+  ],
+  "retry": [
+    "إعادة المحاولة",
+    "Retry",
+    "Réessayer"
+  ],
+  "loadFailure": [
+    "تعذر تحديث البطولات. البيانات المعروضة ممكن تكون قديمة.",
+    "Could not refresh tournaments. Displayed results may be outdated.",
+    "Actualisation impossible. Les résultats peuvent ne plus être à jour."
+  ],
   "rejoin": [
     "ارجع للبطولة",
     "Rejoin tournament",

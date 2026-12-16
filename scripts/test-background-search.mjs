@@ -21,3 +21,25 @@ reply={room:'proposal-match'};await search.poll();assert.equal(opened.at(-1),'pr
 const home=fs.readFileSync('app/home-client.tsx','utf8');assert.equal((home.match(/useMatchSearch\(!!account/g)||[]).length,1);assert.equal((home.match(/<QuickPlay search=\{matchSearch\}/g)||[]).length,2);assert(home.includes('<MatchResult search={matchSearch}'));assert(home.includes('className="persistent-search"'));
 for(const path of ['components/community.tsx','components/match-result.tsx'])assert(!fs.readFileSync(path,'utf8').includes("action:'cancel'}),keepalive"),'unmounting page controls cannot cancel the search');
 console.log('PASS: shared background search, one queue across controls, continued polling after section changes, explicit cancellation, expiration, no duplicate delivery and poll/cancel race safety.');
+let releaseOld,releaseAck,polls=0;
+const deliveries=[];
+const reconnect=new MatchSearchController(async action=>{
+ if(action==='start')return {started:Date.now()};
+ if(action==='cancel')return {cancelled:true};
+ if(action==='ack')return new Promise(done=>{releaseAck=done});
+ if(++polls===1)return new Promise(done=>{releaseOld=done});
+ return {room:'second-search'};
+},id=>deliveries.push(id));
+await reconnect.start(300);
+const stalled=reconnect.poll();
+await reconnect.cancel();
+await reconnect.start(60);
+const current=reconnect.poll();
+assert.equal(polls,2,'a slow cancelled request must not block a new search');
+await current;
+assert.deepEqual(deliveries,['second-search']);
+releaseOld({room:'stale-match'});await stalled;releaseAck({});
+assert.deepEqual(deliveries,['second-search']);
+assert.equal(reconnect.state.waiting,false);
+assert.equal(timers.size,0);
+console.log('PASS: a new queue can deliver while a cancelled poll and acknowledgement are pending.');

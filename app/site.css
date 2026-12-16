@@ -2006,3 +2006,125 @@ button.scheduled-month-day:hover,button.scheduled-month-day[aria-pressed="true"]
 .practice-panel .practice-steps .gold-btn{grid-column:1/-1}
 .practice-panel .training-tools button:disabled{opacity:.52;cursor:default}
 .practice-panel .training-tools button:focus-visible{outline:2px solid #f4cd76;outline-offset:2px}
+
+.platform-shell .discovery-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 22px}
+.platform-shell .discovery-tools input{flex:1 1 270px;min-width:0}
+.platform-shell .discovery-tools select{flex:0 1 auto;width:auto;min-width:min(160px,100%);max-width:100%}
+.platform-shell .discovery-tools :is(button,input,select),.platform-shell .feed-refresh{min-height:44px;margin:0}
+.platform-shell .discovery-tools span{direction:ltr;color:#dfc893;font-variant-numeric:tabular-nums}
+.platform-shell .feed-refresh{display:inline-flex;align-items:center;gap:7px;justify-content:center}
+.platform-shell .live-tabs b{font-variant-numeric:tabular-nums;color:#f0d195}
+.platform-shell .historic-search input{min-width:0;width:100%}
+.platform-shell .discovery-tools :focus-visible{outline:2px solid #eac074;outline-offset:3px}
+@media(max-width:600px){
+ .platform-shell .discovery-tools select{flex:1 1 134px;min-width:0;font-size:16px}
+ .platform-shell .live-tabs button{flex:1 1 120px;min-width:0;padding:8px;line-height:1.35;white-space:normal;justify-content:center}
+ .platform-shell .live-tabs button svg{flex-shrink:0}
+ .platform-shell .live-panel .panel-heading{flex-wrap:wrap;gap:8px}
+}
+.platform-shell .historic-panel .historic-intro{padding:16px 20px;margin-bottom:14px}
+.platform-shell .historic-intro :is(h1,.panel-heading,p){margin-block:4px}
+.platform-shell .historic-card-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:10px}
+.platform-shell .historic-card-foot>span{grid-column:1/-1;justify-self:start;margin:0;font:600 14px/1.5 system-ui;color:#ecd299}
+.platform-shell .historic-card-foot>button{width:100%;margin:0;min-width:0;min-height:44px;justify-content:center;white-space:normal;line-height:1.35;padding:8px 5px}
+.platform-shell .historic-card-foot>button svg{flex:none}
+.platform-shell[dir=ltr] .historic-card-foot>.gold-btn svg{transform:rotate(180deg)}
+@media(max-width:600px){.platform-shell .historic-panel .historic-intro{padding:12px 14px}}
+
+/* Friend directory */
+.platform-shell .friends-page{max-width:1080px;margin-inline:auto;min-width:0}
+.platform-shell .friends-page .roster-nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #334051;padding-bottom:12px;margin:12px 0 16px}
+.platform-shell .roster-nav button,.platform-shell .friend-card-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;background:transparent;color:#bcc8d8;border:1px solid transparent;border-radius:8px;min-height:42px;padding:8px 12px;line-height:1.35;font-size:14px}
+.platform-shell .roster-nav button b{font:600 12px system-ui;min-width:22px;border-radius:6px;background:#ffffff14;padding:3px 6px}
+.platform-shell .roster-nav button[aria-pressed=true]{color:#ffdc91;background:#d6ad5220;border-color:#96733e}
+.platform-shell .roster-nav button:last-child{margin-inline-start:auto;border-color:#82663e;color:#ffe1a1}
+.platform-shell .roster-search{display:flex;gap:10px;align-items:center;background:#101926;color:#96a8bf;border:1px solid #364253;border-radius:9px;padding-inline:14px}
+.platform-shell .roster-search input{flex:1;width:100%;min-width:0;border:none;background:none;box-shadow:none;padding:10px 0;margin:0;min-height:44px}
+.platform-shell .roster-body .friends-section{margin-block:14px}
+.platform-shell .roster-body .friend-card-list{display:block;overflow:hidden;border:1px solid #323e4e;border-radius:12px;background:#101724}
+:root .platform-shell .roster-body .friend-card{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:clamp(10px,2vw,28px);align-items:center;margin:0;padding:13px 18px;border:0;border-radius:0;background:transparent;box-shadow:none}
+:root .platform-shell .roster-body .friend-card+.friend-card{border-block-start:1px solid #2a3341}
+:root .platform-shell .roster-body .friend-card:hover{background:#192335}
+.platform-shell .friend-portrait{position:relative;flex:none}
+.platform-shell .friend-portrait .avatar{display:grid;width:50px;height:50px;place-items:center;background:#22344a;border-radius:10px}
+.platform-shell .friend-portrait .avatar img{width:100%;height:100%;object-fit:cover}
+.platform-shell .friend-portrait i{position:absolute;inset-inline-end:-3px;bottom:-2px;border-radius:50%;width:15px;height:15px;background:#748092;border:3px solid #101724}
+.platform-shell [data-state=online] .friend-portrait i{background:#6dd89d}
+.platform-shell [data-state=playing] .friend-portrait i{background:#ffcb6e}
+.platform-shell [data-state=playing] .friend-status{color:#ffcb6e}
+.platform-shell .roster-body .friend-name{color:#f3f5f8;font-size:16px}
+.platform-shell .roster-body .friend-info{gap:2px}
+.platform-shell .roster-ratings{display:flex;align-items:center;gap:20px}
+.platform-shell .roster-ratings>span{display:grid;gap:3px;justify-items:center;min-width:52px}
+.platform-shell .roster-ratings small{display:flex;gap:4px;align-items:center;color:#adbdcc;font-size:12px}
+.platform-shell .roster-ratings svg{color:#e4bf70}
+.platform-shell .roster-ratings b{color:#e8ecf1;font:600 15px system-ui;font-variant-numeric:tabular-nums}
+.platform-shell .roster-body .friend-card-actions{grid-column:-2;display:flex;gap:4px;padding:0}
+.platform-shell .roster-body .friend-card-actions button{min-width:42px;width:auto;margin:0;min-height:42px;padding:8px}
+.platform-shell .roster-body .friend-card-actions :is(.friend-play,.gold-btn){color:#f5d399;background:#eeb64514;border-color:#a88242;padding-inline:12px}
+.platform-shell .roster-body .friend-card-actions button:hover,.platform-shell .roster-nav button:hover{color:white;background:#2c3c4f}
+.platform-shell .friends-page button:focus-visible,.platform-shell .roster-search:focus-within{outline:2px solid #f5cd7c;outline-offset:-2px}
+@media(max-width:1110px){.platform-shell .roster-body .friend-play span{display:none}}
+@media(max-width:850px){
+ .platform-shell .friends-page .roster-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .platform-shell .roster-nav button,.platform-shell .roster-nav button:last-child{width:100%;margin:0;min-width:0;font-size:13px;gap:5px;padding:7px 3px;min-height:44px}
+ :root .platform-shell .roster-body .friend-card{grid-template-columns:minmax(0,1fr) auto;gap:10px 4px;padding:12px 10px}
+ .platform-shell .roster-body .friend-card-actions{grid-column:2;grid-row:1;gap:0}
+ .platform-shell .roster-body .friend-card-actions button{min-width:40px;padding:6px;min-height:44px}
+ .platform-shell .roster-body .friend-card-actions .friend-play{padding-inline:7px}
+ .platform-shell .roster-ratings{grid-column:1/-1;justify-content:space-between;gap:5px}
+ .platform-shell .roster-ratings>span{display:flex;justify-content:center;align-items:center;gap:5px;flex:1}
+ .platform-shell .roster-ratings b{font-size:13px}
+ .platform-shell .roster-ratings small{font-size:11px}
+ .platform-shell .friend-portrait .avatar{width:40px;height:40px}
+ .platform-shell .roster-body .friend-identity{gap:9px}
+ .platform-shell .roster-body .friend-name{font-size:14px;gap:4px}
+}
+@media(max-width:420px){.platform-shell .roster-ratings small svg{display:none}}
+
+:root .platform-shell .site-nav-groups{display:grid;min-width:0;gap:4px}
+:root .platform-shell .site-nav-group{display:grid;min-width:0;gap:2px;border-block-start:1px solid #293242;padding-block:5px}
+:root .platform-shell .site-nav-group h2{color:#c3a978;font:600 11px/1.5 system-ui;margin:0;padding:2px 9px 3px}
+:root .platform-shell .site-nav-group button:focus-visible{outline:2px solid #dfbf77;outline-offset:-2px}
+:root .platform-shell .platform-sidebar .site-nav-group .platform-nav-item{width:100%;margin:0;line-height:1.35;min-height:clamp(31px,3.8dvh,42px);font-size:13px;padding:5px 9px}
+:root .platform-shell .platform-sidebar .site-nav-group .platform-nav-item.active{box-shadow:inset 3px 0 #e7c77f;background:#d7ad4919;color:#f6d799}
+:root .platform-shell:not([data-sidebar-collapsed=true]) .platform-sidebar .site-nav-modes{margin-inline-start:17px;border-inline-start:1px solid #394658;padding-inline-start:6px}
+:root .platform-shell[data-sidebar-collapsed=true] .platform-sidebar .site-nav-group h2{display:none}
+:root .platform-shell .mobile-menu .mobile-menu-grid{display:block}
+:root .platform-shell .mobile-menu .site-nav-group{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding-block:7px}
+:root .platform-shell .mobile-menu .site-nav-group h2{grid-column:1/-1;font-size:13px}
+:root .platform-shell .mobile-menu :is(.site-nav-row,.site-nav-modes){display:contents}
+:root .platform-shell .mobile-menu .site-nav-group button{display:flex;align-items:center;text-align:start;justify-content:flex-start;gap:7px;min-width:0;min-height:44px;font-size:13px;line-height:1.3;padding:7px 8px;white-space:normal;margin:0}
+:root .platform-shell .mobile-menu .site-nav-group button svg{flex:none}
+:root .platform-shell .mobile-menu .site-nav-group button[aria-current=page]{background:#e8bc5c22;border-color:#96733e;color:#ffe1a1}
+
+:root .platform-shell .top .header-actions>.online-friends{position:relative;order:0;flex:none}
+.online-friends-trigger{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 8px;border:1px solid #438870;border-radius:9px;background:#123b41;color:#9cf4c9;font:inherit;cursor:pointer;font-size:.875rem}
+.online-friends-trigger:hover,.online-friends-trigger[aria-expanded=true]{background:#194b50}
+.online-friends-panel{position:absolute;z-index:45;top:calc(100% + 8px);right:0;width:min(320px,calc(100vw - 24px));padding:12px;border:1px solid #527b8b;border-radius:12px;background:#112d49;box-shadow:0 12px 30px #030e1bd9;color:#eef6ff}
+.online-friends-panel h2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 8px;font-size:1rem}
+.online-friends-panel h2 span{color:#82e8b5}
+.online-friends-panel p{padding:10px 0;color:#c3d5e7;font-size:.9rem}
+.online-friends-panel ul{max-height:min(50vh,320px);overflow:auto;margin:0 0 8px;padding:0;list-style:none}
+.online-friends-panel li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #335571}
+.online-friends-panel li>.icon-button{flex:none}
+.online-friend-profile{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-align:start}
+.online-friend-profile bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.online-friend-avatar{position:relative;display:grid;place-items:center;inline-size:30px;block-size:30px;flex:none;overflow:hidden;border-radius:50%;background:#213f58}
+.online-friend-avatar>.player-photo{display:block;inline-size:100%;block-size:100%;object-fit:cover}
+.online-friend-avatar>.piece{inline-size:23px;block-size:23px}
+.online-friends-all{width:100%;margin-top:5px}
+@media(max-width:720px){
+ .online-friends-trigger>span{display:none}
+ :root .platform-shell .top .header-actions{position:relative}
+ :root .platform-shell .top .header-actions>.online-friends{position:static}
+}
+
+:root .platform-shell .online-friends-panel{background:#121c2c;border-color:#374659;color:#edf2f7}
+:root .platform-shell .online-friends-panel li{padding-block:5px;gap:4px;border-color:#303f52}
+:root .platform-shell .online-friend-profile{flex:1}
+:root .platform-shell .online-friends-panel li>.icon-button{width:40px;height:40px;display:grid;place-items:center}
+.platform-shell .quick-friend-name{display:grid;min-width:0;gap:3px;line-height:1.35}
+.platform-shell .quick-friend-name bdi{font-size:14px;font-weight:600}
+.platform-shell .quick-friend-name small{font-size:12px;color:#90d9b6}
+@media(max-width:720px){:root .platform-shell:not(.match-screen) .top .online-friends-panel{position:fixed;inset:60px auto auto 10px;width:min(330px,calc(100vw - 20px));max-height:calc(100dvh - 84px);overflow-y:auto}}

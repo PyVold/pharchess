@@ -172,6 +172,23 @@ try{
  assert.equal((await call(social,'carol',{action:'request',target:bob.user.friend_code.toLowerCase()})).status,200,'short codes accept lowercase');
  await call(social,'carol',{action:'remove',target:bob.user.public_id});
  await call(social,'alice',{action:'request',target:bob.user.public_id});await call(social,'alice',{action:'accept',target:bob.user.public_id});assert.equal(sqlite.prepare('SELECT status FROM friendships').get().status,'pending');await call(social,'bob',{action:'accept',target:alice.user.public_id});assert.equal(sqlite.prepare('SELECT status FROM friendships').get().status,'accepted');
+ const friendRow=(await data(await call(social,'alice'))).friends.find(f=>f.public_id===bob.user.public_id);
+ for(const k of ['bullet','blitz','rapid'])assert(Number.isFinite(friendRow[k]));
+ assert.equal(friendRow.playingRoom,null);
+ const watchMatchId='feed12345678';
+ const roomState={secrets:{w:'test-white',b:'test-black'}};
+ sqlite.prepare('UPDATE social_profiles SET seen=? WHERE user_id=?').run(Date.now(),'bob');
+ sqlite.prepare('INSERT INTO rooms(id,state,version) VALUES(?,?,0)').run(watchMatchId,JSON.stringify(roomState));
+ sqlite.prepare('INSERT INTO player_rooms(id,user_id,room_id,color) VALUES(?,?,?,?)').run('watch-test','bob',watchMatchId,'w');
+ const visibleRoom=async()=> (await data(await call(social,'alice'))).friends.find(f=>f.public_id===bob.user.public_id).playingRoom;
+ assert.equal(await visibleRoom(),watchMatchId);
+ for(const hidden of [{lock:'private'},{ended:'draw'},{tournamentId:'not-public'},{secrets:{w:'only',b:''}}]){
+  sqlite.prepare('UPDATE rooms SET state=? WHERE id=?').run(JSON.stringify({...roomState,...hidden}),watchMatchId);
+  assert.equal(await visibleRoom(),null);
+ }
+ sqlite.prepare('DELETE FROM player_rooms WHERE id=?').run('watch-test');
+ sqlite.prepare('DELETE FROM rooms WHERE id=?').run(watchMatchId);
+ console.log('PASS: friends see only public, active, filled rooms and all three ratings.');
  const dm=await module('app/api/messages/route'),messagesUrl='https://site.test/api/messages';
  const direct={action:'send',peer:bob.user.public_id,nonce:crypto.randomUUID(),replyTo:null,body:'Private rematch?'};
  assert.equal((await call(dm,null,undefined,messagesUrl)).status,401);

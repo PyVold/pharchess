@@ -15,7 +15,23 @@ export async function GET(request?:Request){try{const user=await getPlayerUser()
  }
  const now=Date.now();
  await db.prepare('UPDATE social_profiles SET seen=? WHERE user_id=? AND seen<?').bind(now,user.userId,now-20000).run();
- const friends=await db.prepare(`SELECT f.id,f.status,f.sender=? outgoing,p.display_name name,s.public_id,s.avatar,s.country,s.seen FROM friendships f JOIN social_profiles s ON s.user_id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END JOIN player_profiles p ON p.user_id=s.user_id WHERE (f.sender=? OR f.recipient=?) AND NOT EXISTS(SELECT 1 FROM blocks WHERE (owner=? AND target=s.user_id) OR (target=? AND owner=s.user_id)) ORDER BY f.created DESC LIMIT 100`).bind(user.userId,user.userId,user.userId,user.userId,user.userId,user.userId).all();
+ const friends=await db.prepare(`SELECT f.id,f.status,f.sender=? outgoing,p.display_name name,s.public_id,s.avatar,s.country,s.seen,
+  COALESCE(rb.rating,1200) bullet,COALESCE(rz.rating,1200) blitz,COALESCE(rr.rating,1200) rapid,
+  CASE WHEN f.status='accepted' AND s.seen>unixepoch()*1000-65000 THEN (
+   SELECT r.id FROM player_rooms pr JOIN rooms r ON r.id=pr.room_id
+   LEFT JOIN tournaments tr ON tr.id=json_extract(r.state,'$.tournamentId')
+   WHERE pr.user_id=s.user_id AND json_extract(r.state,'$.ended') IS NULL
+    AND json_extract(r.state,'$.lock') IS NULL
+    AND json_extract(r.state,'$.secrets.w')<>'' AND json_extract(r.state,'$.secrets.b')<>''
+    AND (json_extract(r.state,'$.tournamentId') IS NULL OR
+      (json_extract(tr.state,'$.visibility')='public' AND json_extract(tr.state,'$.status')<>'draft'))
+   ORDER BY pr.rowid DESC LIMIT 1
+  ) END playingRoom
+  FROM friendships f JOIN social_profiles s ON s.user_id=CASE WHEN f.sender=? THEN f.recipient ELSE f.sender END JOIN player_profiles p ON p.user_id=s.user_id
+  LEFT JOIN player_ratings rb ON rb.user_id=s.user_id AND rb.category='bullet'
+  LEFT JOIN player_ratings rz ON rz.user_id=s.user_id AND rz.category='blitz'
+  LEFT JOIN player_ratings rr ON rr.user_id=s.user_id AND rr.category='rapid'
+  WHERE (f.sender=? OR f.recipient=?) AND NOT EXISTS(SELECT 1 FROM blocks WHERE (owner=? AND target=s.user_id) OR (target=? AND owner=s.user_id)) ORDER BY f.created DESC LIMIT 100`).bind(user.userId,user.userId,user.userId,user.userId,user.userId,user.userId).all();
  const invites=await db.prepare(`
   SELECT i.id,i.room_id,p.display_name name,i.created,
    COALESCE(json_extract(r.state,'$.clock.initialMs'),json_extract(v.state,'$.game.clock.initialMs')) initialMs,

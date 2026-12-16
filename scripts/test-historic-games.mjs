@@ -47,3 +47,7 @@ const identities=new Set();
 for(const game of seed){const c=new Chess();c.loadPgn(game.pgn);assert.equal(historic.historicMetadata(game.pgn).moves,Math.ceil(c.history().length/2));const identity=c.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')).join(' ');assert(!identities.has(identity),'no duplicate scores under different names');identities.add(identity)}
 assert.equal(historic.historicIdentity(opera.pgn),historic.historicIdentity(opera.pgn.replace('Morphy, Paul','Different header')));
 sql.close();console.log('PASS: missing ratings stay blank, admin-only writes, PGN/source validation, duplicate guard, durable add/delete, audit, stale-edit conflict and deleted seeds stay deleted.');
+
+assert.equal(helpers.historicMetadata('[Date "Sat Dec 05 2020"]').year,'2020');
+for(const game of seed)assert.match(helpers.historicMetadata(game.pgn).year,/^\d{4}$/,game.id);
+console.log('PASS: all catalog years can be searched and sorted.');

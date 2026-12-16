@@ -7778,5 +7778,101 @@
   "توت عنخ آمون ملك، ونفرتيتي ملكة": {
     "en": "Tutankhamun as King, Nefertiti as Queen",
     "fr": "Toutânkhamon comme roi, Néfertiti comme dame"
+  },
+  "تحديث البث": {
+    "en": "Refresh",
+    "fr": "Actualiser"
+  },
+  "نوع المباراة": {
+    "en": "Game type",
+    "fr": "Type de partie"
+  },
+  "كل المباريات": {
+    "en": "All games",
+    "fr": "Toutes les parties"
+  },
+  "لاعبون بدون كمبيوتر": {
+    "en": "Human players only",
+    "fr": "Joueurs humains uniquement"
+  },
+  "مباريات الأصدقاء": {
+    "en": "Friends’ games",
+    "fr": "Parties des amis"
+  },
+  "مباريات مصنفة": {
+    "en": "Rated games",
+    "fr": "Parties classées"
+  },
+  "مسح الفلاتر": {
+    "en": "Clear filters",
+    "fr": "Réinitialiser"
+  },
+  "النتائج المعروضة من آخر تحديث ناجح.": {
+    "en": "Showing the last successful update.",
+    "fr": "Dernière mise à jour réussie affichée."
+  },
+  "كل النتائج": {
+    "en": "All results",
+    "fr": "Tous les résultats"
+  },
+  "ترتيب المباريات": {
+    "en": "Sort games",
+    "fr": "Trier les parties"
+  },
+  "الأقدم أولاً": {
+    "en": "Oldest first",
+    "fr": "Plus anciennes"
+  },
+  "الأحدث أولاً": {
+    "en": "Newest first",
+    "fr": "Plus récentes"
+  },
+  "الأقصر أولاً": {
+    "en": "Fewest moves",
+    "fr": "Plus courtes"
+  },
+  "لاعب، مباراة أو سنة": {
+    "en": "Player, game or year",
+    "fr": "Joueur, partie ou année"
+  },
+  "نقلات": {
+    "en": "moves",
+    "fr": "coups"
+  },
+  "طلبات الصداقة": {
+    "en": "Requests",
+    "fr": "Demandes"
+  },
+  "بحث في الأصدقاء": {
+    "en": "Search friends",
+    "fr": "Chercher un ami"
+  },
+  "مفيش طلبات صداقة حالياً": {
+    "en": "No pending friend requests",
+    "fr": "Aucune demande en attente"
+  },
+  "مفيش أصدقاء متصلين دلوقتي": {
+    "en": "No friends online right now",
+    "fr": "Aucun ami en ligne"
+  },
+  "اللعب": {
+    "en": "Play",
+    "fr": "Jouer"
+  },
+  "المجتمع": {
+    "en": "Community",
+    "fr": "Communauté"
+  },
+  "التدريب والتحليل": {
+    "en": "Practice & analysis",
+    "fr": "Entraînement et analyse"
+  },
+  "الحساب": {
+    "en": "Account",
+    "fr": "Compte"
+  },
+  "الأصدقاء الأونلاين": {
+    "en": "Online friends",
+    "fr": "Amis en ligne"
   }
 }
