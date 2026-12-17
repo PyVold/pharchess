@@ -1,6 +1,6 @@
 'use client';
 import {useState} from 'react';
-import {Eye,MessageSquare,Swords,UsersRound,Zap,ChevronRight} from 'lucide-react';
+import {Eye,MessageSquare,Swords,UsersRound,Zap,ChevronRight,Shuffle} from 'lucide-react';
 import {CountryFlag} from './country';
 import {PlayerAvatar} from './player-avatar';
 import {ChallengeOptions,type ChallengeSettings} from './challenge-options';
@@ -24,12 +24,15 @@ export function HomeFriends({social,onFriends,onProfile,onMessage,onWatch,onChal
  const friends=(social?.friends??[]).filter(f=>f.status==='accepted')
    .sort((a,b)=>Number(b.online)-Number(a.online)||Number(!!a.playingRoom)-Number(!!b.playingRoom)||a.name.localeCompare(b.name,language));
  const online=friends.filter(f=>f.online);
+ const ready=online.filter(f=>!f.playingRoom);
+ const pickLabel=language==='ar'?'تحدّي صديق متاح عشوائيًا':language==='fr'?'Défier un ami disponible au hasard':'Challenge a random available friend';
  const visible=onlineOnly?online:friends;
  return <>
   <section className={'dashboard-card dashboard-home-friends '+styles.panel}>
    <div className={styles.head}>
     <h2><UsersRound size={17}/>{t('الأصدقاء')}</h2>
     {social&&friends.length>0&&<button className={styles.filter} aria-pressed={onlineOnly} aria-label={t('الأصدقاء الأونلاين')+' '+online.length} title={t('الأصدقاء الأونلاين')} onClick={()=>filter(!onlineOnly)}><i/>{online.length}</button>}
+    {ready.length>0&&<button className={styles.shuffle} title={pickLabel} aria-label={pickLabel} onClick={()=>setChallenge(ready[Math.floor(Math.random()*ready.length)])}><Shuffle size={16}/></button>}
     <button className={styles.all} onClick={onFriends}>{t('كل الأصدقاء')}<ChevronRight size={14}/></button>
    </div>
    <div className={'dashboard-feed-content '+styles.scroll}>

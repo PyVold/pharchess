@@ -29,3 +29,7 @@
 .daily-week a[aria-current],.daily-week a:hover{background:#433622;box-shadow:inset 0 0 0 1px #e8bc6f;color:#fce0a4}
 .daily-week bdi{color:#92e9c2;font-size:11px}
 .daily-week+.daily-extra{margin-top:0}
+
+.daily-retry{padding:10px 12px;border:1px solid #dcb87544;border-radius:12px;background:#dcb8750a;margin-block:12px}
+.daily .daily-retry button{margin:0 0 6px;background:#453620;color:#ffdc95}
+.daily .daily-retry small{display:block;line-height:1.55}

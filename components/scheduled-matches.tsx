@@ -304,6 +304,9 @@ export function EventCalendar({tournaments,matches,focus,select,open,query='',st
  const {language,t}=useI18n();
  const [extra,setExtra]=useState<{matches?:ScheduledMatchView[];tournaments?:CalendarEntry[]}>({});
  const [failed,setFailed]=useState(false);
+ const [week,setWeek]=useState(false);
+ const [kind,setKind]=useState<'tour'|'game'|null>(null);
+ const weekly=week&&!archive;
  const needMatches=matches===undefined;
  const skip=needMatches&&(mine||archive||status==='draft');
  useEffect(()=>{
@@ -335,7 +338,7 @@ export function EventCalendar({tournaments,matches,focus,select,open,query='',st
  const events=[
   ...(tournaments??extra.tournaments??[]).map(e=>({...e,kind:'tour' as const})),
   ...games.map(e=>({...e,kind:'game' as const})),
- ].sort((a,b)=>a.startAt-b.startAt);
+ ].filter(e=>skip||!kind||e.kind===kind).sort((a,b)=>a.startAt-b.startAt);
  const today=new Date();
  const live=(e:CalendarEntry)=>e.status==='live'||e.status==='running';
  const featured=events.find(e=>e.kind==='tour'&&e.myRoom)??events.find(live)??events.find(e=>e.startAt>=today.getTime()&&e.status!=='cancelled');
@@ -351,18 +354,38 @@ export function EventCalendar({tournaments,matches,focus,select,open,query='',st
   items.push(e);grouped.set(d.getDate(),items);
  }
  const tour=t('البطولات'),game=t('الماتشات');
+ const limit=new Date(today.getFullYear(),today.getMonth(),today.getDate()+7);
+ const upcoming=weekly?events.filter(e=>live(e)||(e.startAt>=today.getTime()&&e.startAt<limit.getTime()&&!['cancelled','finished','draft'].includes(e.status))):[];
+ const dateLabel=new Intl.DateTimeFormat(locale,{weekday:'short',day:'numeric',month:'short'});
+ function eventRow(e:typeof events[number],date:Date){
+      const title=e.title||(e.kind==='game'?playersLabel(e.players):tour);
+      const info=[e.kind==='game'?game:tour,full.format(date),clock.format(e.startAt),title,e.kind==='game'?playersLabel(e.players):''].filter(Boolean).join(' · ');
+      const body=<><time dir="ltr" dateTime={new Date(e.startAt).toISOString()}>{clock.format(e.startAt)}</time>{live(e)&&<em>{t('مباشر')}</em>}<bdi>{title}</bdi></>;
+      const props={className:'pcm-event','data-kind':e.kind,'aria-label':info,title:info};
+      return e.kind==='tour'&&open?<button {...props} key={e.kind+e.id} onClick={()=>open(e.id)}>{body}</button>:
+       <a {...props} key={e.kind+e.id} href={schedulePage(e.kind==='game'?scheduledHref(e.id):'/?section=tournaments&tournament='+encodeURIComponent(e.id))}>{body}</a>;
+
+ }
  const Prev=language==='ar'?ArrowRight:ArrowLeft,Next=language==='ar'?ArrowLeft:ArrowRight;
  return <div className="pc-month" dir={language==='ar'?'rtl':'ltr'}>
   <style>{monthStyles}</style>
   <div className="pcm-head">
-   <strong aria-live="polite">{month.format(current)}</strong>
+   <strong aria-live="polite">{weekly?dateLabel.format(today)+' – '+dateLabel.format(limit.getTime()-1):month.format(current)}</strong>
+   {!archive&&<button aria-pressed={weekly} onClick={()=>setWeek(!weekly)}><CalendarDays size={16}/>{t('٧ أيام')}</button>}
+   {!weekly&&<>
    <button onClick={()=>select(today)}>{t('اليوم')}</button>
    <button aria-label={t('الشهر السابق')} onClick={()=>select(new Date(year,m-1,1))}><Prev size={17}/></button>
-   <button aria-label={t('الشهر التالي')} onClick={()=>select(new Date(year,m+1,1))}><Next size={17}/></button>
+   <button aria-label={t('الشهر التالي')} onClick={()=>select(new Date(year,m+1,1))}><Next size={17}/></button></>}
   </div>
-  <div className="pcm-key"><span data-kind="tour">{tour}</span>{!skip&&<span data-kind="game">{game}</span>}<small>{t('بتوقيت جهازك')}</small></div>
+  <div className="pcm-key">{skip?<span data-kind="tour">{tour}</span>:<>
+   <button data-kind="tour" aria-pressed={kind==='tour'} onClick={()=>setKind(kind==='tour'?null:'tour')}>{tour}</button>
+   <button data-kind="game" aria-pressed={kind==='game'} onClick={()=>setKind(kind==='game'?null:'game')}>{game}</button>
+  </>}<small>{t('بتوقيت جهازك')}</small></div>
   {failed&&!skip&&<p role="status">{needMatches?t('تعذر تحميل الماتشات المجدولة'):t('تعذر تحميل البطولات')}</p>}
-  <div className="pcm-grid">
+  {weekly?<div className="pcm-agenda">
+   {upcoming.map(e=><div key={e.kind+e.id}><strong>{dateLabel.format(e.startAt)}</strong>{eventRow(e,new Date(e.startAt))}</div>)}
+   {!upcoming.length&&(!needMatches||skip||extra.matches)&&<p role="status">{t('لا توجد نتائج')}</p>}
+  </div>:<><div className="pcm-grid">
    {Array.from({length:7},(_,i)=><div className="pcm-weekday" key={i}>{short.format(new Date(2024,0,i+1))}</div>)}
    {Array.from({length:Math.ceil((last+offset)/7)*7},(_,i)=>{
     const day=i-offset+1;
@@ -373,18 +396,11 @@ export function EventCalendar({tournaments,matches,focus,select,open,query='',st
      <div className="pcm-date" aria-current={date.toDateString()===today.toDateString()?'date':undefined}>
       <b>{number.format(day)}</b><small>{short.format(date)}</small>
      </div>
-     {entries.map(e=>{
-      const title=e.title||(e.kind==='game'?playersLabel(e.players):tour);
-      const info=[e.kind==='game'?game:tour,full.format(date),clock.format(e.startAt),title,e.kind==='game'?playersLabel(e.players):''].filter(Boolean).join(' · ');
-      const body=<><time dir="ltr" dateTime={new Date(e.startAt).toISOString()}>{clock.format(e.startAt)}</time>{live(e)&&<em>{t('مباشر')}</em>}<bdi>{title}</bdi></>;
-      const props={className:'pcm-event','data-kind':e.kind,'aria-label':info,title:info};
-      return e.kind==='tour'&&open?<button {...props} key={e.kind+e.id} onClick={()=>open(e.id)}>{body}</button>:
-       <a {...props} key={e.kind+e.id} href={schedulePage(e.kind==='game'?scheduledHref(e.id):'/?section=tournaments&tournament='+encodeURIComponent(e.id))}>{body}</a>;
-     })}
+     {entries.map(e=>eventRow(e,date))}
     </div>;
    })}
   </div>
-  {!grouped.size&&(!needMatches||skip||extra.matches)&&<p role="status">{t('لا توجد نتائج')+' · '+month.format(current)}</p>}
+  {!grouped.size&&(!needMatches||skip||extra.matches)&&<p role="status">{t('لا توجد نتائج')+' · '+month.format(current)}</p>}</>}
  </div>
 }
 
@@ -397,7 +413,12 @@ const monthStyles=`
 .pcm-key small{margin-inline-start:auto;color:#b1c2d3}
 .pc-month [data-kind=tour]{--accent:#f4c778;--fill:#493725;--ink:#ffe7b9}
 .pc-month [data-kind=game]{--accent:#72c6ff;--fill:#163e61;--ink:#d7efff}
-.pcm-key span:before{content:'';width:10px;height:10px;background:var(--accent);border-radius:3px}
+.pcm-agenda>div{display:grid;grid-template-columns:clamp(78px,22%,164px) minmax(0,1fr);align-items:center;padding:8px;gap:8px;background:#102336;border-block-end:1px solid #ffffff19}
+.pcm-agenda strong{font-size:13px;color:#e3eaf0}
+.pc-month .pcm-agenda .pcm-event{margin:0;padding:10px}
+.pcm-key button,.pcm-head button[aria-pressed]{display:flex;align-items:center;gap:6px;min-height:36px;border-radius:8px;padding:4px 9px;border:1px solid #ffffff24;background:#ffffff0b;color:inherit;font:inherit;cursor:pointer}
+.pc-month :is(.pcm-head,.pcm-key) button[aria-pressed=true]{border-color:var(--accent,#e7bd72);color:#ffe8b6;background:var(--fill,#493725)}
+.pcm-key :is(button,span):before{content:'';width:10px;height:10px;background:var(--accent);border-radius:3px}
 .pcm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;border:1px solid #344556;border-radius:12px;overflow:hidden;background:#344556}
 .pcm-weekday{text-align:center;background:#182e43;color:#c0d0df;font-size:13px;padding:9px 0}
 .pcm-day,.pcm-blank{background:#102336;min-height:clamp(90px,10cqi,128px);padding:5px;min-width:0}

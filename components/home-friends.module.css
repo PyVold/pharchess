@@ -34,3 +34,7 @@
  .panel .scroll {max-height:162px}
  .list .chat,.list .play {width:44px;height:44px}
 }
+
+.panel .head{flex-wrap:wrap}
+.panel .head .shuffle{background:#47391f;color:#ffda8f;justify-content:center;min-width:34px;border-radius:9px}
+.panel .head .shuffle:hover{background:#654d24}

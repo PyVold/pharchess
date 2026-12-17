@@ -39,6 +39,18 @@ function RunView({day,today}:{day:number;today:number}){
  const key=dayKey(day),daily=day===today;
  const [book,setBook]=useState(readBook);
  const [practice,setPractice]=useState(!daily);
+ const [retry,setRetry]=useState<string[]|null>(null);
+ // Only completed days. Practice never writes scores or reveals unfinished daily positions.
+ const missed=useMemo(()=>{
+  const pool=new Set<string>();
+  for(let n=today;n>today-7;n--){
+   const marks=book[dayKey(n)]?.marks;
+   if(marks?.length===3)for(let i=0;i<3;i++)if(marks[i]==='0')pool.add(sets[n%sets.length][i]);
+  }
+  return [...pool];
+ },[book,today]);
+ const puzzles=retry??sets[day%sets.length];
+ const total=puzzles.length;
  const [trial,setTrial]=useState<Run>({marks:'',used:false});
  const [saved,setSaved]=useState(true);
  const run=practice?trial:book[key]??{marks:'',used:false};
@@ -47,8 +59,8 @@ function RunView({day,today}:{day:number;today:number}){
  const [notice,setNotice]=useState('');
  const [copy,setCopy]=useState('');
  const [hint,setHint]=useState(false);
- const index=last??Math.min(2,run.marks.length);
- const fen=sets[day%sets.length][index];
+ const index=last??Math.min(total-1,run.marks.length);
+ const fen=puzzles[index];
  const start=useMemo(()=>new Chess(fen),[fen]);
  const answer=useMemo(()=>start.moves({verbose:true}).find(m=>m.san.endsWith('#'))!,[start]);
  const game=useMemo(()=>{
@@ -56,7 +68,7 @@ function RunView({day,today}:{day:number;today:number}){
   if(last!==null)c.move(answer.san);
   return position(c);
  },[fen,last,answer]);
- const done=run.marks.length===3;
+ const done=run.marks.length===total;
  const score=run.marks.split('1').length-1;
  const title=say('Daily Mate','تحدّي اليوم','Mat du jour');
  const points=say('First try, no hints','من أول محاولة من غير تلميح','Du premier coup, sans indice');
@@ -99,19 +111,29 @@ function RunView({day,today}:{day:number;today:number}){
   }catch(e){if((e as Error).name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);setCopy(say('Copied','اتنسخ','Copié'))}catch{setCopy(text+'\n'+url)}
  }
+ const retryTitle=say('Retry missed puzzles','راجع الألغاز الصعبة','Revoir les problèmes difficiles');
+ function drill(){
+  const pool=missed.slice();
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  setRetry(pool.slice(0,3));setPractice(true);setTrial({marks:'',used:false});reset();
+  window.scrollTo({top:0,behavior:'instant'});
+ }
  const back=say('Home','الرئيسية','Accueil');
  return <main className="daily" data-piece-style="classic" dir={language==='ar'?'rtl':'ltr'}>
   <header><a href="/"><Home size={18}/>PharChess</a><a href="/">{back}</a></header>
   <div className="daily-layout">
    <div className="daily-play">
-    <div className="daily-label"><strong>{start.turn()==='w'?say('White to move','الأبيض يلعب','Trait aux blancs'):say('Black to move','الأسود يلعب','Trait aux noirs')}</strong><bdi>{index+1} / 3</bdi></div>
+    <div className="daily-label"><strong>{start.turn()==='w'?say('White to move','الأبيض يلعب','Trait aux blancs'):say('Black to move','الأسود يلعب','Trait aux noirs')}</strong><bdi>{index+1} / {total}</bdi></div>
     <PieceStyleContext.Provider value="classic"><Board key={fen} game={game} color={start.turn()} selected={selected} onSquare={pick} onSelect={select} onDrop={move} flipped={start.turn()==='b'} locked={last!==null||done} coordinates hints/></PieceStyleContext.Provider>
    </div>
    <section>
     <div className="daily-label"><time dir="ltr">{key} UTC</time><span><Flame size={17}/>{streak} {say('day streak','يوم متواصل','jours de suite')}</span></div>
-    <h1>{practice?say('Practice','تدريب','Entraînement'):title}</h1>
-    <div className="daily-progress">{[0,1,2].map(n=><span key={n} data-mark={run.marks[n]}>{run.marks[n]==='1'?<Check size={18}/>:run.marks[n]==='0'?<Lightbulb size={16}/>:n+1}</span>)}</div>
-    <h2>{done?<><bdi>{score} / 3</bdi> · {points}</>:say('Checkmate in one','مات في نقلة واحدة','Mat en un coup')}</h2>
+    <h1>{retry?retryTitle:practice?say('Practice','تدريب','Entraînement'):title}</h1>
+    <div className="daily-progress">{puzzles.map((_,n)=><span key={n} data-mark={run.marks[n]}>{run.marks[n]==='1'?<Check size={18}/>:run.marks[n]==='0'?<Lightbulb size={16}/>:n+1}</span>)}</div>
+    <h2>{done?<><bdi>{score} / {total}</bdi> · {points}</>:say('Checkmate in one','مات في نقلة واحدة','Mat en un coup')}</h2>
     {!done&&<p>{say('One point for each mate found on your first try without help.','نقطة لكل مات من أول محاولة ومن غير مساعدة.','Un point par mat trouvé du premier coup, sans aide.')}</p>}
     <div role="status" className="daily-note">{notice} {last!==null&&<bdi dir="ltr">{answer.san} ({answer.from} → {answer.to})</bdi>}</div>
     {!done&&last===null&&<div className="daily-tools">
@@ -119,9 +141,13 @@ function RunView({day,today}:{day:number;today:number}){
      {(hint||run.used)&&<button onClick={()=>solve(true)}>{say('Show solution','اعرض الحل','Voir la solution')}</button>}
     </div>}
     {!done&&last!==null&&<button className="primary" onClick={reset}>{say('Next puzzle','اللغز التالي','Problème suivant')}</button>}
-    <button className={done?'primary':''} onClick={share}><Share2 size={17}/>{done?say('Share score','شارك نتيجتك','Partager le score'):say('Challenge a friend','اتحدّى صاحبك','Défier un ami')}</button>
+    {!retry&&<button className={done?'primary':''} onClick={share}><Share2 size={17}/>{done?say('Share score','شارك نتيجتك','Partager le score'):say('Challenge a friend','اتحدّى صاحبك','Défier un ami')}</button>}
     {copy&&<p role="status" dir="auto">{copy}</p>}
     {done&&<button onClick={()=>{setPractice(true);setTrial({marks:'',used:false});reset()}}><Target size={17}/>{say('Play again for practice','العب تاني للتدريب','Rejouer pour s’entraîner')}</button>}
+    {missed.length>0&&(!retry||done)&&<div className="daily-retry">
+     <button onClick={drill}><Target size={17}/>{retryTitle} · {Math.min(missed.length,3)}</button>
+     <small>{say('From the last 7 days, including puzzles solved with hints. Your score stays the same.','من آخر ٧ أيام، بما فيها الألغاز اللي استخدمت فيها تلميح. نتيجتك مش هتتغير.','Sur 7 jours, indices compris. Ton score reste inchangé.')}</small>
+    </div>}
     <div className="daily-week">
      <strong>{say('Last 7 days','آخر ٧ أيام','Les 7 derniers jours')}</strong>
      <nav aria-label={say('Puzzle archive','أرشيف الألغاز','Archives des problèmes')}>
@@ -136,7 +162,7 @@ function RunView({day,today}:{day:number;today:number}){
       })}
      </nav>
     </div>
-    {!daily&&<a className="daily-extra" href="/daily">{title}</a>}
+    {(!daily||retry)&&<a className="daily-extra" href="/daily">{title}</a>}
     <small>{!saved?say('Storage unavailable','الحفظ مش متاح','Stockage indisponible'):practice?say('Practice does not change your daily score.','التدريب مش بيغيّر نتيجة اليوم.','Le mode entraînement ne modifie pas le score du jour.'):say('Progress saved on this device. New puzzles at 00:00 UTC.','التقدّم محفوظ على الجهاز ده. ألغاز جديدة الساعة 00:00 UTC.','Progression sur cet appareil. Nouveaux problèmes à 00:00 UTC.')}</small>
    </section>
   </div>
