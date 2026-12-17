@@ -1,4 +1,5 @@
 'use client';
+import {useBoardSound} from './board-sound';
 import {BotBadge} from './bot-badge';
 import {useContext,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Chess,type Move} from 'chess.js';
@@ -36,6 +37,7 @@ export function ReviewOptions({settings,onChange,disabled=false}:{settings:Revie
 }
 export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details,embedded=false,startOnOpen=false,initialSettings=defaultReviewSettings}:{initialSettings?:ReviewSettings;startOnOpen?:boolean;embedded?:boolean;pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
  const {t,language}=useI18n(),parsed=useMemo(()=>{try{return parseReviewGame(pgn)}catch{return null}},[pgn,historical]);
+ const playMove=useBoardSound();
  const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[filter,setFilter]=useState<MoveGrade|null>(null),[alternative,setAlternative]=useState<string[]>([]);
  const [theme,setTheme]=useState(historical?'antique':'royal'),[analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
  const [settings,setSettings]=useState(initialSettings);
@@ -94,6 +96,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  useEffect(()=>{const list=moveList.current,item=list?.querySelector<HTMLElement>('[aria-current="step"]');if(list&&item){const top=item.offsetTop-list.offsetTop;if(top<list.scrollTop)list.scrollTop=top;else if(top+item.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+item.offsetHeight-list.clientHeight}},[ply]);
  function clearTrial(){setAnimatedFen(undefined);setTrialBase(null);setTrialSquare(null);setTrialPromotion(null);setAlternative([])}
  function jump(next:number){
+  if(parsed&&next!==ply&&next>=0&&next<=parsed.moves.length)playMove(parsed.moves[next-1]?.san??'');
   setPly(next);clearTrial();setShowBest(false);
   if(next===ply+1&&!trialActive&&!showBest)setAnimatedFen(parsed?.fens[next]);
  }
@@ -157,6 +160,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   if(!promotion&&choices.some(move=>move.promotion)){setTrialPromotion({from,to});return}
   const move=new Chess(boardGame.fen).move({from,to,promotion});
   if(!trialActive)setTrialBase(showBest?Math.max(0,ply-1):ply);
+  playMove(move.san);
   setAnimatedFen(move.after);
   setAlternative(line=>showBest?[move.san]:[...line,move.san]);
   setShowBest(false);setTrialSquare(null);setTrialPromotion(null);
@@ -262,6 +266,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
    {variation.length>0&&<div className="review-line">
     <span>{t(showBest?'خط أفضل بديل':ply||trialActive?'رد الخصم':'الخط المقترح')}</span>
     <div dir="ltr">{variation.map((move,i)=><button key={i} className="text-action" onClick={()=>{
+     playMove(move.san);
      const steps=variation.slice(0,i+1).map(step=>step.san);
      if(trialActive){
       setAnimatedFen(undefined);setTrialSquare(null);setTrialPromotion(null);

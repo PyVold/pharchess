@@ -32,3 +32,11 @@ console.log('PASS: gesture unlock, default sound, explicit mute migration, inter
 
 player.unlock();const cueStart=starts;const fingerprints=new Set();for(const kind of Object.keys(sounds.soundLabels)){for(const rate of [44100,48000]){const pcm=sounds.renderSound(kind,rate);assert(pcm.length<rate*2&&pcm.length>rate*.02);assert(pcm.every(Number.isFinite));assert(pcm.some(v=>v!==0));assert.equal(pcm[0],0);assert.equal(pcm.at(-1),0);let peak=0;for(const v of pcm)peak=Math.max(peak,Math.abs(v));assert(peak<=.88001);if(rate===48000)fingerprints.add(pcm.length+':'+Array.from(pcm.slice(0,400)).join(','))}await player.play(kind)}assert.equal(starts-cueStart,Object.keys(sounds.soundLabels).length,'every cue plays through the Web Audio buffer path');assert.equal(fingerprints.size,Object.keys(sounds.soundLabels).length,'all sound cues are distinct');assert.equal(soundForMove({check:false,history:['O-O']}),'castle');assert.equal(soundForMove({check:false,history:['bxa8=Q'],last:{captured:'r'}}),'promotion');assert.equal(soundForGameEnd('white-win-mate','w'),'win');assert.equal(soundForGameEnd('white-win-time','b'),'loss');assert.equal(soundForGameEnd('agreement','w'),'draw');assert.equal(soundForGameEnd('cancelled','w'),null);assert.equal(soundForGameEnd('black-win-resign',null),'end');
 console.log('PASS: fourteen original percussion cues at 44.1/48 kHz, bounded peaks, silent boundaries, castling, promotion and game-end classification.');
+for(const [san,cue] of [['e4','move'],['Nxe5','capture'],['Bxf7+','check'],['Qh4#','check'],['O-O-O','castle'],['b8=Q','promotion']]){
+ assert.equal(soundForMove({check:false,history:[san]}),cue);
+}
+for(const kind of ['move','capture','check','castle']){
+ const samples=sounds.renderSound(kind,48000);
+ const peak=samples.reduce((n,x)=>Math.max(n,Math.abs(x)),0);
+ assert(peak>.85&&peak<.89,'audible peak with headroom');
+}

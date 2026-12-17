@@ -1,4 +1,5 @@
 'use client';
+import {useBoardSound} from '../../components/board-sound';
 import {shareCard} from '../../components/share-card';
 import {useEffect,useMemo,useState} from 'react';
 import {Chess} from 'chess.js';
@@ -35,6 +36,7 @@ export default function Challenge(){
 
 function RunView({day,today}:{day:number;today:number}){
  const {language}=useI18n();
+ const playMove=useBoardSound();
  const say=(en:string,ar:string,fr:string)=>language==='ar'?ar:language==='fr'?fr:en;
  const key=dayKey(day),daily=day===today;
  const [book,setBook]=useState(readBook);
@@ -83,7 +85,7 @@ function RunView({day,today}:{day:number;today:number}){
  }
  function solve(reveal=false){
   if(last!==null||done)return;
-  setLast(index);select(null);
+  playMove(answer.san);setLast(index);select(null);
   record({marks:run.marks+(run.used||reveal?'0':'1'),used:false});
   setNotice(reveal?say('Solution','الحل','Solution'):say('Checkmate!','كش مات!','Échec et mat !'));
  }
