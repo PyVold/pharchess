@@ -1,3 +1,4 @@
+.game-review-panel .review-eval>div{height:var(--review-white)}
 .pc-report[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;padding:0;width:min(100%,540px);max-width:100%;height:min(930px,100dvh);max-height:100dvh;border:0;border-radius:16px;background:#232220;color:white;font:16px/1.3 system-ui}
 .pc-report::backdrop{background:#050a14bd;backdrop-filter:blur(4px)}
 .pc-report button{display:flex;align-items:center;justify-content:center;cursor:pointer;background:none;color:inherit;border:0;padding:0;font:inherit;min-width:0}
@@ -38,3 +39,47 @@
 .pc-line{padding:7px 10px;border-inline-start:3px solid #83b9e6;background:#ffffff08;margin:6px 0}
 .pc-line+.pc-line{border-color:#9ecc74}.pc-line bdi{font-weight:700;color:#fff}
 @media(max-width:570px){.pc-report[open]{border-radius:0}.pc-report>header{padding-top:max(6px,env(safe-area-inset-top))}}
+/* Replay comes before settings and results on touch screens. */
+@media(max-width:950px){
+ :root .platform-shell .game-review-panel .review-replay{order:-1}
+ :root .platform-shell .game-review-panel .review-tools{gap:6px;min-width:0}
+ :root .platform-shell .game-review-panel .review-outcome{order:1}
+ :root .platform-shell .game-review-panel .review-replay .replay-controls{padding:3px 0;gap:5px}
+ :root .platform-shell .game-review-panel .review-replay button{padding:0;min-height:44px;height:44px;font:600 26px/1 system-ui;color:var(--gold);border-radius:8px}
+ :root .platform-shell .game-review-panel .review-replay .review-slider{margin:0;height:18px;min-height:0;padding:0}
+ .game-review-panel .review-sidebar>.pgn-review-actions{min-width:0}
+ .game-review-panel .review-sidebar :is(select,label,.review-options,.review-details){min-width:0;max-width:100%}
+}
+@media(max-width:850px){
+ :root .platform-shell .game-review-panel .review-board-column{grid-row:1}
+ .game-review-panel .review-sidebar>.review-tools{grid-row:2;margin-block-start:0}
+ .game-review-panel .review-sidebar>.pgn-review-actions{grid-row:3}
+ .game-review-panel .review-sidebar:has(>.pgn-review-actions):not(:has(.pc-open-report))>.pgn-review-actions{grid-row:2}
+ .game-review-panel .review-sidebar:has(>.pgn-review-actions):not(:has(.pc-open-report))>.review-tools{grid-row:3}
+ :root .platform-shell .game-review-panel .review-player{min-height:23px;padding:2px 6px;font-size:12px;line-height:19px}
+ :root .platform-shell .game-review-panel .review-player span{flex:none}
+}
+@media(max-width:850px) and (orientation:portrait), (max-width:559px){
+ :root .platform-shell .platform-workspace>:is(.game-review-panel,.historic-player:has(.game-review-panel)){
+  margin-inline:calc(2px - var(--page-gutter,14px));padding:0 0 16px;border:0;border-radius:0
+ }
+ :root .platform-shell .game-review-panel .review-board-column{
+  width:min(100%,var(--review-column-size,100%));max-width:720px
+ }
+ :root .platform-shell .game-review-panel .review-board-row{display:flex;flex-direction:column;gap:3px}
+ :root .platform-shell .game-review-panel .review-board-row .review-temple{padding:0;border:0;box-shadow:none;border-radius:0}
+ .game-review-panel .review-eval{height:14px;flex-direction:row;justify-content:flex-start;background:#283340}
+ .game-review-panel .review-eval>div{height:100%;width:var(--review-white);transition:width .25s}
+ .game-review-panel .review-eval>span{inset:0 auto 0 50%;width:auto;transform:translateX(-50%);padding-inline:6px;writing-mode:horizontal-tb;line-height:14px;color:#fff;background:#14232e;text-shadow:none}
+ .game-review-panel .review-sidebar>:is(.review-tools,.review-details,.pgn-review-actions){margin-inline:6px}
+ .game-review-panel .review-replay{position:sticky;top:env(safe-area-inset-top,0px);z-index:16;background:#111726}
+}
+@media(min-width:560px) and (max-width:950px) and (orientation:landscape){
+ :root .platform-shell .game-review-panel .review-layout{grid-template-columns:minmax(0,1fr) minmax(240px,46%);gap:10px}
+ :root .platform-shell .game-review-panel .review-board-column{grid-column:1;grid-row:1;width:min(100%,var(--review-column-size,55svh))}
+ :root .platform-shell .game-review-panel .review-sidebar{display:flex;flex-direction:column;grid-column:2;grid-row:1;max-height:var(--review-available-height,70svh);overflow:auto;padding:5px;gap:6px;min-width:0}
+ :root .platform-shell .platform-workspace>.game-review-panel{padding-block-start:0}
+ .game-review-panel .review-sidebar>*{flex:none}
+ .game-review-panel .review-sidebar>.review-tools{order:-1}
+ .game-review-panel .review-replay{position:sticky;top:-5px;z-index:16;background:#111726}
+}
