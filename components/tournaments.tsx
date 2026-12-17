@@ -1,4 +1,5 @@
 'use client';
+import {EventCalendar} from './scheduled-matches';
 import {WinnerBadge} from './winner-badge';
 import {RewardRules} from './rewards';
 import {defaultRewards,type RewardRule} from '../lib/reward-catalog';
@@ -24,127 +25,6 @@ function TournamentForm({existing,onSaved,onCancel}:{existing?:Detail;onSaved:(i
  const numbers=(['seconds','increment','rounds','durationMinutes','minPlayers','maxPlayers','minRating','maxRating','checkinMinutes','breakSeconds','arrivalSeconds','groupSize','spectatorDelay'] as const);
  return <form className="tournament-form" onSubmit={save}><h2>{L(existing?'edit':'create')}</h2><label>{L('cover')}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{const file=e.target.files?.[0];if(!file)return;setBusy(true);try{const data=new FormData();data.append('file',file);const r=await fetch('/api/tournament-cover',{method:'POST',body:data}),d=await r.json() as {url:string;error?:string};if(!r.ok)throw Error(d.error);setCover(d.url)}catch(error){setError((error as Error).message)}finally{setBusy(false)}}}/>{cover&&<img className="tour-cover-preview" src={siteAsset(cover)} alt=""/>}</label><div className="tour-form-grid"><label>{L('title')}<input required maxLength={80} minLength={3} value={title} onChange={e=>setTitle(e.target.value)}/></label><label>{L('mode')}<select value={mode} onChange={e=>setMode(e.target.value as TournamentMode)}>{Object.keys(modeLabels).map(m=><option key={m} value={m}>{M(m as TournamentMode)}</option>)}</select></label><label>{L('start')}<input type="datetime-local" required value={start} onChange={e=>setStart(e.target.value)}/></label><label>{L('visibility')}<select value={visibility} onChange={e=>setVisibility(e.target.value as 'public'|'private')}><option value="public">{L('public')}</option><option value="private">{L('private')}</option></select></label>{numbers.map(key=><label key={key}>{L(key)}<input type="number" required min={key==='seconds'?60:key==='minPlayers'||key==='maxPlayers'?2:key==='arrivalSeconds'?60:key==='breakSeconds'?5:key==='rounds'?1:key==='groupSize'?3:0} max={key==='maxPlayers'||key==='minPlayers'?64:key==='rounds'?12:key==='seconds'?3600:key==='arrivalSeconds'?300:key==='groupSize'?8:key==='spectatorDelay'||key==='breakSeconds'?600:key==='durationMinutes'?240:key==='increment'||key==='checkinMinutes'?60:4000} value={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:Number(e.target.value)}))}/></label>)}<label>{L('repeatDays')}<select value={settings.repeatDays} onChange={e=>setSettings(s=>({...s,repeatDays:Number(e.target.value)}))}><option value="0">{L('noRepeat')}</option><option value="7">{L('weekly')}</option><option value="30">{L('monthly')}</option></select></label></div><label>{L('description')}<textarea maxLength={1200} value={description} onChange={e=>setDescription(e.target.value)}/></label><label>{L('rules')}<textarea maxLength={2000} value={rules} onChange={e=>setRules(e.target.value)}/></label><RewardRules value={rewards} onChange={setRewards}/><div className="tour-toggle-grid">{(['rated','approval','manualRounds','streaks'] as const).map(key=><label key={key}><input type="checkbox" checked={settings[key]} onChange={e=>setSettings(s=>({...s,[key]:e.target.checked}))}/>{L(key)}</label>)}</div>{error&&<p role="alert" className="error">{error}</p>}<div className="tour-actions"><button className="gold-btn" disabled={busy}>{L(existing?'saveChanges':'save')}</button><button type="button" className="ghost-btn" onClick={onCancel}>{L('abort')}</button></div></form>
 }
-function calendarMonth(focus:Date){
- const year=focus.getFullYear(),month=focus.getMonth();
- const offset=(new Date(year,month,1).getDay()+6)%7;
- const last=new Date(year,month+1,0).getDate();
- return Array.from({length:Math.ceil((offset+last)/7)*7},(_,i)=>
-  i<offset||i>=offset+last?null:new Date(year,month,i-offset+1));
-}
-
-function TournamentCalendar({events,focus,select,open,enter}:{
- events:Card[];focus:Date;select:(date:Date)=>void;open:(id:string)=>void;enter:(room:string)=>void;
-}){
- const {language,L,M}=useWords();
- const label=(ar:string,en:string,fr:string)=>language==='ar'?ar:language==='fr'?fr:en;
- const locale=label('ar-EG','en-GB','fr-FR');
- const month=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'});
- const full=new Intl.DateTimeFormat(locale,{dateStyle:'full'});
- const clock=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
- const number=new Intl.NumberFormat(locale);
- const today=new Date();
- const groups=new Map<string,Card[]>();
- for(const event of events){
-  const key=new Date(event.startAt).toDateString();
-  const group=groups.get(key)??[];
-  group.push(event);
-  groups.set(key,group);
- }
- const agenda=groups.get(focus.toDateString())??[];
- const nearby=events.find(e=>e.startAt>focus.getTime())??events.at(-1);
- function move(delta:number){
-  const target=new Date(focus.getFullYear(),focus.getMonth()+delta,1);
-  const first=events.find(e=>month.format(e.startAt)===month.format(target));
-  select(first?new Date(first.startAt):target);
- }
- const prev=label('الشهر السابق','Previous month','Mois précédent');
- const next=label('الشهر التالي','Next month','Mois suivant');
- return <div className="tc-wrap">
-  <style>{calendarStyles}</style>
-  <div className="tc-layout">
-   <div className="tc-month">
-    <div className="tc-bar">
-     <strong aria-live="polite">{month.format(focus)}</strong>
-     <button onClick={()=>select(today)}>{label('اليوم','Today',"Aujourd’hui")}</button>
-     <button aria-label={prev} onClick={()=>move(-1)}>{language==='ar'?'›':'‹'}</button>
-     <button aria-label={next} onClick={()=>move(1)}>{language==='ar'?'‹':'›'}</button>
-    </div>
-    <div className="tc-grid">
-     {Array.from({length:7},(_,i)=><small key={i}>{new Date(2024,0,i+1).toLocaleDateString(locale,{weekday:'short'})}</small>)}
-     {calendarMonth(focus).map((day,i)=>{
-      if(!day)return <span key={i}/>;
-      const items=groups.get(day.toDateString())??[];
-      const first=items.find(e=>e.status==='running')??items.find(e=>e.status==='open')??items[0];
-      const active=day.toDateString()===focus.toDateString();
-      const current=day.toDateString()===today.toDateString();
-      return <button key={i} aria-pressed={active} aria-current={current?'date':undefined}
-       aria-label={full.format(day)+' · '+L('tournaments')+' '+number.format(items.length)}
-       data-state={first?.status} onClick={()=>select(day)}>
-       <b>{number.format(day.getDate())}</b>
-       {first&&<><em>{number.format(items.length)}</em><span dir="ltr">{clock.format(first.startAt)}</span></>}
-      </button>
-     })}
-    </div>
-    <div className="tc-key">{['open','running','finished'].map(s=><span key={s} data-state={s}>{L(s)}</span>)}</div>
-   </div>
-   <div className="tc-agenda">
-    <strong aria-live="polite">{full.format(focus)}</strong>
-    <small>{label('التوقيت المحلي','Local time','Heure locale')} · <bdi>{clock.resolvedOptions().timeZone}</bdi></small>
-    {!agenda.length&&<p>{label('مفيش بطولات ظاهرة في اليوم ده','No tournaments to show for this day','Aucun tournoi à afficher ce jour-là')}</p>}
-    {!agenda.length&&nearby&&<button className="ghost-btn" onClick={()=>select(new Date(nearby.startAt))}>{date(nearby.startAt,language)} · <bdi>{nearby.title}</bdi></button>}
-    {agenda.map(c=><article key={c.id} data-state={c.status}>
-     <div><time dateTime={new Date(c.startAt).toISOString()} dir="ltr">{clock.format(c.startAt)}</time> · {L(c.status)}{c.mine?' · '+L(c.myStatus||'registered'):''}</div>
-     <button className="tc-title" onClick={()=>open(c.id)}><bdi>{c.title}</bdi></button>
-     <small>{M(c.mode)} · <bdi dir="ltr">{c.settings.seconds/60}+{c.settings.increment}</bdi> · {L('participants')} <bdi dir="ltr">{c.count}/{c.settings.maxPlayers}</bdi></small>
-     <div className="tour-actions">
-      <button className={c.myRoom?'ghost-btn':'gold-btn'} onClick={()=>open(c.id)}>{label('التفاصيل','Details','Détails')}</button>
-      {c.myRoom&&<button className="gold-btn" onClick={()=>enter(c.myRoom!)}>{L('enter')}</button>}
-     </div>
-    </article>)}
-   </div>
-  </div>
- </div>
-}
-
-const calendarStyles=`
-.tc-wrap{container-type:inline-size;margin-block:16px;min-width:0}
-.tc-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(265px,1fr);gap:14px;align-items:start}
-.tc-month,.tc-agenda{border:1px solid #ffffff21;background:#071e3099;border-radius:16px;padding:16px;min-width:0;color:#f4f4ee}
-.tc-bar,.tc-key{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.tc-bar strong,.tc-agenda>strong{font-size:18px;color:#f4d59c;margin-inline-end:auto;display:block}
-.tc-bar button,.tc-grid button{border:1px solid #ffffff17;border-radius:9px;background:#ffffff08;color:inherit;cursor:pointer}
-.tc-bar button{min-width:36px;min-height:36px;padding:0 9px}
-.tc-bar button[aria-label]{font-size:23px}
-.tc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}
-.tc-grid small{text-align:center;font-size:12px;color:#bdcdd7;padding-block:4px}
-.tc-grid button{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;min-width:0;height:clamp(54px,7cqi,76px);padding:7px;font-size:14px}
-.tc-wrap [data-state]{--mark:#afbfcb}
-.tc-wrap [data-state=open]{--mark:#f3c67d}
-.tc-wrap [data-state=running]{--mark:#65e8ac}
-.tc-grid button[data-state]{background:#ffffff10}
-.tc-grid em,.tc-key span:before{background:var(--mark);border-radius:8px}
-.tc-grid em{position:absolute;inset-inline-end:4px;top:5px;color:#081d2b;font:700 11px/16px sans-serif;min-width:16px}
-.tc-grid button span{font-size:12px;color:var(--mark);font-weight:600}
-.tc-grid button[aria-current] b{text-decoration:underline 2px #f4cd8a;text-underline-offset:4px}
-.tc-grid button[aria-pressed=true]{background:#634d2b;border-color:#ffd996;box-shadow:inset 0 0 0 1px #ffd996}
-.tc-wrap button:hover,.tc-wrap button:focus-visible{outline:2px solid #f4d59c;outline-offset:1px}
-.tc-key{gap:14px;font-size:12px}
-.tc-key span:before{content:'';display:inline-block;width:8px;height:8px;margin-inline-end:5px}
-.tc-agenda{overflow-wrap:anywhere}
-.tc-agenda small,.tc-agenda p{display:block;color:#bbcbd5;margin-top:6px;font-size:13px}
-.tc-agenda article{margin-top:14px;padding:12px;border-inline-start:3px solid var(--mark);background:#ffffff09;border-radius:6px}
-.tc-agenda article>div:first-child{color:var(--mark);font-size:13px}
-.tc-agenda time{font-weight:bold;font-size:16px}
-.tc-agenda .tc-title{display:block;text-align:start;color:white;font-size:18px;font-weight:bold;margin-top:5px;cursor:pointer;white-space:normal}
-.tc-agenda .tour-actions{margin-bottom:0}
-@container(max-width:760px){.tc-layout{grid-template-columns:minmax(0,1fr)}}
-@container(max-width:490px){
-.tc-month{padding:7px}.tc-bar strong{font-size:15px}.tc-grid{gap:3px}
-.tc-grid small{font-size:10px}.tc-grid button{align-items:center;padding:4px 0;height:47px;font-size:13px}
-.tc-grid em{position:static;font-size:10px;line-height:14px}.tc-grid button span{display:none}
-}
-`;
-
 export function Tournaments({isAdmin,onOpen,onSignIn,onProfile,onSelect,initialId=''}:{onSelect?:(value:string)=>void;isAdmin:boolean;onOpen:(id:string)=>void;onSignIn:()=>void;onProfile:(id:string)=>void;initialId?:string}){
  const {L,M,language}=useWords(),[archived,setArchived]=useState(false),[deleteTitle,setDeleteTitle]=useState(''),[showSeason,setShowSeason]=useState(false),[season,setSeason]=useState(new Date().toISOString().slice(0,7)),[seasonPlayers,setSeasonPlayers]=useState<{pid:string;name:string;country:string;rank:number;points:number;events:number;wins:number}[]>([]),[search,setSearch]=useState(''),[statusFilter,setStatusFilter]=useState(''),[id,setId]=useState(initialId),[code,setCode]=useState(''),[cards,setCards]=useState<Card[]>([]),[detail,setDetail]=useState<Detail|null>(null),[mine,setMine]=useState(false),[editing,setEditing]=useState(false),[creating,setCreating]=useState(false),[tab,setTab]=useState('standings'),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[tick,setTick]=useState(0),[signedIn,setSignedIn]=useState(false),[team,setTeam]=useState<string|null>(null),[reason,setReason]=useState(''),[body,setBody]=useState(''),[appealText,setAppealText]=useState(''),[announcement,setAnnouncement]=useState(''),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(false),[roleTarget,setRoleTarget]=useState(''),[role,setRole]=useState('arbiter'),[confirm,setConfirm]=useState<{action:string;extra?:Record<string,unknown>}|null>(null),[correction,setCorrection]=useState(''),[score,setScore]=useState('1');
  useEffect(()=>{if(!confirm)return;const previous=document.activeElement as HTMLElement|null,dialog=document.querySelector<HTMLElement>('.tournaments-panel [role=dialog]');const controls=()=>Array.from(dialog?.querySelectorAll<HTMLElement>('button:not(:disabled),input')||[]);controls()[0]?.focus();const keys=(e:KeyboardEvent)=>{if(e.key==='Escape')setConfirm(null);if(e.key==='Tab'){const list=controls(),first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){last?.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first?.focus();e.preventDefault()}}};document.addEventListener('keydown',keys);return()=>{document.removeEventListener('keydown',keys);previous?.focus()}},[!!confirm]);
@@ -158,8 +38,6 @@ export function Tournaments({isAdmin,onOpen,onSignIn,onProfile,onSelect,initialI
  const [calendar,setCalendar]=useState(true);
  const [selectedDay,setSelectedDay]=useState<Date|null>(null);
  const filteredCards=cards.filter(c=>(!statusFilter||c.status===statusFilter)&&c.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).sort((a,b)=>a.startAt-b.startAt);
- const suggested=filteredCards.find(c=>c.myRoom)||filteredCards.find(c=>c.status==='running')||filteredCards.find(c=>c.status==='open')||filteredCards.find(c=>c.startAt>=Date.now())||filteredCards.at(-1);
- const focus=selectedDay??new Date(suggested?.startAt??Date.now());
  useEffect(()=>{setDetail(null);setError('');setLoading(true);setLoadError(false);setCards([]);setSeasonPlayers([]);let stop=false,timer:ReturnType<typeof setTimeout>;async function load(){try{const url='/api/tournaments'+(id?'?id='+id+(code?'&code='+encodeURIComponent(code):''):showSeason?'?season='+season:'?archived='+(archived?'1':'0')+(mine?'&mine=1':''));const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)}),d=await r.json() as Detail&{tournaments:Card[];players:typeof seasonPlayers;error?:string};if(!r.ok)throw Error(d.error);if(!stop){setSignedIn(!!d.signedIn);if(id)setDetail(d);else if(showSeason)setSeasonPlayers(d.players);else setCards(d.tournaments);setLoadError(false)}}catch{if(!stop)setLoadError(true)}finally{if(!stop){setLoading(false);timer=setTimeout(load,document.hidden?30000:id?5000:15000)}}}void load();return()=>{stop=true;clearTimeout(timer)}},[id,code,mine,tick,showSeason,season,archived]);
  function open(value:string){const invite=value===id?code:'';setCode(invite);setId(value);setCreating(false);setEditing(false);setTab('standings');setError('');if(onSelect)onSelect(value);else history.pushState(null,'',value?'/?tournament='+value+(invite?'&code='+encodeURIComponent(invite):''):'/?section=tournaments')}
  async function act(action:string,extra:Record<string,unknown>={}){setBusy(true);setError('');setMessage('');try{const d=await request({action,id,code,...extra});setConfirm(null);if(action==='clone')open(d.id);else {if(action==='delete'||action==='archive'||action==='restore'){open('');setDeleteTitle('')}setTick(v=>v+1)}setMessage(L('updated'));return true}catch(e){setError((e as Error).message);return false}finally{setBusy(false)}}
@@ -190,7 +68,7 @@ export function Tournaments({isAdmin,onOpen,onSignIn,onProfile,onSelect,initialI
  <button className={calendar?'gold-btn':'ghost-btn'} aria-pressed={calendar} onClick={()=>setCalendar(true)}>{language==='ar'?'التقويم':language==='fr'?'Calendrier':'Calendar'}</button>
  <button className={!calendar?'gold-btn':'ghost-btn'} aria-pressed={!calendar} onClick={()=>setCalendar(false)}>{language==='ar'?'القائمة':language==='fr'?'Liste':'List'}</button>
  </div>}
- {!loading&&(!loadError||filteredCards.length>0)&&(calendar?<TournamentCalendar events={filteredCards} focus={focus} select={setSelectedDay} open={open} enter={onOpen}/>:<div className="tour-card-grid">{filteredCards.map(c=><article className="tour-card" key={c.id}><div className="tour-card-art" style={c.cover?{backgroundImage:'linear-gradient(90deg,#08253fdf,#08253f77),url("'+siteAsset(c.cover)+'")'}:undefined}><span>{M(c.mode)}</span><strong>{c.title}</strong></div><p>{c.description.slice(0,160)}</p><span className="tour-status">{L(c.status)} {c.mine?' · '+L(c.myStatus||'registered'):''}</span><p>{date(c.startAt,language)}</p><p>{c.count} / {c.settings.maxPlayers} · {c.settings.seconds/60}+{c.settings.increment} · {c.settings.rated?'Elo':'Casual'}</p>{c.awards.length>0&&<small>{c.awards.map(e=>e.rank+'. '+e.name).join(' · ')}</small>}<button className={c.myRoom?'ghost-btn wide':'gold-btn wide'} onClick={()=>open(c.id)}>{c.title}</button>{c.myRoom&&<button className="gold-btn wide" onClick={()=>onOpen(c.myRoom!)}>{L('enter')}</button>}</article>)}</div>)}{!loading&&!loadError&&!filteredCards.length&&<div className={calendar?"small":"large-empty"} role="status"><p>{L(search.trim()||statusFilter?'noMatch':'noData')}</p>{(search||statusFilter)&&<button className="ghost-btn" onClick={()=>{setSelectedDay(null);setSearch('');setStatusFilter('')}}>{L('resetSearch')}</button>}</div>}</>}</>:!detail?null:<>
+ {!loading&&(!loadError||filteredCards.length>0)&&(calendar?<EventCalendar tournaments={filteredCards} focus={selectedDay} select={setSelectedDay} open={open} query={search} status={statusFilter} mine={mine} archive={archived}/>:<div className="tour-card-grid">{filteredCards.map(c=><article className="tour-card" key={c.id}><div className="tour-card-art" style={c.cover?{backgroundImage:'linear-gradient(90deg,#08253fdf,#08253f77),url("'+siteAsset(c.cover)+'")'}:undefined}><span>{M(c.mode)}</span><strong>{c.title}</strong></div><p>{c.description.slice(0,160)}</p><span className="tour-status">{L(c.status)} {c.mine?' · '+L(c.myStatus||'registered'):''}</span><p>{date(c.startAt,language)}</p><p>{c.count} / {c.settings.maxPlayers} · {c.settings.seconds/60}+{c.settings.increment} · {c.settings.rated?'Elo':'Casual'}</p>{c.awards.length>0&&<small>{c.awards.map(e=>e.rank+'. '+e.name).join(' · ')}</small>}<button className={c.myRoom?'ghost-btn wide':'gold-btn wide'} onClick={()=>open(c.id)}>{c.title}</button>{c.myRoom&&<button className="gold-btn wide" onClick={()=>onOpen(c.myRoom!)}>{L('enter')}</button>}</article>)}</div>)}{!calendar&&!loading&&!loadError&&!filteredCards.length&&<div className="large-empty" role="status"><p>{L(search.trim()||statusFilter?'noMatch':'noData')}</p>{(search||statusFilter)&&<button className="ghost-btn" onClick={()=>{setSelectedDay(null);setSearch('');setStatusFilter('')}}>{L('resetSearch')}</button>}</div>}</>}</>:!detail?null:<>
  <div className="tour-hero" style={detail.cover?{backgroundImage:'linear-gradient(90deg,#08253fef,#08253f99),url("'+siteAsset(detail.cover)+'")',backgroundSize:'cover'}:undefined}><span>{M(detail.mode)} · {L(detail.status)} {detail.archivedAt?' · '+L('archived'):''} {detail.paused?' · '+L('paused'):''}</span><h2>{detail.title}</h2><p>{detail.description}</p><p>{date(detail.startAt,language)} · {detail.settings.seconds/60}+{detail.settings.increment}</p>{detail.status==='open'&&<p>{detail.serverNow<detail.startAt?<>{L('countdown')} <Countdown at={detail.startAt}/></>:L('awaitingPlayers')}</p>}{detail.cancelReason==='no-attendance'&&<p>{L('noAttendance')}</p>}{detail.status==='running'&&detail.nextAt>Date.now()&&<p>{L('nextAt')} <Countdown at={detail.nextAt}/></p>}<div className="tour-actions"><button className="ghost-btn" onClick={share}>{L('share')}</button>{detail.myRoom&&<button className="gold-btn" onClick={()=>onOpen(detail.myRoom!)}>{L('enter')}</button>}{canRegister&&(signedIn?<><input aria-label={L('team')} maxLength={30} placeholder={L('team')} value={teamName} onChange={e=>setTeam(e.target.value)} hidden={detail.mode!=='teams'}/><button className="gold-btn" disabled={busy} onClick={()=>act('join',{team:teamName})}>{L(detail.me?'rejoin':'join')}</button></>:<button className="gold-btn" onClick={onSignIn}>{L('signin')}</button>)}{detail.me&&<><span>{L(detail.me.status)} {detail.me.checked?' · '+L('checked'):''}</span>{detail.me.status==='registered'&&registrationOpen&&detail.settings.checkinMinutes>0&&!detail.me.checked&&<button className="gold-btn" disabled={busy||detail.serverNow<detail.startAt-detail.settings.checkinMinutes*60000} onClick={()=>act('checkin')}>{L('checkin')}</button>}{detail.mode==='arena'&&detail.status==='running'&&detail.me.status==='active'&&!detail.myRoom&&<button className="gold-btn" disabled={busy||detail.me.ready} onClick={()=>act('ready',{ready:true})}>{L(detail.me.ready?'waiting':'ready')}</button>}{canModerateRoster&&!['withdrawn','disqualified'].includes(detail.me.status)&&<button className="ghost-btn" disabled={busy} onClick={()=>setConfirm({action:'withdraw'})}>{L('withdraw')}</button>}</>}</div></div>
  {detail.announcements.slice(-1).map(a=><div className="tour-announcement" key={a.id}><strong>{L('announcement')}</strong><p>{a.body}</p></div>)}
  {detail.status==='finished'&&<><h2>{L('awards')}</h2><div className="tour-podium">{detail.awards.map(a=><button key={a.pid} onClick={()=>onProfile(a.pid)}><span>{['','Ⅰ','Ⅱ','Ⅲ'][a.rank]}</span><strong>{a.name}<WinnerBadge player={a.pid}/></strong><CountryFlag code={a.country}/></button>)}</div><div className="tour-actions"><button className="gold-btn" onClick={resultsImage}>{L('resultsImage')}</button><button className="ghost-btn" onClick={()=>download(link+'&export=csv')}>CSV</button><button className="ghost-btn" onClick={()=>download(link+'&export=pgn')}>PGN</button>{detail.nextId&&<button className="ghost-btn" onClick={()=>open(detail.nextId!)}>{L('nextEdition')}</button>}</div></>}
