@@ -47,6 +47,7 @@ export function reviewMoveExplanation(move:Move,review:MoveReview,reply?:Move){
   return {message:'تقييم وضعك نزل بعد النقلة.'};
  }
  if(review.grade==='brilliant')return {message:'النقلة عرضت قطعة للتضحية وحافظت على قوة وضعك حسب المحرك.'};
+ if(review.grade==='great')return {message:'النقلة حافظت على وضع أقوى بوضوح من أفضل بديل لاقاه المحرك.'};
  if(move.promotion)return {message:'النقلة رقّت بيدق.'};
  if(move.isKingsideCastle()||move.isQueensideCastle())return {message:'النقلة حرّكت الملك والقلعة بالتبييت.'};
  if(move.captured)return {message:'النقلة أخذت قطعة من الخصم.'};

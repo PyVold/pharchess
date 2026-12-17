@@ -35,6 +35,22 @@ exchangePositions.splice(10,4,position(177,'g5f7'),position(178,'c5b4'),position
 const exchangeReview=review.assembleReview(exchange.moves,exchangePositions);
 assert.deepEqual(Array.from(exchangeReview.moves.filter(move=>move.grade==='brilliant'),move=>move.san),['Nxf7','Bxf7+']);
 assert.equal(review.sacrifice(exchange.moves[12]),false,'the bishop recapture alone is an even exchange');
+assert.equal(review.classifyMove(sacrifice,position(10,'d1d2'),position(0),false).grade,'brilliant','a nearly best sacrifice can be brilliant');
+assert.equal(review.classifyMove(sacrifice,{...position(700,'d1d4'),alternativeScore:650},position(700),false).grade,'best','a clearly winning alternative prevents a brilliant label');
+assert.equal(review.classifyMove(first,{...position(0,'e2e4'),alternativeScore:-300},position(0),false).grade,'great');
+assert.equal(review.classifyMove(first,{...position(0,'e2e4'),alternativeScore:-20},position(0),false).grade,'best');
+const fork=new Chess('r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1').move('Nc7+');
+assert.equal(review.classifyMove(fork,position(0,'e1d2'),position(-40),false).grade,'tricky');
+assert.equal(review.classifyMove(fork,position(0,'d5c7'),position(-40),false).grade,'best');
+assert.equal(review.classifyMove(first,position(0,'e2e4'),position(-25),false).accuracy,100);
+assert.equal(review.gamePerformance({moves:[]},'w'),null);
+assert.equal(review.classifyMove(blackMove,position(-170,'c7c5'),position(-40),false,position(-25)).grade,'miss');
+assert.equal(review.classifyMove(first,position(-70,'d2d4'),position(-280),false).grade,'blunder');
+const importedRatings=review.reviewRatings({WhiteElo:'1100',BlackElo:'?'});
+assert.equal(importedRatings.w,1100);
+assert.equal(importedRatings.b,undefined);
+assert.equal(review.classifyMove(first,position(100,'d2d4'),position(-100),false,undefined,[],1100).grade,'mistake');
+assert.equal(review.classifyMove(first,position(100,'d2d4'),position(-100),false,undefined,[],2200).grade,'blunder');
 const explanations={};vm.runInNewContext(compile('lib/review-explanation.ts'),{exports:explanations,require});
 const mateTrap=new Chess();
 for(const san of ['f3','e5'])mateTrap.move(san);
@@ -57,7 +73,7 @@ const opening=new Chess();for(const m of ['e4','e5','Nf3','Nc6','Bb5'])opening.m
 assert.equal(stockfish.parseEngineInfo('info depth 15 score cp 123 pv e7e5 g1f3','b').score,-123);assert.equal(stockfish.parseEngineInfo('info depth 15 score mate 2 pv a1a8','b').mate,-2);assert.equal(stockfish.parseEngineInfo('info depth 12 score cp 50 lowerbound pv a1a2','w'),null);
 assert.equal(review.reviewDay(Date.parse('2026-11-01T22:59:59Z')),'2026-11-01');assert.equal(review.reviewDay(Date.parse('2026-11-01T23:00:00Z')),'2026-11-02');
 for(const timestamp of ['2026-03-29T00:00:00Z','2026-10-25T00:00:00Z']){const now=Date.parse(timestamp),reset=review.reviewReset(now);assert.notEqual(review.reviewDay(reset),review.reviewDay(now));assert.equal(review.reviewDay(reset-1000),review.reviewDay(now),'DST midnight boundary')}
-console.log('PASS: all eight move classes, black perspective, real sacrifice/depth guard, exact book prefixes, UCI signs and Belgium/DST reset.');
+console.log('PASS: eleven move classes, black perspective, real sacrifice/depth guard, exact book prefixes, UCI signs and Belgium/DST reset.');
 const sql=new DatabaseSync(':memory:');for(const file of fs.readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(fs.readFileSync('drizzle/'+file,'utf8'));
 const db={withSession(){return this},prepare(query){return {args:[],bind(...args){this.args=args;return this},async first(){return sql.prepare(query).get(...this.args)||null},async all(){return {results:sql.prepare(query).all(...this.args)}},async run(){return {meta:{changes:Number(sql.prepare(query).run(...this.args).changes)}}}}}};
 const preferences={},appearance={},catalog={};

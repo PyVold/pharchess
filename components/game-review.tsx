@@ -10,7 +10,8 @@ import {Piece} from './chess-pieces';
 import {labels} from './chess-types';
 import {position} from './training';
 import {useI18n} from './i18n';
-import {defaultReviewSettings,gradeLabels,gradeSymbols,maxReviewDepth,parseReviewGame,reviewDepths,reviewEngines,type GameReview,type MoveReview,type MoveGrade,type ReviewDepth,type ReviewEngineMode,type ReviewSettings} from '../lib/game-review';
+import {ReviewSummary,Coach,order as grades,gradeText,summaryTitle} from './review-summary';
+import {defaultReviewSettings,refreshGrades,gradeSymbols,maxReviewDepth,parseReviewGame,reviewDepths,reviewEngines,type GameReview,type MoveReview,type MoveGrade,type ReviewDepth,type ReviewEngineMode,type ReviewSettings} from '../lib/game-review';
 import {reviewColumnSize} from '../lib/review-layout';
 import {reviewLine,reviewMoveExplanation,reviewScoreText} from '../lib/review-explanation';
 import {ReviewEngine} from '../lib/stockfish-review';
@@ -18,8 +19,6 @@ import {center} from '../lib/annotations';
 type Api={review?:GameReview|null;id?:string;lease?:string;error?:string};
 async function api(body:unknown){const r=await fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const d=await r.json() as Api;if(!r.ok)throw new ReviewRequestError(d.error||'تعذر تحليل المباراة',r.status);return d}
 class ReviewRequestError extends Error{constructor(message:string,public status:number){super(message)}}
-const grades:MoveGrade[]=['brilliant','best','excellent','good','book','inaccuracy','mistake','miss','blunder'];
-const gradeArabic:Record<MoveGrade,string>={book:'نقلة افتتاحية',brilliant:'نقلة عبقرية',best:'أفضل نقلة',excellent:'نقلة ممتازة',good:'نقلة جيدة',inaccuracy:'نقلة غير دقيقة',mistake:'خطأ',miss:'فرصة ضايعة',blunder:'بلاندر'};
 export function ReviewOptions({settings,onChange,disabled=false}:{settings:ReviewSettings;onChange:(settings:ReviewSettings)=>void;disabled?:boolean}){
  const {t}=useI18n();
  return <div className="review-options">
@@ -47,7 +46,9 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const availableBoards=useContext(BoardAccess);
  const themes=reviewThemes.filter(item=>!availableBoards||availableBoards.includes(item.id));
  const palette=themes.find(item=>item.id===theme)??themes[0]??reviewPalette(theme);
- const analysis=analysisVisible?review:null;
+ const analysis=useMemo(()=>analysisVisible&&review&&parsed?refreshGrades(review,parsed):null,[analysisVisible,review,parsed]);
+ const [dismissed,setDismissed]=useState<GameReview|null>(null);
+ function startReview(next:number,grade?:MoveGrade){setDismissed(review);setFilter(grade??null);jump(next)}
  useEffect(()=>{setTheme(readReviewTheme(historical))},[historical]);
  useEffect(()=>{const refresh=()=>setAccountTick(n=>n+1);window.addEventListener('pharaoh-account-changed',refresh);return()=>window.removeEventListener('pharaoh-account-changed',refresh)},[]);
  function changeTheme(id:string){const next=reviewPalette(id).id;setTheme(next);try{localStorage.setItem(historical?'pharchess-classic-board':'pharchess-review-board',next)}catch{}}
@@ -176,7 +177,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const [explanationStart,explanationEnd]=explanation?t(explanation.message).split('{move}'):[];
  const scoreText=score?reviewScoreText(score):'—';
  const whitePercent=score?Math.max(3,Math.min(97,50+50*Math.tanh(score.score/600))):50;
- const gradeName=(g:MoveGrade)=>language==='en'?gradeLabels[g]:t(gradeArabic[g]);
+ const gradeName=(g:MoveGrade)=>gradeText(g,language);
  const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial();setFilter(null)};
  const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>changeTheme(e.target.value)}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
  function changeSettings(next:ReviewSettings){
@@ -188,6 +189,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   setSettings(next);
  }
  const reviewAction=<>
+  {analysis&&<button className="ghost-btn pc-open-report" onClick={()=>setDismissed(null)}>{summaryTitle(language)}</button>}
   {!requiresSignIn&&<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>}
   {!review&&<button className="gold-btn wide" onClick={requiresSignIn?()=>window.dispatchEvent(new Event('pharaoh-login-required')):analyze} disabled={busy||loading}>
    {t(busy?'جاري تحليل المباراة…':requiresSignIn?'سجّل الدخول لتحليل المباراة':'ابدأ التحليل')}
@@ -215,7 +217,9 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   <span>{outcome.reason?t(reasons[outcome.reason]):outcome.detail?<bdi>{outcome.detail}</bdi>:t('سبب النهاية مش مذكور في ملف PGN')}</span>
  </div>;
  const direction=language==='ar'?'rtl':'ltr';
- return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>{!parsed?<>{controls}<p role="alert">{t('ملف المباراة غير صالح')}</p>{embedded&&details}</>:<div className="review-layout"><div className="review-board-column" dir={direction} ref={frame}><div className="review-board-fixed"><div className="review-player"><strong>{flipped?parsed.headers.White||t('الأبيض'):parsed.headers.Black||t('الأسود')} <BotBadge computer={(flipped?parsed.headers.WhiteType:parsed.headers.BlackType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo})</small>}</strong>{analysis&&<span>{t('الدقة')} {analysis!.accuracy[flipped?'w':'b']}%</span>}</div><div className="review-board-row"><div className="review-eval" aria-label={t('تقييم الوضع')}><div style={{height:whitePercent+'%'}}/><span dir="ltr">{scoreText}</span></div><div className="temple review-temple"><div className="board-viewport"><Board game={boardGame} resultWinner={finalOutcome?finalOutcome.winner??'draw':null} animateLastMove={animatedFen===boardGame.fen} color={boardGame.turn} selected={trialSquare} onSquare={selectTrialSquare} onSelect={setTrialSquare} onDrop={trialPromotion?undefined:playTrial} flipped={flipped} locked={!!trialPromotion} coordinates/><svg className="review-overlay" viewBox="0 0 800 800" aria-hidden="true">{arrow&&<><defs><marker id="review-best-arrow" markerWidth="3" markerHeight="3" refX="2.4" refY="1.5" orient="auto"><path d="M0 0 3 1.5 0 3Z" fill="#8acb65"/></marker></defs><line x1={center(arrow.from,flipped).x} y1={center(arrow.from,flipped).y} x2={center(arrow.to,flipped).x} y2={center(arrow.to,flipped).y} stroke="#8acb65" strokeWidth="17" strokeLinecap="round" markerEnd="url(#review-best-arrow)"/></>}{marker&&!showBest&&grade&&<g className={'review-marker grade-'+grade} transform={`translate(${Math.min(773,marker.x+32)},${Math.max(27,marker.y-32)})`}><circle r="25"/><text textAnchor="middle" dominantBaseline="central">{gradeSymbols[grade]}</text></g>}</svg></div></div></div><div className="review-player"><strong>{flipped?parsed.headers.Black||t('الأسود'):parsed.headers.White||t('الأبيض')} <BotBadge computer={(flipped?parsed.headers.BlackType:parsed.headers.WhiteType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo})</small>}</strong><span>{parsed.headers.Result}</span></div></div></div><aside className="review-sidebar" dir={direction}>{startOnOpen&&<div className="pgn-review-actions">
+ return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>
+ {analysis&&parsed&&review!==dismissed&&!busy&&!loading&&<ReviewSummary analysis={analysis} headers={parsed.headers} settings={<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>} dismiss={()=>setDismissed(review)} start={startReview}/>}
+ {!parsed?<>{controls}<p role="alert">{t('ملف المباراة غير صالح')}</p>{embedded&&details}</>:<div className="review-layout"><div className="review-board-column" dir={direction} ref={frame}><div className="review-board-fixed"><div className="review-player"><strong>{flipped?parsed.headers.White||t('الأبيض'):parsed.headers.Black||t('الأسود')} <BotBadge computer={(flipped?parsed.headers.WhiteType:parsed.headers.BlackType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo})</small>}</strong>{analysis&&<span>{t('الدقة')} {analysis!.accuracy[flipped?'w':'b']}%</span>}</div><div className="review-board-row"><div className="review-eval" aria-label={t('تقييم الوضع')}><div style={{height:whitePercent+'%'}}/><span dir="ltr">{scoreText}</span></div><div className="temple review-temple"><div className="board-viewport"><Board game={boardGame} resultWinner={finalOutcome?finalOutcome.winner??'draw':null} animateLastMove={animatedFen===boardGame.fen} color={boardGame.turn} selected={trialSquare} onSquare={selectTrialSquare} onSelect={setTrialSquare} onDrop={trialPromotion?undefined:playTrial} flipped={flipped} locked={!!trialPromotion} coordinates/><svg className="review-overlay" viewBox="0 0 800 800" aria-hidden="true">{arrow&&<><defs><marker id="review-best-arrow" markerWidth="3" markerHeight="3" refX="2.4" refY="1.5" orient="auto"><path d="M0 0 3 1.5 0 3Z" fill="#8acb65"/></marker></defs><line x1={center(arrow.from,flipped).x} y1={center(arrow.from,flipped).y} x2={center(arrow.to,flipped).x} y2={center(arrow.to,flipped).y} stroke="#8acb65" strokeWidth="17" strokeLinecap="round" markerEnd="url(#review-best-arrow)"/></>}{marker&&!showBest&&grade&&<g className={'review-marker grade-'+grade} transform={`translate(${Math.min(773,marker.x+32)},${Math.max(27,marker.y-32)})`}><circle r="25"/><text textAnchor="middle" dominantBaseline="central">{gradeSymbols[grade]}</text></g>}</svg></div></div></div><div className="review-player"><strong>{flipped?parsed.headers.Black||t('الأسود'):parsed.headers.White||t('الأبيض')} <BotBadge computer={(flipped?parsed.headers.BlackType:parsed.headers.WhiteType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo})</small>}</strong><span>{parsed.headers.Result}</span></div></div></div><aside className="review-sidebar" dir={direction}>{startOnOpen&&<div className="pgn-review-actions">
   <div className="pgn-import-actions">
    <button type="button" className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>
    {loading?<span role="status">{t('جاري تحميل التحليل…')}</span>:review?<span role="status">{t('التحليل جاهز')}</span>:null}
@@ -249,6 +253,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
      <small>{t('عمق البحث')} {moveReview.before.depth}</small>
     </div>
     <p>{explanationStart}{explanation.san&&<bdi dir="ltr">{explanation.san}</bdi>}{explanationEnd}</p>
+    {playedMove&&<Coach move={playedMove} item={moveReview}/>}
     <small>{t('تقييم الأبيض قبل وبعد النقلة')} <bdi dir="ltr">{reviewScoreText(moveReview.before)} → {reviewScoreText(moveReview.after)}</bdi></small>
    </div>}
    {variation.length>0&&<div className="review-line">

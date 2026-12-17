@@ -15,7 +15,14 @@ for(const width of [215,360,900]) {
 }
 const fullHD=layout.reviewColumnSize({width:1200,height:1080,top:90,bottom:0,chrome:110,rail:28}),large=layout.reviewColumnSize({width:1800,height:1440,top:90,bottom:0,chrome:110,rail:28});assert(fullHD.width>850,'full-HD review takes the available screen height');assert(large.width>1200,'large desktop grows beyond old board cap');
 const React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),preferences=load('lib/preferences.ts'),appearance=load('lib/review-appearance.ts',{'./preferences':preferences}),review=load('lib/game-review.ts');
-const component=load('components/game-review.tsx',{'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
+const summary=load('components/review-summary.tsx',{'./review-summary.css':{},'../lib/game-review':review,'../lib/review-explanation':load('lib/review-explanation.ts'),'./i18n':{useI18n:()=>({language:'en'})}});
+const diagram=renderToStaticMarkup(React.createElement(summary.ReviewSummary,{analysis:{accuracy:{w:95,b:70},moves:[{grade:'tricky',color:'w',accuracy:95,ply:1},{grade:'miss',color:'b',accuracy:70,ply:2}]},headers:{White:'Alice',Black:'Bob'}}));
+assert.equal(diagram.match(/pc-move-row/g).length,11);
+assert.match(diagram,/White · Tricky · 1/);
+assert.match(diagram,/Black · Miss · 1/);
+assert.match(diagram,/Game Rating/);
+assert.match(diagram,/Start Review/);
+const component=load('components/game-review.tsx',{'./review-summary':summary,'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
  '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/review-explanation':load('lib/review-explanation.ts'),'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
 });
 const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;
