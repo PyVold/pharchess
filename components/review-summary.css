@@ -26,9 +26,11 @@
 .pc-rating .pc-b{grid-column:3;background:#41403e}
 .pc-rating b{text-align:center;border-radius:8px;padding:10px 0;font:850 clamp(18px,5vw,25px)/1.2 system-ui}
 .pc-rating .pc-w{background:white;color:#121212}
-.pc-report>footer{flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:#1e1d1b}
-.pc-report>footer button{width:100%;min-height:52px;background:linear-gradient(#89ba4b,#558f3c);border-radius:11px;box-shadow:inset 0 2px #ffffff38,0 3px #385f27;font-size:21px;font-weight:800;color:white}
-.pc-report>footer button:enabled:hover{background:#6b9f40}
+.pc-report>footer{flex:none;padding:10px 16px max(14px,env(safe-area-inset-bottom));background:#12252b;border-top:1px solid #dfbd7533}
+.pc-report>footer button{width:100%;min-height:52px;background:var(--gold,#dfbd75);border-radius:10px;font-size:20px;font-weight:750;color:#17252a}
+.pc-report>footer button:enabled:hover{background:#e2c181}
+.pc-report>footer button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pc-report>footer button:enabled:active{background:#d5ae65}
 .pc-options{padding:10px}.pc-options select{background:#151515;color:white;padding:6px;border-radius:6px;max-width:100%}
 .pc-options label{display:flex;align-items:center;justify-content:space-between;gap:5px}
 .game-review-panel .grade-tricky{--grade-color:#9278ff}
