@@ -9,9 +9,9 @@ import {ActiveGames} from './active-games';
 import {HomeOverview} from './home-overview';
 import {PlayerAvatar} from './player-avatar';
 import {useI18n} from './i18n';
-import type {ChallengeSettings} from './challenge-options';
+
 type EventCard={id:string;title:string;status:string;startAt:number;count:number};
-export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTraining,onFriends,onChallenge,onSignIn,onTournaments,onTournament,onHistory,onProfile,onOpenGame,onAcceptGame}:{onCustom:()=>void;onAcceptGame:(id:string)=>void;onOpenGame:(id:string)=>void;signedIn:boolean;name:string;quickPlay?:React.ReactNode;onPlay:()=>void;onTraining:()=>void;onFriends:()=>void;onChallenge:(target:string,options:ChallengeSettings)=>Promise<void>;onSignIn:()=>void;onTournaments:()=>void;onTournament:(id:string)=>void;onHistory:()=>void;onProfile:()=>void}){
+export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTraining,friendsPanel,onSignIn,onTournaments,onTournament,onHistory,onProfile,onOpenGame,onAcceptGame}:{onCustom:()=>void;onAcceptGame:(id:string)=>void;onOpenGame:(id:string)=>void;signedIn:boolean;name:string;quickPlay?:React.ReactNode;onPlay:()=>void;onTraining:()=>void;friendsPanel:React.ReactNode;onSignIn:()=>void;onTournaments:()=>void;onTournament:(id:string)=>void;onHistory:()=>void;onProfile:()=>void}){
  const {t,language}=useI18n(),[news,setNews]=useState<string|null>(null),[images,setImages]=useState<NewsImage[]>([]),[events,setEvents]=useState<EventCard[]|null>(null),[newsError,setNewsError]=useState(false),[eventError,setEventError]=useState(false);
  useEffect(()=>{let stopped=false;const load=async()=>{await Promise.allSettled([
   loadPlatformNews().then(d=>{if(!stopped){setNews(typeof d.newsText==='string'?d.newsText:typeof d.announcement==='string'?d.announcement:'');setImages(parseNewsImages(d.newsImages));setNewsError(false)}}).catch(()=>{if(!stopped)setNewsError(true)}),
@@ -27,7 +27,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
  return <section className="home-dashboard">
    <UpcomingScheduledMatches featured/>
    <HomeBannerSlot/>
-   {signedIn?<HomeOverview signedIn welcome={welcome} onFriends={onFriends} onChallenge={onChallenge} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
+   {signedIn?<HomeOverview signedIn welcome={welcome} friendsPanel={friendsPanel} onHistory={onHistory} onProfile={onProfile}/>:<div className="dashboard-overview">
      <section className="dashboard-stats-section">{welcome}<p>{t('سجّل دخولك عشان تشوف إحصائياتك وأصدقاءك الأونلاين')}</p></section>
      <section className="dashboard-friends-section dashboard-guest"><h2>{t('الأصدقاء')}</h2><button className="ghost-btn" onClick={onSignIn}>{t('سجّل الدخول')}</button></section>
    </div>}

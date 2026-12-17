@@ -1,0 +1,36 @@
+.panel { min-width:0; background:linear-gradient(115deg,#113348,#102337); }
+.head,.head h2,.head button,.list li,.list button,.info strong,.info small,.info small span {display:flex;align-items:center;gap:6px}
+.panel .head h2 {margin:0;font-size:15px}
+.panel button {background:none;border:0;color:inherit;padding:0;cursor:pointer}
+.panel .head button {min-height:32px;font-size:12px}
+.panel .head .all {margin-inline-start:auto;color:#f6ce85;gap:1px}
+.all:dir(rtl) svg {transform:scaleX(-1)}
+.panel .head .filter {color:#8ce4b5;background:#183e3c;border-radius:20px;padding:0 10px}
+.filter i,.photo:after {background:#58d69c;border-radius:50%;width:7px;height:7px}
+.filter[aria-pressed=true] {box-shadow:inset 0 0 0 1px #65deb1}
+.panel .scroll {overflow:auto;max-height:clamp(162px,26vh,324px);scrollbar-width:thin}
+.list {list-style:none;padding:0;margin:0}
+.list li {min-height:54px;gap:4px;--status:#8ce4b5}
+.list li+li {border-top:1px solid #ffffff13}
+.list li[data-state=live] {--status:#ffbd75}
+.list li[data-state=away] {--status:#a2b3c5}
+.list .person {min-width:0;flex:1;text-align:start;gap:10px;min-height:50px}
+.photo {position:relative;width:36px;height:36px;flex:none;display:grid;place-items:center;background:#284560;border-radius:10px}
+.photo>* {width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.photo:after {content:"";position:absolute;inset-inline-end:-3px;bottom:-2px;border:2px solid #102337;background:var(--status);width:9px;height:9px}
+.info {min-width:0}
+.info strong {font-size:14px;color:#f2f6fb}
+.info bdi {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info strong img {width:16px;height:12px;flex:none}
+.info small {font-size:11px;color:var(--status);gap:8px;flex-wrap:wrap;row-gap:0}
+.info small span {color:#ccd7e4;gap:2px}
+.info small svg {color:#efc375}
+.list .chat,.list .play {width:40px;height:40px;justify-content:center;border-radius:10px;color:#bed1e2}
+.list .play {background:#efd09918;color:#f6cf84}
+.list li[data-state=live] .play {background:#f3914826}
+.panel button:hover,.panel button:focus-visible {background:#ffffff12;border-radius:9px}
+.panel .empty {font-size:13px;color:#ccd7e4;padding:8px}
+@media(max-width:1023px){
+ .panel .scroll {max-height:162px}
+ .list .chat,.list .play {width:44px;height:44px}
+}
