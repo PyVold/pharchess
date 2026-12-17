@@ -298,84 +298,147 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
  </>;
 }
 
-function MatchCalendar({matches, unavailable}: {matches: ScheduledMatchView[] | null; unavailable: boolean}) {
- const {t, language} = useI18n();
- const [today, setToday] = useState<Date | null>(null);
- const [monthOffset, setMonthOffset] = useState(0);
- const [selectedDay, setSelectedDay] = useState<number | null>(null);
- useEffect(() => setToday(new Date()), []);
- const locale = locales[language];
- const dayFormat = new Intl.DateTimeFormat(locale, {weekday: 'long', month: 'long', day: 'numeric'});
- const clockFormat = new Intl.DateTimeFormat(locale, {hour: 'numeric', minute: '2-digit'});
- const monthFormat = new Intl.DateTimeFormat(locale, {month: 'long', year: 'numeric'});
- const weekdayFormat = new Intl.DateTimeFormat(locale, {weekday: 'short'});
- const number = new Intl.NumberFormat(locale);
- const month = today && new Date(today.getFullYear(), today.getMonth() + monthOffset, 1);
- const live = matches?.find(match => match.status === 'live');
- const next = live ?? matches?.find(match => match.status === 'upcoming' || match.status === 'waiting' || match.status === 'setup');
- const days = new Map<number, ScheduledMatchView[]>();
- const upcoming = matches?.filter(match => ['upcoming', 'waiting', 'setup', 'live'].includes(match.status))
-  .sort((a, b) => a.startAt - b.startAt);
- if (month) for (const match of upcoming ?? []) {
-  const date = new Date(match.startAt);
-  if (date.getMonth() !== month.getMonth() || date.getFullYear() !== month.getFullYear()) continue;
-  const items = days.get(date.getDate()) ?? [];
-  items.push(match);
-  days.set(date.getDate(), items);
+type CalendarEntry = {id:string; title:string; startAt:number; status:string; mine?:boolean; myRoom?:string|null};
+export function EventCalendar({tournaments,matches,focus,select,open,query='',status='',mine=false,archive=false}:{
+ tournaments?:CalendarEntry[]; matches?:ScheduledMatchView[]; focus:Date|null; select:(d:Date)=>void;
+ open?:(id:string)=>void; query?:string; status?:string; mine?:boolean; archive?:boolean;
+}){
+ const {language,t}=useI18n();
+ const [extra,setExtra]=useState<{matches?:ScheduledMatchView[];tournaments?:CalendarEntry[]}>({});
+ const [failed,setFailed]=useState(false);
+ const needMatches=matches===undefined;
+ const skip=needMatches&&(mine||archive||status==='draft');
+ useEffect(()=>{
+  if(skip)return;
+  const controller=new AbortController();
+  let timer:ReturnType<typeof setTimeout>;
+  async function load(){
+   try{
+    const response=await fetch(needMatches?endpoint:'/api/tournaments',{cache:'no-store',signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+    if(!response.ok)throw Error();
+    const data=await response.json() as typeof extra;
+    if(!Array.isArray(data[needMatches?'matches':'tournaments']))throw Error();
+    if(!controller.signal.aborted){setExtra(data);setFailed(false)}
+   }catch{if(!controller.signal.aborted)setFailed(true)}
+   finally{if(!controller.signal.aborted)timer=setTimeout(load,document.hidden?90000:30000)}
+  }
+  void load();
+  return ()=>{controller.abort();clearTimeout(timer)};
+ },[needMatches,skip]);
+ const locale=locales[language];
+ const month=new Intl.DateTimeFormat(locale,{month:'long',year:'numeric'});
+ const full=new Intl.DateTimeFormat(locale,{dateStyle:'full'});
+ const short=new Intl.DateTimeFormat(locale,{weekday:'short'});
+ const clock=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ const number=new Intl.NumberFormat(locale);
+ const games=(skip?[]:matches??extra.matches??[]).filter(m=>
+  (!status||status===(m.status==='live'?'running':['setup','waiting','upcoming'].includes(m.status)?'open':m.status))&&
+  (m.title+' '+playersLabel(m.players)).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+ const events=[
+  ...(tournaments??extra.tournaments??[]).map(e=>({...e,kind:'tour' as const})),
+  ...games.map(e=>({...e,kind:'game' as const})),
+ ].sort((a,b)=>a.startAt-b.startAt);
+ const today=new Date();
+ const live=(e:CalendarEntry)=>e.status==='live'||e.status==='running';
+ const featured=events.find(e=>e.kind==='tour'&&e.myRoom)??events.find(live)??events.find(e=>e.startAt>=today.getTime()&&e.status!=='cancelled');
+ const current=focus??new Date(featured?.startAt??(query||archive||mine||status?events.at(-1)?.startAt:undefined)??today.getTime());
+ const year=current.getFullYear(),m=current.getMonth();
+ const offset=(new Date(year,m,1).getDay()+6)%7;
+ const last=new Date(year,m+1,0).getDate();
+ const grouped=new Map<number,typeof events>();
+ for(const e of events){
+  const d=new Date(e.startAt);
+  if(d.getFullYear()!==year||d.getMonth()!==m)continue;
+  const items=grouped.get(d.getDate())??[];
+  items.push(e);grouped.set(d.getDate(),items);
  }
- const entries = Array.from(days).filter(([day]) => selectedDay === null || day === selectedDay);
- const Prev = language === 'ar' ? ArrowRight : ArrowLeft;
- const Next = language === 'ar' ? ArrowLeft : ArrowRight;
- function browse(delta: number) {
-  setMonthOffset(value => value + delta);
-  setSelectedDay(null);
- }
- return <section className="platform-panel scheduled-card scheduled-calendar">
-  <h1><CalendarDays size={24} aria-hidden="true"/>{t('تقويم الماتشات')}</h1>
-  {today && next && <div className="scheduled-calendar-feature">
+ const tour=t('البطولات'),game=t('الماتشات');
+ const Prev=language==='ar'?ArrowRight:ArrowLeft,Next=language==='ar'?ArrowLeft:ArrowRight;
+ return <div className="pc-month" dir={language==='ar'?'rtl':'ltr'}>
+  <style>{monthStyles}</style>
+  <div className="pcm-head">
+   <strong aria-live="polite">{month.format(current)}</strong>
+   <button onClick={()=>select(today)}>{t('اليوم')}</button>
+   <button aria-label={t('الشهر السابق')} onClick={()=>select(new Date(year,m-1,1))}><Prev size={17}/></button>
+   <button aria-label={t('الشهر التالي')} onClick={()=>select(new Date(year,m+1,1))}><Next size={17}/></button>
+  </div>
+  <div className="pcm-key"><span data-kind="tour">{tour}</span>{!skip&&<span data-kind="game">{game}</span>}<small>{t('بتوقيت جهازك')}</small></div>
+  {failed&&!skip&&<p role="status">{needMatches?t('تعذر تحميل الماتشات المجدولة'):t('تعذر تحميل البطولات')}</p>}
+  <div className="pcm-grid">
+   {Array.from({length:7},(_,i)=><div className="pcm-weekday" key={i}>{short.format(new Date(2024,0,i+1))}</div>)}
+   {Array.from({length:Math.ceil((last+offset)/7)*7},(_,i)=>{
+    const day=i-offset+1;
+    if(day<1||day>last)return <div className="pcm-blank" key={i}/>;
+    const date=new Date(year,m,day);
+    const entries=grouped.get(day)??[];
+    return <div className="pcm-day" key={i} aria-label={full.format(date)} data-empty={!entries.length}>
+     <div className="pcm-date" aria-current={date.toDateString()===today.toDateString()?'date':undefined}>
+      <b>{number.format(day)}</b><small>{short.format(date)}</small>
+     </div>
+     {entries.map(e=>{
+      const title=e.title||(e.kind==='game'?playersLabel(e.players):tour);
+      const info=[e.kind==='game'?game:tour,full.format(date),clock.format(e.startAt),title,e.kind==='game'?playersLabel(e.players):''].filter(Boolean).join(' · ');
+      const body=<><time dir="ltr" dateTime={new Date(e.startAt).toISOString()}>{clock.format(e.startAt)}</time>{live(e)&&<em>{t('مباشر')}</em>}<bdi>{title}</bdi></>;
+      const props={className:'pcm-event','data-kind':e.kind,'aria-label':info,title:info};
+      return e.kind==='tour'&&open?<button {...props} key={e.kind+e.id} onClick={()=>open(e.id)}>{body}</button>:
+       <a {...props} key={e.kind+e.id} href={schedulePage(e.kind==='game'?scheduledHref(e.id):'/?section=tournaments&tournament='+encodeURIComponent(e.id))}>{body}</a>;
+     })}
+    </div>;
+   })}
+  </div>
+  {!grouped.size&&(!needMatches||skip||extra.matches)&&<p role="status">{t('لا توجد نتائج')+' · '+month.format(current)}</p>}
+ </div>
+}
+
+const monthStyles=`
+.pc-month{container-type:inline-size;min-width:0;margin-block:14px;color:#eff4fa}
+.pcm-head,.pcm-key,.pcm-key span,.pcm-date{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.pcm-head strong{font-size:clamp(16px,3cqi,23px);margin-inline-end:auto}
+.pcm-head button{display:grid;place-items:center;min-height:36px;min-width:36px;padding:4px 9px;border-radius:8px;background:#ffffff0b;border:1px solid #ffffff24;color:inherit;cursor:pointer}
+.pcm-key{margin:12px 0;gap:16px;font-size:13px}
+.pcm-key small{margin-inline-start:auto;color:#b1c2d3}
+.pc-month [data-kind=tour]{--accent:#f4c778;--fill:#493725;--ink:#ffe7b9}
+.pc-month [data-kind=game]{--accent:#72c6ff;--fill:#163e61;--ink:#d7efff}
+.pcm-key span:before{content:'';width:10px;height:10px;background:var(--accent);border-radius:3px}
+.pcm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;border:1px solid #344556;border-radius:12px;overflow:hidden;background:#344556}
+.pcm-weekday{text-align:center;background:#182e43;color:#c0d0df;font-size:13px;padding:9px 0}
+.pcm-day,.pcm-blank{background:#102336;min-height:clamp(90px,10cqi,128px);padding:5px;min-width:0}
+.pcm-blank{background:#0b1c2c}
+.pcm-date b{font:600 13px/26px system-ui;min-width:26px;text-align:center;border-radius:50%;color:#e1e9f1}
+.pcm-date[aria-current] b{background:#f6cb83;color:#102336}
+.pcm-date small{display:none}
+.pc-month .pcm-event{display:block;width:100%;margin-top:4px;padding:5px 6px;border:0;border-inline-start:3px solid var(--accent);border-radius:5px;background:var(--fill);color:var(--ink);font:600 13px/1.4 system-ui;text-align:start;text-decoration:none;cursor:pointer;white-space:normal;overflow-wrap:anywhere}
+.pcm-event time,.pcm-event em{font-size:12px;font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums}
+.pcm-event em{margin-inline-start:5px;color:#90f1c8}
+.pcm-event bdi{display:block}
+.pc-month :is(button,a):is(:hover,:focus-visible){outline:2px solid #fff;outline-offset:-2px;filter:brightness(1.15)}
+@container(max-width:670px){
+ .pcm-grid{grid-template-columns:minmax(0,1fr)}
+ .pcm-weekday,.pcm-blank,.pcm-day[data-empty=true]{display:none}
+ .pcm-day{min-height:0;display:grid;grid-template-columns:54px minmax(0,1fr);padding:8px;gap:6px}
+ .pcm-date{grid-column:1;grid-row:1/2;align-self:start;flex-direction:column;gap:1px}
+ .pcm-date small{display:block;font-size:12px}
+ .pc-month .pcm-event{grid-column:2;margin:0;font-size:14px;padding:7px 10px}
+ .pcm-key{gap:9px}
+}
+`;
+
+function MatchCalendar({matches, unavailable}: {matches:ScheduledMatchView[]|null;unavailable:boolean}){
+ const {t,language}=useI18n();
+ const [focus,select]=useState<Date|null>(null);
+ const live=matches?.find(m=>m.status==='live');
+ const next=live??matches?.find(m=>['waiting','setup','upcoming'].includes(m.status));
+ return <section className="platform-panel scheduled-card scheduled-calendar" style={{width:'100%',maxWidth:1200}}>
+  <h1><CalendarDays size={24}/>{t('الماتشات')+' · '+t('البطولات')}</h1>
+  {next && <div className="scheduled-calendar-feature">
    <div><small>{t(live ? 'مباشر' : 'الماتش القادم')}</small><strong>{next.title}</strong>
     <bdi>{playersLabel(next.players)}</bdi>
     <span>{dateLabel(next.startAt, language)} · {matchPace(next, t)}</span>
    </div>
    <a className="gold-btn" href={live?.roomHref ?? scheduledHref(next.id)}>{t(live ? 'شاهد مباشر' : 'تفاصيل الماتش')}</a>
   </div>}
-  {month && <div className="scheduled-month">
-   <div className="scheduled-month-heading">
-    <button className="ghost-btn" type="button" onClick={() => browse(-1)} aria-label={t('الشهر السابق')}><Prev size={17} aria-hidden="true"/></button>
-    <h2>{monthFormat.format(month)}</h2>
-    <button className="ghost-btn" type="button" onClick={() => browse(1)} aria-label={t('الشهر التالي')}><Next size={17} aria-hidden="true"/></button>
-   </div>
-   <div className="scheduled-calendar-toolbar">
-    <small>{t('بتوقيت جهازك')}</small>
-    <button className="text-action" type="button" disabled={monthOffset === 0 && selectedDay === null} onClick={() => {setMonthOffset(0); setSelectedDay(null)}}>{t('اليوم')}</button>
-   </div>
-   <div className="scheduled-month-grid">
-    {Array.from({length: 7}, (_, index) => weekdayFormat.format(new Date(2024, 0, index + 1))).map(day => <span className="scheduled-weekday" key={day}>{day}</span>)}
-    {Array.from({length: (month.getDay() + 6) % 7}, (_, index) => <span aria-hidden="true" key={'empty-' + index}/>)}
-    {Array.from({length: new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()}, (_, index) => {
-     const day = index + 1, count = days.get(day)?.length, isToday = monthOffset === 0 && today!.getDate() === day;
-     const date = new Date(month.getFullYear(), month.getMonth(), day);
-     return count ? <button className="scheduled-month-day" type="button" key={day} aria-pressed={selectedDay === day}
-      aria-current={isToday ? 'date' : undefined} aria-label={dayFormat.format(date) + ' · ' + number.format(count)}
-      onClick={() => setSelectedDay(current => current === day ? null : day)}>
-      {number.format(day)}<i aria-hidden="true"/>
-     </button> : <span className="scheduled-month-day" aria-current={isToday ? 'date' : undefined} key={day}>{number.format(day)}</span>;
-    })}
-   </div>
-  </div>}
-  {month && entries.map(([day, items]) => <section key={day} className="scheduled-calendar-day">
-   <h2>{dayFormat.format(new Date(month.getFullYear(), month.getMonth(), day))}</h2>
-   <ul>{items.map(match => <li key={match.id}>
-    <a href={scheduledHref(match.id)}>
-     <time dateTime={new Date(match.startAt).toISOString()}>{clockFormat.format(match.startAt)}</time>
-     <div><strong>{match.title}</strong><bdi>{playersLabel(match.players)}</bdi></div>
-     <small>{t(scheduledModes[match.mode])} · {matchPace(match, t)}<br/>{t(statusLabels[match.status])}</small>
-    </a>
-   </li>)}</ul>
-  </section>)}
-  {!unavailable && !matches && <p role="status">{t('جاري التحميل…')}</p>}
-  {month && matches && !days.size && <p className="scheduled-calendar-empty">{t(upcoming?.length ? 'مفيش ماتشات الشهر ده' : 'مفيش ماتشات قادمة')}</p>}
- </section>;
+  {!matches&&!unavailable?<p role="status">{t('جاري التحميل…')}</p>:<EventCalendar matches={matches??[]} focus={focus} select={select}/>}
+ </section>
 }
 
 function PlayerSearch({value, choose, excluded}: {value?: ScheduledPlayer; choose: (player?: ScheduledPlayer) => void; excluded: string[]}) {
