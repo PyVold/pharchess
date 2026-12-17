@@ -1,4 +1,5 @@
 'use client';
+import {DailyLink} from './daily-link';
 import {HomeBannerSlot} from './home-banner';
 import {UpcomingScheduledMatches} from './scheduled-matches';
 import {NewsContent} from './news-content';
@@ -33,7 +34,7 @@ export function HomeDashboard({onCustom,signedIn,name,quickPlay,onPlay,onTrainin
    </div>}
    {signedIn&&<ActiveGames onOpen={onOpenGame} onAccept={onAcceptGame}/>}
    <section aria-labelledby="dashboard-play-title">
-     <div className="dashboard-section-heading dashboard-play-heading"><h2 id="dashboard-play-title"><LayoutGrid size={19}/>{t('وضع اللعب السريع')}</h2><small>{t('اختار طريقة اللعب')}</small></div>
+     <div className="dashboard-section-heading dashboard-play-heading"><h2 id="dashboard-play-title"><LayoutGrid size={19}/>{t('وضع اللعب السريع')}</h2><DailyLink/></div>
      <div className="dashboard-action-grid">
        {quickPlay}
        <article className="dashboard-action-card"><div className="dashboard-action-icon"><SlidersHorizontal size={19}/></div><h3>{t('Custom · تشكيلة خاصة')}</h3><p>{t('رتّب القطع واختار مين يبدأ')}</p><button className="ghost-btn" onClick={onCustom}>{t('تشكيلة خاصة')}</button></article>
