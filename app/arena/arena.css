@@ -1,0 +1,24 @@
+.pc-arena{min-height:100dvh;background:radial-gradient(ellipse at 30% 0,#17344d,transparent 58%),#08111e;color:#f6f2ec;padding:calc(18px + env(safe-area-inset-top)) max(4vw,calc((100vw - 1060px)/2)) 70px;font:16px/1.5 system-ui,sans-serif}
+.pc-arena header,.pa-line,.pc-arena nav,.pa-tiers{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pc-arena header{padding-bottom:14px;border-bottom:1px solid #ffffff24}
+.pc-arena h1{font-size:clamp(24px,4vw,36px);margin:18px 0}
+.pc-arena h2,.pc-arena h3{margin:8px 0 15px}
+.pc-arena p{color:#bbcedf;font-size:15px;margin:12px 0;overflow-wrap:anywhere}
+.pc-arena a,.pc-arena button:not(.square),.pc-arena select{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;color:#ffda8b;font-weight:650;text-decoration:none}
+.pc-arena button:not(.square),.pc-arena select,.pc-arena .pa-action{border:1px solid #ffffff21;background:#17324b;border-radius:10px;padding:8px 12px;color:#e3edf8;font-size:14px;cursor:pointer}
+.pc-arena button:not(.square):disabled{opacity:.6;cursor:default}
+.pc-arena button:not(.square):enabled:hover,.pc-arena a:hover{filter:brightness(1.25)}
+.pc-arena button:not(.square)[aria-pressed=true],.pc-arena .pa-action{background:#f0c77d;color:#181720}
+.pc-arena nav,.pa-tiers{justify-content:start}
+.pa-tiers button{flex:1;white-space:nowrap}
+.pa-panel{background:#102036;padding:clamp(12px,2vw,24px);border:1px solid #ffffff20;border-radius:16px;overflow:auto}
+.pc-arena table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-bottom:12px}
+.pc-arena th,.pc-arena td{text-align:start;padding:9px 5px;border-bottom:1px solid #ffffff18}
+.pc-arena th{font-size:13px;color:#aec2da}
+.pc-arena tr[data-me=true]{background:#f6b95a20}
+.pa-up{color:#7bdfb3}.pa-down{color:#ff9797}
+.pa-gallery{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,1fr);gap:24px;align-items:start;margin-top:22px}
+.pa-board{min-width:0;width:min(100%,65dvh);margin:auto}
+.pa-board .pa-line{margin:10px 0 16px}
+.pa-gallery section button{width:100%;justify-content:space-between;margin-bottom:6px;overflow-wrap:anywhere}
+@media(max-width:730px){.pa-gallery{grid-template-columns:100%}.pc-arena td,.pc-arena th{font-size:12px;padding:6px 3px}.pc-arena button:not(.square){font-size:13px;padding:8px}.pc-arena nav button{flex:1}.pc-arena td bdi{overflow-wrap:anywhere}.pa-board .pa-line{gap:4px}}

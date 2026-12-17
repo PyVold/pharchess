@@ -1,4 +1,5 @@
 'use client';
+import {shareCard} from './share-card';
 import {EventCalendar} from './scheduled-matches';
 import {WinnerBadge} from './winner-badge';
 import {RewardRules} from './rewards';
@@ -47,10 +48,7 @@ export function Tournaments({isAdmin,onOpen,onSignIn,onProfile,onSelect,initialI
   const url=siteOrigin()+'/?tournament='+id+(detail.visibility==='private'?'&code='+encodeURIComponent(detail.code||code):'');
   const info=[detail.title,[M(detail.mode),date(detail.startAt,language),detail.settings.seconds/60+'+'+detail.settings.increment].join(' · '),detail.description].filter(Boolean).join('\n');
   try{
-   const runtime=nativeRuntime();
-   const payload={title:detail.title,text:info,url};
-   if(runtime){await runtime.share(payload);return}
-   if(navigator.share){await navigator.share(payload);return}
+   if(await shareCard({title:detail.title,text:info,url,subtitle:M(detail.mode)+' · '+date(detail.startAt,language)}))return;
   }catch(e){if(e instanceof Error&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(info+'\n'+url);setMessage(L('copied'))}catch{setMessage(url)}
  }

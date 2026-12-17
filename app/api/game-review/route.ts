@@ -57,6 +57,9 @@ export async function POST(request:Request){
    const review=assembleReview(game.moves,positions);
    review.engine=reviewEngines[mode];
    const written=await db.prepare('UPDATE game_reviews SET result=? WHERE id=? AND user_id=? AND lease=? AND result IS NULL AND created>?').bind(JSON.stringify(review),id,uid,data.lease,now-leaseMs).run();if(!written.meta.changes)return response({error:'جلسة التحليل اتغيرت. حاول تاني'},409);
+   if(review.moves.some(m=>m.grade==='brilliant')){
+    try{const {nominate}=await import('../../../lib/arena');await nominate(db,uid,game.moves,review,now)}catch{console.warn('Arena nomination unavailable')}
+   }
    return response({review});
   }
   throw Error('الإجراء غير معروف');

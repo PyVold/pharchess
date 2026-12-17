@@ -2,6 +2,7 @@
 import {BotBadge} from './bot-badge';
 import {isBotId} from '../lib/bot-identities';
 import type {MatchSearch} from '../lib/match-search';
+import {BrilliantMedal} from './daily-link';
 import {WinnerBadge,WinnerTitle} from './winner-badge';
 import {HistoryCards,type SavedMatch} from './platform-panels';
 import {FriendCard} from './friend-card';
@@ -97,7 +98,7 @@ export function Profile({id,onSignIn,onOpen,onReview}:{id:string;onSignIn:()=>vo
  const computer=!!data?.user&&(!!data.user.is_bot||isBotId(data.user.public_id));
  const points=data?.history?.filter(h=>h.category===category)||[],values=points.map(p=>p.rating),min=Math.min(1200,...values)-20,max=Math.max(1200,...values)+20;
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{await post('/api/profile',{avatar,bio,country});setMessage('تم الحفظ');setTick(x=>x+1)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
- return <section className="platform-panel"><span className="eyebrow">PLAYER PROFILE</span><h1>{t('بروفايل اللاعب')}</h1>{error&&<div role="alert"><p>{t(error)}</p><button className="ghost-btn" onClick={()=>{setError('');socialChanged()}}>{t('إعادة المحاولة')}</button></div>}{!data&&!error?<p role="status">{t('جاري التحميل…')}</p>:data&&!data.user?<button className="gold-btn" onClick={onSignIn}>{t('سجّل الدخول')}</button>:data?.user&&<><div className="profile-heading"><span className="profile-avatar"><PlayerAvatar avatar={data.user.avatar} player={isBotId(data.user.public_id)?data.user.public_id:undefined}/></span><div><h2>{data.user.name} <BotBadge computer={computer}/> <WinnerBadge value={data.rewards?.activeBadge||null}/> <CountryFlag code={data.user.country}/></h2><WinnerTitle value={data.rewards?.activeTitleAward||null}/><p>{data.user.bio}</p><small>{t('عضو من')} {new Date(data.user.created).toLocaleDateString(language==='ar'?'ar-EG':language==='fr'?'fr-FR':'en-GB')}</small>{data.own&&<div className="profile-photo-controls">
+ return <section className="platform-panel"><span className="eyebrow">PLAYER PROFILE</span><h1>{t('بروفايل اللاعب')}</h1>{error&&<div role="alert"><p>{t(error)}</p><button className="ghost-btn" onClick={()=>{setError('');socialChanged()}}>{t('إعادة المحاولة')}</button></div>}{!data&&!error?<p role="status">{t('جاري التحميل…')}</p>:data&&!data.user?<button className="gold-btn" onClick={onSignIn}>{t('سجّل الدخول')}</button>:data?.user&&<><div className="profile-heading"><span className="profile-avatar"><PlayerAvatar avatar={data.user.avatar} player={isBotId(data.user.public_id)?data.user.public_id:undefined}/></span><div><h2>{data.user.name} <BotBadge computer={computer}/> <WinnerBadge value={data.rewards?.activeBadge||null}/><BrilliantMedal pid={data.user.public_id}/> <CountryFlag code={data.user.country}/></h2><WinnerTitle value={data.rewards?.activeTitleAward||null}/><p>{data.user.bio}</p><small>{t('عضو من')} {new Date(data.user.created).toLocaleDateString(language==='ar'?'ar-EG':language==='fr'?'fr-FR':'en-GB')}</small>{data.own&&<div className="profile-photo-controls">
    <input ref={photoInput} type="file" accept="image/*" hidden onChange={event=>{
     void upload(event.currentTarget.files?.[0]);
     event.currentTarget.value='';

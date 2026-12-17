@@ -1,4 +1,5 @@
 'use client';
+import {shareCard} from './share-card';
 import {useEffect, useState, type FormEvent} from 'react';
 import {AccountPanel} from './account-panel';
 import {PlayerAvatar} from './player-avatar';
@@ -250,10 +251,7 @@ export function ScheduledMatchPage({id, initial}: {id: string; initial: Schedule
   const url = new URL(scheduledHref(id), location.origin).href;
   setCopy(false);
   try {
-   if (navigator.share) {
-    await navigator.share({title: match?.title, url});
-    return;
-   }
+   if(match&&await shareCard({title:match.title,url,text:playersLabel(match.players),subtitle:playersLabel(match.players)+' · '+dateLabel(match.startAt,language)}))return;
   } catch (error) {
    if (error instanceof DOMException && error.name === 'AbortError') return;
   }

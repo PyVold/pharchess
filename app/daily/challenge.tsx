@@ -1,4 +1,5 @@
 'use client';
+import {shareCard} from '../../components/share-card';
 import {useEffect,useMemo,useState} from 'react';
 import {Chess} from 'chess.js';
 import {Flame,Share2,Lightbulb,Check,Home,Target} from 'lucide-react';
@@ -6,7 +7,7 @@ import {Board} from '../../components/chess-board';
 import {PieceStyleContext} from '../../components/chess-pieces';
 import {position} from '../../components/training';
 import {useI18n} from '../../components/i18n';
-import {nativeRuntime} from '../../lib/client-runtime';
+
 import sets from './positions.json';
 import './daily.css';
 
@@ -94,9 +95,7 @@ function RunView({day,today}:{day:number;today:number}){
   const text='PharChess · '+(practice?say('Practice','تدريب','Entraînement'):title)+' · '+key+'\n'+(done?score+'/3 · '+points+'\n':'')+say('Can you find all three mates?','تقدر تجيب التلاتة؟','Tu peux trouver les trois mats ?');
   const data={title:'PharChess · '+title,text,url};
   try{
-   const native=nativeRuntime();
-   if(native)return await native.share(data);
-   if(navigator.share)return await navigator.share(data);
+   if(await shareCard({...data,title,subtitle:key+'   •   '+(done?score+'/3':say('Mate in one','مات في نقلة','Mat en un coup')),fen:sets[day%sets.length][0],flip:sets[day%sets.length][0].includes(' b ')}))return;
   }catch(e){if((e as Error).name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+'\n'+url);setCopy(say('Copied','اتنسخ','Copié'))}catch{setCopy(text+'\n'+url)}
  }
