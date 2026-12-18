@@ -9,7 +9,7 @@ export const scheduledRoles = {
  'secret-king': ['الأبيض', 'الأسود'],
  team: ['الأبيض · اختيار القطعة', 'الأبيض · تنفيذ النقلة', 'الأسود · اختيار القطعة', 'الأسود · تنفيذ النقلة'],
 } as const;
-export const scheduledTimes = [60, 180, 300, 600, 900, 1800];
+export const scheduledTimes = [60, 120, 180, 300, 600, 900, 1200, 1800, 2700, 3600];
 export const validScheduledId = (id: unknown): id is string => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id);
 export const scheduledHref = (id: string) => '/scheduled-match?id=' + id;
 export type ScheduledPlayer = {pid: string; name: string; avatar?: string; rating?: number | null};

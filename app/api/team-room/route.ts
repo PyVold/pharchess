@@ -94,8 +94,10 @@ export async function POST(request:Request) {
       if (typeof data.seconds !== 'number' || !teamTimes.includes(data.seconds)) return fail('اختار وقت الفريق');
       if (await limited(db, 'team-create:'+id, 10)) return fail('وصلت لحد إنشاء الغرف. استنى دقيقة', 429);
       const roomId = crypto.randomUUID().replaceAll('-', '');
+      const increment=data.increment===undefined?0:data.increment;
+      if(typeof increment!=='number'||!Number.isInteger(increment)||increment<0||increment>60)return fail('زيادة الوقت من صفر لـ٦٠ ثانية');
       const create = data.variant === 'secret-king' ? createSecretKingRoom : createTeamRoom;
-      const room = create(roomId, await player(db, account), data.seconds, Date.now());
+      const room = create(roomId, await player(db, account), data.seconds, Date.now(), increment);
       await db.prepare('INSERT INTO team_rooms (id,state) VALUES (?,?)').bind(roomId, JSON.stringify(room)).run();
       return respond(room, 0, id);
     }

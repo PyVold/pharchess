@@ -157,7 +157,7 @@ export async function checkInScheduledMatch(db: Database, id: string, uid: strin
     const seats = match.players.map(player => ({id: player.uid, name: player.name, readKey: crypto.randomUUID()}));
     const secret = match.mode === 'secret-king';
     const slots = secret ? secretKingSeats : teamSeats;
-    const room = secret ? createSecretKingRoom(roomId, seats[0], match.seconds, now) : createTeamRoom(roomId, seats[0], match.seconds, now);
+    const room = secret ? createSecretKingRoom(roomId, seats[0], match.seconds, now, match.increment) : createTeamRoom(roomId, seats[0], match.seconds, now, match.increment);
     room.seats = Object.fromEntries(slots.map((slot, index) => [slot, seats[index]]));
     room.game.scheduledMatchId = id;
     if (isSecretKing(room)) playSecretKingTurn(room, room.host, {action: 'start'}, now);

@@ -1,0 +1,17 @@
+.platform-shell .quick-controls .pc-time{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 34px;gap:4px;min-width:0;width:100%;flex:1 1 225px}
+:root .platform-shell .pc-time button{display:flex;align-items:center;justify-content:center;min-height:38px;min-width:0;padding:4px 1px;border-radius:8px;border:1px solid #ffffff29;background:#17283a;color:#f5f2e9;font:650 clamp(11px,1vw,14px)/1.2 system-ui;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+:root .platform-shell .pc-time button:is([aria-pressed=true],:hover,:focus-visible){color:#f4cd83;background:#493a22;border-color:#e1b665}
+:root .platform-shell .pc-time .pc-time-more{color:#f4cd83}
+.pc-time .pc-clock{margin:auto;box-sizing:border-box;padding:18px;border:1px solid #ab8d55;border-radius:18px;color:#f0efea;background:#101b2a;box-shadow:0 15px 70px #0008;width:min(454px,94vw);max-width:94vw;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;text-align:start}
+.pc-clock::backdrop{background:#020a13c9;backdrop-filter:blur(4px)}
+.pc-clock>header{display:flex;align-items:center;gap:10px;font:700 19px system-ui;color:#efc67d}
+.pc-clock>header button{width:38px;margin-inline-start:auto}
+:root .platform-shell .pc-clock>p{font:400 14px/1.6 system-ui;color:#c5d3df;white-space:normal;margin:10px 0}
+.pc-clock>section{margin-block:12px;font:650 15px system-ui}
+.pc-clock>section>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+:root .platform-shell .pc-time .pc-clock button{font-size:15px;min-height:42px}
+.pc-clock-custom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border-top:1px solid #ffffff25;padding-block:12px}
+:root .platform-shell .pc-clock-custom label{display:grid;align-content:space-between;font:500 13px/1.5 system-ui;color:#cedbe7;gap:5px;min-width:0;white-space:normal}
+:root .platform-shell .pc-clock-custom input{width:100%;min-width:0;min-height:42px;padding:5px 8px;color:white;background:#091423;border:1px solid #ffffff38;font-size:16px;border-radius:8px}
+:root .platform-shell .pc-time .pc-clock button.pc-clock-apply{background:#dfbd75;color:#132432;gap:8px;width:100%;white-space:normal}
+.pc-time button:disabled{opacity:.5;cursor:default}

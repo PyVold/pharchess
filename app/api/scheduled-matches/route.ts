@@ -80,7 +80,7 @@ export async function POST(request: Request) {
    const startAt = Number(form.get('startAt')), seconds = Number(form.get('seconds')), increment = Number(form.get('increment'));
    if (!title || title.length > 100 || !Object.hasOwn(scheduledModes, mode)) return fail('راجع اسم الماتش والمود');
    if (!Number.isSafeInteger(startAt) || startAt <= now || startAt > now + 366 * 86_400_000) return fail('اختار موعد في المستقبل خلال سنة');
-   if (!scheduledTimes.includes(seconds) || (mode !== 'classic' && (seconds === 60 || increment !== 0))
+   if (!scheduledTimes.includes(seconds) || (mode !== 'classic' && seconds === 60)
     || !Number.isInteger(increment) || increment < 0 || increment > 60) return fail('اختار نظام وقت صحيح');
    const pids = form.getAll('player');
    if (pids.length !== scheduledRoles[mode].length || new Set(pids).size !== pids.length

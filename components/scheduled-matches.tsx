@@ -551,7 +551,7 @@ export function AdminScheduledMatches({refreshKey, canPromote}: {refreshKey: num
    <label>{t('وقت كل لاعب')}<select key={mode} name="seconds" defaultValue={previous?.mode === mode ? previous.seconds : 300}>
     {scheduledTimes.filter(seconds => mode === 'classic' || seconds > 60).map(seconds => <option key={seconds} value={seconds}>{seconds / 60} {t('دقيقة')}</option>)}
    </select></label>
-   {mode === 'classic' && <label>{t('زيادة الوقت لكل نقلة')}<input name="increment" type="number" min={0} max={60} defaultValue={previous?.increment ?? 0} required/></label>}
+   <label>{t('زيادة الوقت لكل نقلة')}<input name="increment" type="number" min={0} max={60} defaultValue={previous?.increment ?? 0} required/></label>
    <fieldset className="scheduled-form-wide"><legend>{t('اللاعبون')}</legend>
     {scheduledRoles[mode].map((role, index) => <fieldset key={role}><legend>{t(role)}</legend>
      <PlayerSearch value={selected[index]} excluded={selected.flatMap((player, slot) => player && slot !== index ? [player.pid] : [])} choose={player =>

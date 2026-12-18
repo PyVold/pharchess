@@ -21,13 +21,13 @@ export function isTeamSeat(value:unknown):value is TeamSeat {
   return teamSeats.some(seat => seat === value);
 }
 
-export function createTeamRoom(id:string, host:TeamPlayer, seconds:number, now:number):TeamRoom {
+export function createTeamRoom(id:string, host:TeamPlayer, seconds:number, now:number, increment=0):TeamRoom {
   return {
     host:host.id, seats:{'w-choose':host}, chosen:null, ready:[], swapRoles:false,
     game:{
       id, variant:'team', names:{w:'', b:''}, secrets:{w:'', b:''}, history:[],
       created:now, updated:now, ended:null, draw:null, rematch:[], round:1,
-      visibility:'private', rated:false, clock:newClock(seconds),
+      visibility:'private', rated:false, clock:newClock(seconds,increment),
     },
   };
 }
@@ -79,7 +79,7 @@ function start(room:TeamRoom, now:number) {
   game.ended = null;
   game.sceneUntil = 0;
   game.updated = now;
-  game.clock = {...newClock(seconds), since:now};
+  game.clock = {...newClock(seconds,(game.clock!.incrementMs??0)/1000), since:now};
   room.chosen = null;
   room.ready = [];
 }

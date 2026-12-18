@@ -488,7 +488,7 @@ try{
  async function schedulePost(uid,form){return context.run(user(uid),()=>scheduleApi.POST(new Request(scheduleUrl,{method:'POST',headers:{Origin:'https://site.test'},body:form})))}
  async function createSchedule(mode,promote=false){
   const form=new FormData();
-  const inputs={action:'save',title:'Scheduled '+mode,mode,startAt:String(Date.now()+3600000),seconds:'300',increment:mode==='classic'?'3':'0',promote:String(promote),bannerStart:String(Date.now()-10000)};
+  const inputs={action:'save',title:'Scheduled '+mode,mode,startAt:String(Date.now()+3600000),seconds:'300',increment:mode==='classic'?'3':'5',promote:String(promote),bannerStart:String(Date.now()-10000)};
   for(const [key,value] of Object.entries(inputs))form.set(key,value);
   for(const pid of pids.slice(0,mode==='team'?4:2))form.append('player',pid);
   if(promote)form.set('image',new File([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])],'scheduled.png',{type:'image/png'}));
@@ -570,6 +570,7 @@ try{
   }
   assert.equal((await matchAt(event.id)).match.status,'live');
   const gameView=await roomView(seats[0]);
+  assert.equal(gameView.game.clock.incrementMs,5000);
   assert.equal((await roomAction(seats[0],'resign',{round:1,version:gameView.game.version})).status,200);
   assert.equal((await matchAt(event.id)).match.status,'finished');
   assert.equal((await liveScheduled()).matches.length,0);

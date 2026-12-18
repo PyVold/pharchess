@@ -40,6 +40,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
   const [guestName, setGuestName] = useState('');
   const [guestSeat, setGuestSeat] = useState<TeamSeat|null>(null);
   const [seconds, setSeconds] = useState(600);
+  const [increment,setIncrement]=useState(0);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const readKey = useRef<string|undefined>(undefined);
@@ -336,8 +337,9 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
       <fieldset className="time-picker">
         <legend>{t(isSecret?'وقت كل لاعب':'وقت الفريق')}</legend>
         <div className="time-presets">{teamTimes.map(time => <button type="button" key={time} aria-pressed={time === seconds} onClick={()=>setSeconds(time)}>{time/60} <small>{t('د')}</small></button>)}</div>
+        <label className="increment-control">{t('زيادة الوقت لكل نقلة')}<select value={increment} onChange={e=>setIncrement(Number(e.target.value))}>{Array.from({length:61},(_,n)=><option key={n} value={n}>{n} s</option>)}</select></label>
       </fieldset>
-      <button className="gold-btn wide" disabled={busy} onClick={()=>void act('create', {seconds, variant:isSecret?'secret-king':undefined})}>{t(isSecret?'افتح غرفة الملك السري':'افتح غرفة ٢ ضد ٢')}</button>
+      <button className="gold-btn wide" disabled={busy} onClick={()=>void act('create', {seconds, increment, variant:isSecret?'secret-king':undefined})}>{t(isSecret?'افتح غرفة الملك السري':'افتح غرفة ٢ ضد ٢')}</button>
     </section> : !view ? <section className="team-card" role="status">{t(connection || 'جاري التحميل…')}</section> : !game?.joined && game?.result ? <section className="team-card" role="status">{t('الغرفة اتقفلت')}</section> : !game?.joined ? <div className="team-lobby-layout">
       <section className="team-card team-lobby" dir={textDirection}>
       <div className="team-lobby-head"><strong><Users size={19}/> {t(isSecret?'اللاعبين':'أماكن الفريقين')}</strong><span dir="ltr">{filled} / {capacity}</span></div>

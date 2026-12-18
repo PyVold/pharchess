@@ -1,4 +1,5 @@
 'use client';
+import {QuickClock} from './clock-picker';
 import {BotBadge} from './bot-badge';
 import {isBotId} from '../lib/bot-identities';
 import type {MatchSearch} from '../lib/match-search';
@@ -21,14 +22,25 @@ import {loadDashboardAccount} from '../lib/active-games';
 import {nativeRuntime} from '../lib/client-runtime';
 export async function post(url:string,body:unknown){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),d=await r.json() as {error?:string;room?:string;expired?:boolean;started?:number};if(!r.ok)throw Error(d.error||'تعذر الاتصال');return d}
 export function QuickPlay({signedIn,disabled,verifying=false,sessionError=false,onVerify,search,dashboard=false}:{search:MatchSearch;dashboard?:boolean;sessionError?:boolean;verifying?:boolean;onVerify?:()=>Promise<unknown>;signedIn:boolean;disabled:boolean}){
- const {t}=useI18n(),[seconds,setSeconds]=useState(300),[localBusy,setBusy]=useState(false),[localError,setError]=useState('');
+ const {t}=useI18n(),[seconds,setSeconds]=useState(300),[increment,setIncrement]=useState(0),[localBusy,setBusy]=useState(false),[localError,setError]=useState('');
  const choseClock=useRef(false);
  const {waiting,elapsed}=search,busy=localBusy||search.busy,error=localError||search.error;
- useEffect(()=>{if(!signedIn)return;let stopped=false;loadDashboardAccount().then(d=>{if(!stopped&&!choseClock.current&&d?.lastTimeControl&&Number.isFinite(d.lastTimeControl.seconds)){setSeconds(d.lastTimeControl.seconds)}}).catch(()=>{});return()=>{stopped=true}},[signedIn]);
- async function start(){setBusy(true);setError('');try{if(sessionError){await onVerify?.();return}await search.start(seconds,0)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ const max=signedIn?180:60;
+ useEffect(()=>{
+  if(!signedIn){if(seconds>3600){setSeconds(300);setIncrement(0)}return}
+  let stopped=false;
+  loadDashboardAccount().then(d=>{
+   const clock=d?.lastTimeControl;
+   if(stopped||choseClock.current||!clock)return;
+   if(Number.isInteger(clock.seconds)&&clock.seconds%60===0&&clock.seconds>=60&&clock.seconds<=10800&&Number.isInteger(clock.increment)&&clock.increment>=0&&clock.increment<=60){
+    setSeconds(clock.seconds);setIncrement(clock.increment);
+   }
+  }).catch(()=>{});
+  return()=>{stopped=true};
+ },[signedIn]);
+ async function start(){setBusy(true);setError('');try{if(sessionError){await onVerify?.();return}await search.start(seconds,increment)}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  async function cancel(){setError('');await search.cancel()}
- const times=Array.from(new Set([60,120,180,300,600,900,1800,seconds])).sort((a,b)=>a-b);
- return <section id={dashboard?"dashboard-quick-play":undefined} className="quick-play"><div><span className="eyebrow">QUICK PLAY</span><h2>{t('العب دلوقتي')}</h2><p>{t(signedIn?'نبحث عن لاعب قريب من تقييمك بنفس وقت اللعب.':'العب كزائر في مباراة ودية.')}</p><small>{t(signedIn?'المباراة مع زائر ودية ومن غير تغيير في التقييم.':'لو مفيش خصم بشري مناسب، هتلعب مع بوت متاح من PharChess بعد ١٥ ثانية.')}</small>{signedIn&&<small>{t('لو مفيش خصم مناسب بعد ١٥ ثانية، تلعب ضد الكمبيوتر. اقتراح الوقت البديل يوقف التحويل مؤقتا.')}</small>}</div>{waiting?<div role="status"><p>{t('بندور على منافس…')} {elapsed}{t(' ث')}</p><button className="ghost-btn" disabled={busy} onClick={cancel}>{t('إلغاء البحث')}</button></div>:<div className="quick-controls">{dashboard&&<div className="dashboard-time-pills" role="group" aria-label={t('وقت اللعب السريع')} dir="ltr">{[60,180,300,600].map(s=><button type="button" key={s} aria-pressed={seconds===s} onClick={()=>{choseClock.current=true;setSeconds(s)}}>{s/60}+0</button>)}</div>}<select aria-label={t('وقت اللعب السريع')} value={seconds} onChange={e=>{choseClock.current=true;setSeconds(Number(e.target.value))}}>{times.map(s=><option key={s} value={s}>{s/60} min</option>)}</select><label className="alternative-time-choice"><input type="checkbox" checked={search.flexible} onChange={e=>search.setFlexible(e.target.checked)}/>{t('اقبل اقتراحات بأوقات مختلفة')}</label><button className="gold-btn" disabled={busy||disabled||verifying} onClick={start}>{t(verifying?'جاري التحقق من الحساب…':sessionError?'إعادة المحاولة':'ابحث عن لاعب')}</button></div>}{disabled&&<p>{t('كمّل مباراتك الحالية الأول')}</p>}{error&&<p role="alert" className="error">{t(error)}</p>}</section>
+ return <section id={dashboard?"dashboard-quick-play":undefined} className="quick-play"><div><span className="eyebrow">QUICK PLAY</span><h2>{t('العب دلوقتي')}</h2><p>{t(signedIn?'نبحث عن لاعب قريب من تقييمك بنفس وقت اللعب.':'العب كزائر في مباراة ودية.')}</p><small>{t(signedIn?'المباراة مع زائر ودية ومن غير تغيير في التقييم.':'لو مفيش خصم بشري مناسب، هتلعب مع بوت متاح من PharChess بعد ١٥ ثانية.')}</small>{signedIn&&<small>{t('لو مفيش خصم مناسب بعد ١٥ ثانية، تلعب ضد الكمبيوتر. اقتراح الوقت البديل يوقف التحويل مؤقتا.')}</small>}</div>{waiting?<div role="status"><p>{t('بندور على منافس…')} <bdi dir="ltr">{search.seconds/60}+{search.increment}</bdi> · {elapsed}{t(' ث')}</p><button className="ghost-btn" disabled={busy} onClick={cancel}>{t('إلغاء البحث')}</button></div>:<div className="quick-controls"><QuickClock seconds={seconds} increment={increment} max={max} disabled={busy||verifying} onPick={(base,bonus)=>{choseClock.current=true;setSeconds(base);setIncrement(bonus)}}/><label className="alternative-time-choice"><input type="checkbox" checked={search.flexible} onChange={e=>search.setFlexible(e.target.checked)}/>{t('اقبل اقتراحات بأوقات مختلفة')}</label><button className="gold-btn" disabled={busy||disabled||verifying} onClick={start}>{t(verifying?'جاري التحقق من الحساب…':sessionError?'إعادة المحاولة':'ابحث عن لاعب')}</button></div>}{disabled&&<p>{t('كمّل مباراتك الحالية الأول')}</p>}{error&&<p role="alert" className="error">{t(error)}</p>}</section>
 }
 export function SocialNotice({signedIn,onOpen}:{signedIn:boolean;onOpen:()=>void}){
  const {t}=useI18n(),data=useSocial(signedIn),[dismissed,setDismissed]=useState<string[]>([]),[loaded,setLoaded]=useState('');

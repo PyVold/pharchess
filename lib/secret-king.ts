@@ -12,8 +12,8 @@ export function isSecretKing(room:TeamRoom|SecretKingRoom):room is SecretKingRoo
   return 'secretKing' in room;
 }
 
-export function createSecretKingRoom(id:string, host:TeamPlayer, seconds:number, now:number):SecretKingRoom {
-  return {...createTeamRoom(id, host, seconds, now), seats:{'w-move':host}, secretKing:{pawns:{}, frames:[]}};
+export function createSecretKingRoom(id:string, host:TeamPlayer, seconds:number, now:number, increment=0):SecretKingRoom {
+  return {...createTeamRoom(id, host, seconds, now, increment), seats:{'w-move':host}, secretKing:{pawns:{}, frames:[]}};
 }
 
 function choosing(room:SecretKingRoom) {
@@ -82,7 +82,7 @@ function start(room:SecretKingRoom, now:number) {
   game.historyTimes = [];
   game.ended = null;
   game.updated = now;
-  game.clock = newClock(game.clock!.initialMs / 1000);
+  game.clock = newClock(game.clock!.initialMs / 1000,(game.clock!.incrementMs??0)/1000);
   room.ready = [];
   room.secretKing = {pawns:{}, frames:[]};
 }
@@ -176,6 +176,7 @@ export function playSecretKingTurn(room:SecretKingRoom, id:string, data:Record<s
   }
 
   game.clock!.remaining = clockView(game, now)!.remaining;
+  game.clock!.remaining[color] += game.clock!.incrementMs??0;
   game.clock!.since = now;
   const next = choices(chess, pawns[opponent]);
   const hasMoves = next.normal.length + next.extra.length > 0;

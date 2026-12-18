@@ -13,3 +13,21 @@ await flatten(tree).find(n=>n.type==='button'&&n.children==='ابحث عن لا�
 assert.equal(verified,0,'authenticated search must not trigger session-check unmount');
 assert.deepEqual(requests,[{action:'start',seconds:300,increment:0}]);
 console.log('PASS: authenticated quick search starts without rechecking and unmounting the search component');
+
+// Exercise selection through the same component callback used by the clock picker.
+const states=[],refs=[];let cursor=0;
+const clock={};
+const hooks={
+ useState(initial){const i=cursor++;if(!(i in states))states[i]=initial;return [states[i],next=>{states[i]=next}]},
+ useRef(initial){const i=cursor++;return refs[i]??={current:initial}},
+ useEffect(){}
+};
+const quick={};
+vm.runInNewContext(source,{exports:quick,require:name=>name==='react'?hooks:name==='./clock-picker'?{QuickClock:clock}:require(name)});
+const render=()=>{cursor=0;return flatten(quick.QuickPlay({dashboard:true,signedIn:true,disabled:false,search:{start:async(seconds,increment)=>requests.push({seconds,increment})}}))};
+for(const [seconds,increment] of [[60,1],[180,2],[300,3],[600,5],[900,10],[420,17],[10800,60],[300,0]]){
+ render().find(n=>n.type===clock).onPick(seconds,increment);
+ await render().find(n=>n.type==='button'&&n.children==='ابحث عن لاعب').onClick();
+ assert.deepEqual(requests.at(-1),{seconds,increment});
+}
+console.log('PASS: selected base and increment reach matchmaking together');
