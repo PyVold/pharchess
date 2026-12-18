@@ -125,7 +125,7 @@ function RunView({day,today}:{day:number;today:number}){
  }
  const back=say('Home','الرئيسية','Accueil');
  return <main className="daily" data-piece-style="classic" dir={language==='ar'?'rtl':'ltr'}>
-  <header><a href="/"><Home size={18}/>PharChess</a><a href="/">{back}</a></header>
+  <header><a href="/"><Home size={18}/>PharChess</a><a href="/sprint">{say('Mate Sprint','سباق المات','Sprint mat')}</a><a href="/">{back}</a></header>
   <div className="daily-layout">
    <div className="daily-play">
     <div className="daily-label"><strong>{start.turn()==='w'?say('White to move','الأبيض يلعب','Trait aux blancs'):say('Black to move','الأسود يلعب','Trait aux noirs')}</strong><bdi>{index+1} / {total}</bdi></div>

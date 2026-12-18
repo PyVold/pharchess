@@ -1,0 +1,27 @@
+.ms{min-height:100dvh;background:radial-gradient(ellipse at 22% 30%,#18334a,transparent 58%),#08111f;color:#faf6ec;font-family:system-ui,sans-serif;padding:calc(12px + env(safe-area-inset-top)) 4vw calc(24px + env(safe-area-inset-bottom))}
+.ms header,.ms-wrap,.ms-line,.ms-hud,.ms-actions,.ms-review{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ms header,.ms-wrap{max-width:1070px;margin:auto}
+.ms header{border-bottom:1px solid #ffffff24;padding-bottom:12px}
+.ms a,.ms :where(section,.ms-cover) button,.ms b,.ms-hud span{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:#ffda8b;text-decoration:none;font-weight:700}
+.ms-wrap{gap:5%;padding-top:2vh}
+.ms-play{width:min(58%,74dvh);min-width:0}
+.ms section{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms section h1{font-size:clamp(24px,3vw,42px);margin:0 0 8px;line-height:1.35}
+.ms p{color:#c3d4e5;line-height:1.65;margin:10px 0}
+.ms-hud{font-size:22px;font-variant-numeric:tabular-nums}
+.ms-hud span,.ms .ms-red{color:#ff8290}
+.ms .ms-green{color:#68f2cc}
+.ms-track{background:#ffffff20;height:5px;border-radius:6px;margin-top:8px;overflow:hidden}
+.ms-track div{background:linear-gradient(90deg,#69e7cd,#ffcf78);height:100%}
+.ms-line{margin:9px 0;font-size:15px}
+.ms-board{position:relative;isolation:isolate;aspect-ratio:1}
+.ms-cover{position:absolute;inset:0;z-index:20;background:radial-gradient(circle,#1e3055f7,#081324ed);backdrop-filter:blur(9px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;border-radius:12px;color:#ffda8b;font-size:20px}
+.ms-cover strong{font-size:clamp(38px,7vw,72px);line-height:1}
+.ms :where(section,.ms-cover) button{border:1px solid #ffffff26;background:#193249;border-radius:12px;min-height:44px;padding:8px 14px;cursor:pointer;font:700 15px system-ui}
+.ms :where(section,.ms-cover) button:hover{filter:brightness(1.13)}
+.ms-cover button,.ms section>button,.ms :where(section,.ms-cover) button[aria-pressed=true]{background:linear-gradient(#ffdf9a,#e8b65b);color:#152236}
+.ms-cover button{min-width:55%;margin-top:12px;font-size:18px}
+.ms section>button{width:100%;margin:10px 0}
+.ms-actions button,.ms-review button:last-child{flex:1}
+.ms-review{flex-wrap:wrap}
+@media(max-width:760px){.ms{padding-inline:10px}.ms-wrap{flex-direction:column;gap:14px;padding-top:10px}.ms-play,.ms section{width:min(100%,61dvh)}.ms p{font-size:14px;margin:5px 0}.ms section h1{font-size:21px}.ms-line{margin:6px 0}.ms :where(section,.ms-cover) button{padding-inline:10px}}

@@ -1,5 +1,5 @@
 'use client';
-import {Flame,Trophy,Target,Gem,Medal} from 'lucide-react';
+import {Flame,Trophy,Target,Timer,Gem,Medal} from 'lucide-react';
 import {useEffect,useState} from 'react';
 import {useI18n} from './i18n';
 import type {Entry} from '../lib/arena';
@@ -47,8 +47,9 @@ export function DailyLink(){
  const say=(en:string,ar:string,fr:string)=>language==='ar'?ar:language==='fr'?fr:en;
  const label=say('Brilliant of the Day','برليانت اليوم','Coup du jour');
  return <div className="pc-discover">
-  <style>{'.dashboard-section-heading:has(.pc-discover){flex-wrap:wrap;gap:6px}.pc-discover{display:flex;gap:5px;flex-wrap:wrap}.pc-discover a{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:8px;padding:6px 9px;min-height:34px;background:#453620;color:#ffdc95;font:650 13px system-ui;text-decoration:none}.pc-discover a:nth-child(2){color:#a7e8ff;background:#163747}.pc-discover a:last-child{background:#15413d;color:#90f4df}.pc-discover bdi{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-discover a:hover{filter:brightness(1.25)}@media(max-width:700px){.pc-discover{width:100%}.pc-discover a{flex:auto;font-size:12px;padding:5px;min-height:39px}.pc-discover bdi{max-width:66px}}'}</style>
+  <style>{'.dashboard-section-heading:has(.pc-discover){flex-wrap:wrap;gap:6px}.pc-discover{display:flex;gap:5px;flex-wrap:wrap}.pc-discover a{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:8px;padding:6px 9px;min-height:34px;background:#453620;color:#ffdc95;font:650 13px system-ui;text-decoration:none}.pc-discover a:nth-child(3){color:#a7e8ff;background:#163747}.pc-discover a:last-child{background:#15413d;color:#90f4df}.pc-discover bdi{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pc-discover a:hover{filter:brightness(1.25)}@media(max-width:700px){.pc-discover{width:100%}.pc-discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.pc-discover a{flex:auto;font-size:12px;padding:5px;min-height:39px}.pc-discover bdi{max-width:66px}}'}</style>
   <a href="/daily"><Target size={15}/>{say('Daily Mate','تحدّي اليوم','Mat du jour')}{progress.count>0&&<bdi dir="ltr">{progress.count}/3</bdi>}{progress.streak>0&&<span style={{display:'inline-flex',alignItems:'center'}} title={say('Day streak','أيام متتالية','Jours de suite')}><Flame size={14}/>{progress.streak}</span>}</a>
+  <a href="/sprint" style={{background:'#392952',color:'#e4caff'}}><Timer size={15}/>{say('Mate Sprint','سباق المات','Sprint mat')}</a>
   <a href="/arena"><Trophy size={15}/>{say('League','الدوري','Ligue')}</a>
   <a href={'/arena?move='+(featured?.id||'')} title={label}><Gem size={15}/>{featured?<><bdi>{featured.name}</bdi> !! · {featured.votes}</>:label}</a>
  </div>
