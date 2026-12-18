@@ -1,7 +1,7 @@
 import {searchStarted,searchClosed,markUsageStarted} from '../../../lib/usage';
 import {matchPoolBot} from '../../../lib/bot-pool';
 import {matchComputer} from '../../../lib/pc-match';
-import {timeControl,incrementControl,hash} from '../../../lib/game';
+import {BOT_WAIT_MS,timeControl,incrementControl,hash} from '../../../lib/game';
 import {ratingCategory} from '../../../lib/rating';
 import {accessRestriction} from '../../../lib/moderation';
 import {finishRoom} from '../../../lib/results';
@@ -53,8 +53,21 @@ export async function POST(request:Request){try{
  row=await db.prepare('SELECT * FROM matchmaking WHERE user_id=?').bind(userId).first<QueueEntry>();
  }
  if(!row)return reply({expired:true});if(now-row.created>120000){await db.batch([searchClosed(db,userId,'expired',now),db.prepare('DELETE FROM matchmaking WHERE user_id=? AND room_id IS NULL AND created=?').bind(userId,row.created)]);const latest=await db.prepare('SELECT room_id FROM matchmaking WHERE user_id=?').bind(userId).first<{room_id:string|null}>();return reply(latest?.room_id?{room:latest.room_id}:{expired:true})}
- await db.prepare('UPDATE matchmaking SET seen=? WHERE user_id=? AND room_id IS NULL').bind(now,userId).run();const activeOffer=await offerMatch(db,userId,now,data.action==='offer-answer'?{id:String(data.offer),accept:data.accept===true}:undefined);if(activeOffer)return reply({...activeOffer,started:row.created});const human=await matchPlayer(db,userId,now);if(human)return reply({room:human,started:row.created});const proposed=await proposeMatch(db,userId,now);if(proposed)return reply({...proposed,started:row.created});
+ await db.prepare('UPDATE matchmaking SET seen=? WHERE user_id=? AND room_id IS NULL').bind(now,userId).run();
+ const waiting=()=>({started:row!.created,remainingMs:Math.max(100,row!.created+BOT_WAIT_MS-Date.now())});
+ const activeOffer=await offerMatch(db,userId,now,data.action==='offer-answer'?{id:String(data.offer),accept:data.accept===true}:undefined);if(activeOffer)return reply({...activeOffer,...waiting()});const human=await matchPlayer(db,userId,now);if(human)return reply({room:human,started:row.created});
+ if(now-row.created<BOT_WAIT_MS){
+  const proposed=row.flexible?await proposeMatch(db,userId,now):null;
+  return reply({...proposed,...waiting()});
+ }
  // Omit an unassigned room: older native clients stringify JSON null as the nonempty ID "null".
- const matched=await matchPoolBot(db,userId,now)||(!guest?await matchComputer(db,userId,now):null);
+ let matched:string|null;
+ try{matched=await matchPoolBot(db,userId,now)}
+ catch(error){
+  if(guest)throw error;
+  // A failed pool lookup must not delay Horus. Both paths guard the same queue row.
+  matched=null;
+ }
+ if(!matched&&!guest)matched=await matchComputer(db,userId,now);
  return reply({...(matched?{room:matched}:{}),started:row.created});
- }catch{return response({error:'تعذر البحث عن لاعب'},503)}}
+ }catch{return response({error:'تعذر الاتصال. حاول تاني',retryable:true},503)}}

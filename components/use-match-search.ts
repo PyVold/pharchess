@@ -10,10 +10,10 @@ export function useMatchSearch(signedIn:boolean,onOpen:(id:string)=>void):MatchS
   try{
    const r=await fetch('/api/matchmaking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra}),signal:controller.signal});
    const data=await r.json() as SearchReply&{error?:string};
-   if(!r.ok)throw Error(data.error||'تعذر الاتصال');
+   if(!r.ok)throw Object.assign(Error(data.error||'تعذر الاتصال'),{retryable:r.status>=500});
    return data;
   }catch(e){
-   if(controller.signal.aborted||e instanceof TypeError||e instanceof SyntaxError)throw Error('تعذر الاتصال. حاول تاني');
+   if(controller.signal.aborted||e instanceof TypeError||e instanceof SyntaxError)throw Object.assign(Error('تعذر الاتصال. حاول تاني'),{retryable:true});
    throw e;
   }finally{clearTimeout(timer)}
  },room=>open.current(room));

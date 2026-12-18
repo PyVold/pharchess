@@ -37,7 +37,8 @@ export async function testBotPool({sqlite,db,module,call,data,game}){
  const guest='guest:random-test',getGuestRoom=id=>JSON.parse(sqlite.prepare('SELECT state FROM rooms WHERE id=?').get(id).state);
  let previous=[];
  for(let i=0;i<8;i++){
-  sqlite.prepare('INSERT OR REPLACE INTO matchmaking(user_id,display_name,seconds,increment,rating,created,seen) VALUES(?,?,300,0,1200,?,?)').run(guest,'Guest',now-16000,now+i);
+  sqlite.prepare('INSERT OR REPLACE INTO matchmaking(user_id,display_name,seconds,increment,rating,created,seen) VALUES(?,?,300,0,1200,?,?)').run(guest,'Guest',now+i-10000,now+i);
+  assert.equal(await pool.matchPoolBot(db,guest,now+i-1),null);
   const id=await pool.matchPoolBot(db,guest,now+i),room=getGuestRoom(id),bot=room.bots.w||room.bots.b;
   assert(!previous.slice(-5).includes(bot.id),'guest does not repeat a recent opponent while alternatives are free');
   assert(bot.strength>=1000&&bot.strength<=1400);assert(!room.rated);assert.equal(room.ratingEnabled,false);

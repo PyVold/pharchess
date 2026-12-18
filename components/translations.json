@@ -4467,9 +4467,9 @@
     "en": "This prize is still locked",
     "fr": "Cette récompense est encore verrouillée"
   },
-  "خصم كمبيوتر تلقائي بعد ١٥ ثانية بدون خصم مناسب": {
-    "en": "Automatic computer opponent after 15 seconds without a suitable opponent",
-    "fr": "Adversaire ordinateur automatique après 15 secondes sans adversaire adapté"
+  "خصم كمبيوتر تلقائي بعد ١٠ ثواني بدون خصم مناسب": {
+    "en": "Automatic computer opponent after 10 seconds without a suitable opponent",
+    "fr": "Adversaire ordinateur automatique après 10 secondes sans adversaire adapté"
   },
   "لو مفيش لاعبين متاحين، ممكن تلعب ضد PC بمستوى تقريبي قريب من تقييمك. المباراة ودية.": {
     "en": "When no players are available, you may face a PC with an approximate level near your rating. The game is unrated.",
@@ -6499,9 +6499,9 @@
     "en": "We look for a player near your rating with the same time control.",
     "fr": "Nous cherchons un joueur proche de votre classement à la même cadence."
   },
-  "لو مفيش خصم مناسب بعد ١٥ ثانية، تلعب ضد الكمبيوتر. اقتراح الوقت البديل يوقف التحويل مؤقتا.": {
-    "en": "After 15 seconds without a suitable opponent, you play the computer. A time proposal pauses this switch.",
-    "fr": "Sans adversaire adapté après 15 secondes, vous jouez contre l’ordinateur. Une proposition de cadence suspend ce passage."
+  "لو مفيش خصم مناسب بعد ١٠ ثواني، تلعب ضد الكمبيوتر.": {
+    "en": "After 10 seconds without a suitable opponent, you play the computer.",
+    "fr": "Sans adversaire adapté après 10 secondes, vous jouez contre l’ordinateur."
   },
   "منافس متاح بوقت مختلف": {
     "en": "Opponent available at another time control",
@@ -6635,9 +6635,9 @@
     "en": "Games against guests are casual and do not affect your rating.",
     "fr": "Les parties contre les invités sont amicales et ne changent pas votre classement."
   },
-  "لو مفيش خصم بشري مناسب، هتلعب مع بوت متاح من PharChess بعد ١٥ ثانية.": {
-    "en": "If no suitable human opponent is found, you’ll play an available PharChess bot after 15 seconds.",
-    "fr": "Sans adversaire humain compatible, vous jouerez contre un bot PharChess disponible après 15 secondes."
+  "لو مفيش خصم بشري مناسب، هتلعب مع بوت متاح من PharChess بعد ١٠ ثواني.": {
+    "en": "If no suitable human opponent is found, you’ll play an available PharChess bot after 10 seconds.",
+    "fr": "Sans adversaire humain compatible, vous jouerez contre un bot PharChess disponible après 10 secondes."
   },
   "سجّل عشان تلعب مباريات مصنفة وتحلل لعبك": {
     "en": "Sign in to play rated games and analyze your play",

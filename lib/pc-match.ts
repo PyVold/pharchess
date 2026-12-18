@@ -1,12 +1,12 @@
 import {chooseComputerMove} from './bot-playing';
 import {searchMatched} from './usage';
-import {randomColor,newClock,hash,type Room,engine,apply,result} from './game';
+import {BOT_WAIT_MS,randomColor,newClock,hash,type Room,engine,apply,result} from './game';
 import {search} from './chess-engine';
 import type {Database} from './community';
 import type {QueueEntry} from './matchmaking';
 export async function matchComputer(db:Database,uid:string,now=Date.now()){
  const enabled=await db.prepare("SELECT value FROM platform_settings WHERE key='pc_fallback_enabled'").first<{value:string}>();if(enabled?.value==='false')return null;
- const q=await db.prepare('SELECT * FROM matchmaking WHERE user_id=?').bind(uid).first<QueueEntry>();if(q&&q.seconds>=86400)return null;if(!q||q.room_id||now-q.created<15000)return q?.room_id||null;
+ const q=await db.prepare('SELECT * FROM matchmaking WHERE user_id=?').bind(uid).first<QueueEntry>();if(q&&q.seconds>=86400)return null;if(!q||q.room_id||now-q.created<BOT_WAIT_MS)return q?.room_id||null;
  if(await db.prepare("SELECT 1 FROM match_offers WHERE status='pending' AND expires>? AND (a=? AND a_started=? OR b=? AND b_started=?)").bind(now,uid,q.created,uid,q.created).first())return null;
  // The API tries a compatible human first. Presence elsewhere must not delay fallback.
  const id=crypto.randomUUID().replaceAll('-','').slice(0,12),human=randomColor(),bot=human==='w'?'b':'w',rating=Math.max(400,Math.min(3000,q.rating));

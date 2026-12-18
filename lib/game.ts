@@ -1,3 +1,4 @@
+export const BOT_WAIT_MS = 10_000;
 import { Chess } from 'chess.js';
 // Keep capture assets for a future release, but do not pause live games.
 export const QUEEN_CAPTURE_SCENE_ENABLED: boolean = false;

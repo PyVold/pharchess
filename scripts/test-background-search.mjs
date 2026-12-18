@@ -43,3 +43,19 @@ assert.deepEqual(deliveries,['second-search']);
 assert.equal(reconnect.state.waiting,false);
 assert.equal(timers.size,0);
 console.log('PASS: a new queue can deliver while a cancelled poll and acknowledgement are pending.');
+
+let tries=0;
+const recovery=new MatchSearchController(async action=>{
+ if(action==='start')return {started:Date.now(),remainingMs:900};
+ if(action==='ack')return {};
+ if(++tries===1)throw Object.assign(Error('temporary'),{retryable:true});
+ return {room:'bot-after-retry'};
+},id=>opened.push(id));
+await recovery.start(180,2);
+assert(recovery.deadline-Date.now()<=900);
+await recovery.poll();
+assert.equal(recovery.state.error,'');
+assert(recovery.state.waiting);
+await recovery.poll();
+assert.equal(opened.at(-1),'bot-after-retry');
+assert.equal(timers.size,0);

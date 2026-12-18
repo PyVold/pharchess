@@ -1,6 +1,6 @@
 import {botIdentities} from './bot-identities';
 import {type Database,pairEligible} from './community';
-import {hash,newClock,randomColor,isGuestPlayer,type Room,type Color} from './game';
+import {BOT_WAIT_MS,hash,newClock,randomColor,isGuestPlayer,type Room,type Color} from './game';
 import {ratingCategory} from './rating';
 import {finishRoom} from './results';
 import {searchMatched} from './usage';
@@ -41,13 +41,13 @@ function participants(db:Database,room:Room,players:{user_id:string;display_name
 }
 export async function matchPoolBot(db:Database,uid:string,now=Date.now()){
  const q=await db.prepare('SELECT * FROM matchmaking WHERE user_id=?').bind(uid).first<QueueEntry>();
- if(!q||q.room_id||q.seconds<=0||q.seconds>=86400||now-q.created<15000)return q?.room_id||null;
+ if(!q||q.room_id||q.seconds<=0||q.seconds>=86400||now-q.created<BOT_WAIT_MS)return q?.room_id||null;
  if(await db.prepare("SELECT 1 FROM platform_settings WHERE key IN ('bot_pool_enabled','new_games_enabled') AND value='false'").first())return null;
  if(await db.prepare("SELECT 1 FROM match_offers WHERE status='pending' AND expires>? AND (a=? AND a_started=? OR b=? AND b_started=?)").bind(now,uid,q.created,uid,q.created).first())return null;
  await ensureBotPool(db,now);await releaseFinishedBots(db,now);
  const category=ratingCategory({initialMs:q.seconds*1000,incrementMs:q.increment*1000})!;
  const guestMatch=isGuestPlayer(uid);
- const bots=await db.prepare(`SELECT b.*,p.display_name,r.rating FROM bot_players b JOIN player_profiles p ON p.user_id=b.user_id JOIN player_ratings r ON r.user_id=b.user_id AND r.category=? WHERE ${available} AND ${guestMatch?'b.strength BETWEEN 1000 AND 1400':'ABS(r.rating-?)<=?'} AND NOT EXISTS(SELECT 1 FROM blocks WHERE (owner=? AND target=b.user_id) OR (target=? AND owner=b.user_id)) ORDER BY ${guestMatch?`CASE WHEN b.user_id IN (SELECT opponent.user_id FROM player_rooms mine JOIN player_rooms opponent ON opponent.room_id=mine.room_id AND opponent.user_id<>mine.user_id JOIN rooms recent ON recent.id=mine.room_id WHERE mine.user_id=? ORDER BY CAST(json_extract(recent.state,'$.created') AS INTEGER) DESC LIMIT 5) THEN 1 ELSE 0 END,RANDOM()`:'ABS(r.rating-?),b.last_played,b.user_id'} LIMIT 200`).bind(category,now,...(guestMatch?[]:[q.rating,Math.min(600,150+Math.floor((now-q.created)/1000)*5)]),uid,uid,guestMatch?uid:q.rating).all<PoolBot>();
+ const bots=await db.prepare(`SELECT b.*,p.display_name,r.rating FROM bot_players b JOIN player_profiles p ON p.user_id=b.user_id JOIN player_ratings r ON r.user_id=b.user_id AND r.category=? WHERE ${available} AND ${guestMatch?'b.strength BETWEEN 1000 AND 1400':'ABS(r.rating-?)<=?'} AND NOT EXISTS(SELECT 1 FROM blocks WHERE (owner=? AND target=b.user_id) OR (target=? AND owner=b.user_id)) ORDER BY ${guestMatch?`CASE WHEN b.user_id IN (SELECT opponent.user_id FROM player_rooms mine JOIN player_rooms opponent ON opponent.room_id=mine.room_id AND opponent.user_id<>mine.user_id JOIN rooms recent ON recent.id=mine.room_id WHERE mine.user_id=? ORDER BY CAST(json_extract(recent.state,'$.created') AS INTEGER) DESC LIMIT 5) THEN 1 ELSE 0 END,RANDOM()`:'ABS(r.rating-?),b.last_played,b.user_id'} LIMIT 5`).bind(category,now,...(guestMatch?[]:[q.rating,Math.min(600,150+Math.floor((now-q.created)/1000)*5)]),uid,uid,guestMatch?uid:q.rating).all<PoolBot>();
  for(const bot of bots.results){const room=await roomFor([q,bot],q.seconds,q.increment,now);room.guestMatch=guestMatch;room.ratingEnabled=!guestMatch;room.rated=!guestMatch&&await pairEligible(db,uid,bot.user_id);
   const guard=`${poolGuard} AND EXISTS(SELECT 1 FROM bot_players WHERE user_id=? AND enabled=1 AND room_id IS NULL) AND EXISTS(SELECT 1 FROM matchmaking WHERE user_id=? AND created=? AND room_id IS NULL AND seen>?) AND NOT EXISTS(SELECT 1 FROM match_offers WHERE status='pending' AND expires>? AND (a=? AND a_started=? OR b=? AND b_started=?))`;
   await db.batch([db.prepare('INSERT INTO rooms(id,state,version) SELECT ?,?,0 WHERE '+guard).bind(room.id,JSON.stringify(room),bot.user_id,uid,q.created,now-15000,now,uid,q.created,uid,q.created),...participants(db,room,[q,bot],now),db.prepare('UPDATE matchmaking SET room_id=? WHERE user_id=? AND EXISTS(SELECT 1 FROM rooms WHERE id=?)').bind(room.id,uid,room.id),searchMatched(db,room.id,'computer',now)]);
