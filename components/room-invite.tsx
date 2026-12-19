@@ -1,5 +1,7 @@
 'use client';
 
+import {QRCodeSVG} from 'qrcode.react';
+import {siteOrigin} from '../lib/client-runtime';
 import {useState} from 'react';
 import {post} from './community';
 import {useI18n} from './i18n';
@@ -27,7 +29,9 @@ export function InviteTargetField({friends,value,onChange,disabled=false}:{frien
 }
 
 export function RoomInvite({room}:{room:string}){
-  const {t}=useI18n();
+  const {t,language}=useI18n();
+  const [qr,setQR]=useState(false);
+  const label=language==='ar'?'امسح الرمز لدخول الغرفة':language==='fr'?'Scanner pour rejoindre la partie':'Scan to join the room';
   const social=useSocial(true);
   const [value,setValue]=useState<InviteTarget>(null);
   const [busy,setBusy]=useState(false);
@@ -50,6 +54,10 @@ export function RoomInvite({room}:{room:string}){
       setBusy(false);
     }
   }}>
+    <details onToggle={event=>setQR(event.currentTarget.open)}>
+      <summary style={{cursor:'pointer',paddingBlock:10,textAlign:'center'}}>QR · {label}</summary>
+      {qr&&<QRCodeSVG title={label} level="M" marginSize={4} size={224} style={{display:'block',margin:'8px auto',maxWidth:'100%',height:'auto'}} value={siteOrigin()+'/?room='+encodeURIComponent(room)+'&join=1'}/>}
+    </details>
     <InviteTargetField friends={social?.friends||[]} value={value} disabled={busy} onChange={next=>{setValue(next);setMessage('');setError('')}}/>
     <button type="submit" className="gold-btn" disabled={!value||busy}>{t(busy?'جاري الإرسال…':'ابعت الدعوة')}</button>
     {message&&<p role="status">{t(message)}</p>}
