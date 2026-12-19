@@ -35,7 +35,7 @@ export async function GET(request?:Request){try{const user=await getPlayerUser()
  const invites=await db.prepare(`
   SELECT i.id,i.room_id,p.display_name name,i.created,
    COALESCE(json_extract(r.state,'$.clock.initialMs'),json_extract(v.state,'$.game.clock.initialMs')) initialMs,
-   json_extract(r.state,'$.clock.incrementMs') incrementMs,
+   COALESCE(json_extract(r.state,'$.clock.incrementMs'),json_extract(v.state,'$.game.clock.incrementMs'),0) incrementMs,
    json_extract(r.state,'$.creatorColor') creatorColor,
    CASE WHEN v.id IS NOT NULL THEN
     CASE WHEN json_type(v.state,'$.secretKing')='object' THEN 'secret-king' ELSE 'team' END
@@ -97,17 +97,17 @@ export async function POST(request:Request){try{
   if(!variant)await expirePendingGames(db,Date.now(),room);
   const now=Date.now();
   const ownership=variant
-   ? db.prepare(`SELECT json_extract(r.state,'$.game.clock.initialMs') initialMs,
+   ? db.prepare(`SELECT json_extract(r.state,'$.game.clock.initialMs') initialMs,json_extract(r.state,'$.game.clock.incrementMs') incrementMs,
       CASE WHEN json_type(r.state,'$.secretKing')='object' THEN 'secret-king' ELSE 'team' END mode
      FROM team_rooms r WHERE r.id=? AND json_extract(r.state,'$.host')=? AND ${openVariantRoomSql}
       AND NOT EXISTS(SELECT 1 FROM json_each(r.state,'$.seats') WHERE json_extract(value,'$.id')=?)`)
       .bind(room,user.userId,other)
-   : db.prepare(`SELECT json_extract(r.state,'$.clock.initialMs') initialMs,NULL mode
+   : db.prepare(`SELECT json_extract(r.state,'$.clock.initialMs') initialMs,json_extract(r.state,'$.clock.incrementMs') incrementMs,NULL mode
      FROM rooms r JOIN player_rooms p ON p.room_id=r.id
      WHERE r.id=? AND p.user_id=? AND p.color=COALESCE(json_extract(r.state,'$.creatorColor'),'w')
       AND json_extract(r.state,'$.ended') IS NULL AND (json_extract(r.state,'$.secrets.b')='' OR json_extract(r.state,'$.secrets.w')='')`)
       .bind(room,user.userId);
-  const owned=await ownership.first<{initialMs:number|null;mode:'secret-king'|'team'|null}>();
+  const owned=await ownership.first<{initialMs:number|null;incrementMs:number|null;mode:'secret-king'|'team'|null}>();
   if(!owned)return response({error:'افتح غرفة فيها مكان متاح الأول'},400);
   const inserted=await db.prepare(`INSERT INTO invitations(id,sender,recipient,room_id,created) VALUES(?,?,?,?,?)
    ON CONFLICT(id) DO UPDATE SET created=excluded.created,status='pending'
@@ -116,7 +116,7 @@ export async function POST(request:Request){try{
   if(inserted.meta.changes){
    const mode=owned.mode==='secret-king'?'الملك السري · ':owned.mode==='team'?'فاهمني؟ · ':'';
    await notifySocial(db,other,env,{title:'PharChess · '+profile!.display_name,
-    body:profile!.display_name+' يتحداك في ماتش '+mode+challengeTime(owned.initialMs||0),
+    body:profile!.display_name+' يتحداك في ماتش '+mode+challengeTime(owned.initialMs||0,owned.incrementMs||0),
     url:'/?section=friends',tag:'challenge-'+room},user.userId).catch(()=>console.error('Push dispatch failed'));
   }
  }else return response({error:'طلب غير صحيح'},400);

@@ -24,7 +24,7 @@ export async function GET(request?:Request){
    const archived=(dashboard?[]:room.archives||[]).map(a=>resultStatement(db,{...room,...a,archives:[]},current.version,current.state)).filter((s):s is D1PreparedStatement=>!!s);
    if(archived.length)await db.batch(archived);
    const g=state(room,current.version);
-   if(!g.result)active.push({initialMs:room.clock?.initialMs||0,opponentName:g.names[row.color==='w'?'b':'w']||invitationNames.get(g.id)||'',daily:!!room.clock?.perMove,joined:g.joined,turn:g.turn,opponentId:room.pc?null:opponents.get(g.id)||null,key:g.id+':'+g.round,id:g.id,round:g.round,white:g.names.w,black:g.names.b,computers:g.computers,result:null,updated:room.updated,pgn:dashboard?'':exportPgn(g),color:row.color});
+   if(!g.result)active.push({incrementMs:room.clock?.incrementMs||0,initialMs:room.clock?.initialMs||0,opponentName:g.names[row.color==='w'?'b':'w']||invitationNames.get(g.id)||'',daily:!!room.clock?.perMove,joined:g.joined,turn:g.turn,opponentId:room.pc?null:opponents.get(g.id)||null,key:g.id+':'+g.round,id:g.id,round:g.round,white:g.names.w,black:g.names.b,computers:g.computers,result:null,updated:room.updated,pgn:dashboard?'':exportPgn(g),color:row.color});
   }
   if(!dashboard)await retryRatings(db,user.userId);
   const counts=await db.prepare(`SELECT

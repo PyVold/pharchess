@@ -1,0 +1,25 @@
+.pc-report>footer button.pc-train{background:#1b3c48;color:#a6f2e3;font-size:15px;min-height:40px;margin-bottom:8px;gap:7px}
+.pc-report>footer button.pc-train:enabled:hover{background:#235465}
+.pc-drill[open]{display:flex;flex-direction:column;position:fixed;inset:0;margin:auto;padding:12px;width:min(560px,100%);max-width:100%;max-height:100dvh;border:1px solid #e6bf7330;border-radius:16px;background:linear-gradient(155deg,#1b3140,#101824 65%);color:#fff7e2;font:16px/1.35 system-ui;overflow:auto;overscroll-behavior:contain}
+.pc-drill::backdrop{background:#050a14d9}
+.pc-drill header,.drill-turn,.drill-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pc-drill header{padding-bottom:7px;border-bottom:1px solid #ffffff24;color:#ffda90}
+.pc-drill :is(header,.drill-menu,.drill-actions) button{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;background:#243b50;border:1px solid #ffffff1a;border-radius:10px;font:650 15px system-ui;color:#faf4de;cursor:pointer;padding:7px 10px}
+.pc-drill header button{width:42px}
+.pc-drill .drill-primary:is(button){background:#e8c17a;color:#142336}
+.pc-drill :is(header,.drill-menu,.drill-actions) button:hover{filter:brightness(1.2)}
+.pc-drill .drill-menu{display:grid;gap:12px;text-align:center;padding:24px 8px;justify-items:center}
+.drill-menu svg,.drill-note bdi{color:#7fe3cc}
+.pc-drill .drill-menu :is(h2,p){margin:0}
+.pc-drill .drill-menu p{color:#c6d6e5;max-width:38ch;line-height:1.55}
+.pc-drill .drill-menu button{width:100%;min-width:0}
+.pc-drill .drill-menu button:disabled{opacity:.5;cursor:default}
+.drill-menu bdi{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drill-menu button strong{margin-inline-start:auto}
+.drill-menu .disc{display:block;width:15px;height:15px;flex:none;border-radius:50%;border:1px solid #fff9;background:#fff}
+.drill-menu .disc.b{background:#0b0c12}
+.drill-turn{padding:7px 0}
+.drill-board{width:min(100%,max(210px,calc(100dvh - 242px)));margin:auto;aspect-ratio:1}
+.drill-note{min-height:58px;display:grid;place-content:center;text-align:center;font-size:15px}
+.drill-actions button{flex:1}
+@media(max-height:520px) and (orientation:landscape){.pc-drill[open]{width:min(790px,100%)}.drill-puzzle{display:grid;grid-template-columns:52% 1fr;gap:6px;align-items:center}.drill-board{grid-row:1/4;grid-column:1;width:min(100%,calc(100dvh - 88px))}.drill-actions{flex-wrap:wrap}}

@@ -64,8 +64,8 @@ function Badge({g}:{g:MoveGrade}){
  const Icon=g==='best'?Star:g==='good'?Check:g==='excellent'?ThumbsUp:g==='book'?BookOpen:g==='miss'?X:null;
  return <span aria-hidden dir="ltr" style={{background:colors[order.indexOf(g)]}}>{Icon?<Icon size={18} strokeWidth={3}/>:gradeSymbols[g]}</span>
 }
-type Props={analysis:GameReview;headers:Record<string,string>;settings:ReactNode;dismiss:()=>void;start:(ply:number,grade?:MoveGrade)=>void};
-export function ReviewSummary({analysis,headers,settings,dismiss,start}:Props){
+type Props={practice?:ReactNode;analysis:GameReview;headers:Record<string,string>;settings:ReactNode;dismiss:()=>void;start:(ply:number,grade?:MoveGrade)=>void};
+export function ReviewSummary({practice,analysis,headers,settings,dismiss,start}:Props){
  const {language}=useI18n(),say=words(language);
  const [expanded,expand]=useState(true),[options,toggle]=useState(false);
  const ref=useRef<HTMLDialogElement>(null);
@@ -101,6 +101,6 @@ export function ReviewSummary({analysis,headers,settings,dismiss,start}:Props){
  <div className="pc-row pc-rating"><strong>{say('Game Rating','تقييم المباراة','Niveau de jeu')}</strong>
  {sides.map(c=><b key={c} dir="ltr" className={'pc-'+c}>{gamePerformance(analysis,c,headers[c==='w'?'WhiteElo':'BlackElo'])??'—'}</b>)}</div>
  <small>{say('Estimated performance for this game only.','تقدير للأداء في الماتش ده بس، مش بيغيّر تصنيفك.','Estimation pour cette partie uniquement.')}</small></div>
- <footer><button onClick={()=>start(1)}>{say('Start Review','ابدأ المراجعة','Commencer l’analyse')}</button></footer>
+ <footer>{practice}<button onClick={()=>start(1)}>{say('Start Review','ابدأ المراجعة','Commencer l’analyse')}</button></footer>
  </dialog>
 }

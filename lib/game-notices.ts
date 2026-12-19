@@ -1,6 +1,6 @@
 import {clockView,result,type Room} from './game';
 import type {Database} from './community';
-export function challengeTime(initialMs:number){return initialMs>=86400000?initialMs/86400000+' أيام لكل نقلة':initialMs>0?initialMs/60000+(initialMs/60000>1&&initialMs/60000<=10?' دقايق':' دقيقة'):'بدون وقت'}
+export function challengeTime(initialMs:number,incrementMs=0){if(initialMs>0&&initialMs<86400000&&incrementMs>0)return initialMs/60000+"+"+incrementMs/1000;return initialMs>=86400000?initialMs/86400000+' أيام لكل نقلة':initialMs>0?initialMs/60000+(initialMs/60000>1&&initialMs/60000<=10?' دقايق':' دقيقة'):'بدون وقت'}
 export async function queueGameNotices(db:Database,room:Room,now=Date.now()){
  if(result(room,undefined,now)||!room.secrets.w||!room.secrets.b||room.pc)return;
  const active=room.history.length%2?'b':'w',daily=!!room.clock?.perMove,clock=clockView(room,now),remaining=clock?.remaining[active]||0;

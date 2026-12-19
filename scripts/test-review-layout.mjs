@@ -22,7 +22,11 @@ assert.match(diagram,/White · Tricky · 1/);
 assert.match(diagram,/Black · Miss · 1/);
 assert.match(diagram,/Game Rating/);
 assert.match(diagram,/Start Review/);
-const component=load('components/game-review.tsx',{'./board-sound':{useBoardSound:()=>()=>{}},'./review-summary':summary,'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
+const drill=load('components/review-practice.tsx',{'./review-practice.css':{},'./training':{},'./board-sound':{},'./chess-board':{},'./i18n':{useI18n:()=>({language:'en'})},'../lib/game-review':review,'../lib/review-explanation':load('lib/review-explanation.ts')});
+const item={ply:1,grade:'miss',best:'e2e4',bestSan:'e4',color:'w',san:'a3'};
+assert.match(renderToStaticMarkup(React.createElement(drill.PracticeButton,{items:[item]})),/Practice mistakes/);
+assert.equal(renderToStaticMarkup(React.createElement(drill.PracticeButton,{items:[{...item,best:null}]})),'');
+const component=load('components/game-review.tsx',{'./review-practice':drill,'./board-sound':{useBoardSound:()=>()=>{}},'./review-summary':summary,'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
  '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/review-explanation':load('lib/review-explanation.ts'),'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
 });
 const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;

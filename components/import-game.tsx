@@ -9,11 +9,12 @@ import {useI18n} from './i18n';
 type ImportedGames=ReturnType<typeof importPgnGames>;
 
 export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checking:boolean;onSignIn:()=>void}) {
- const {t}=useI18n();
+ const {t,language}=useI18n();
  const [fileName,setFileName]=useState('');
  const [pgnText,setPgnText]=useState('');
  const [games,setGames]=useState<ImportedGames>([]);
  const [selected,setSelected]=useState<number|null>(null);
+ const [source,setSource]=useState('');
  const [reviewing,setReviewing]=useState(false);
  const fileInput=useRef<HTMLInputElement>(null);
  const [settings,setSettings]=useState(defaultReviewSettings);
@@ -34,12 +35,14 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
   }
   setBusy(true);
   try {
-   const imported=importPgnGames(await read());
+   const text=await read();
+   const imported=importPgnGames(text);
    const firstGame=imported.findIndex(Boolean);
    if (firstGame===-1) {
     setError('الـPGN مفيهوش مباراة شطرنج عادي منتهية وصالحة للتحليل');
     return;
    }
+   setSource(text);
    setGames(imported);
    setSelected(firstGame);
    setPgnText('');
@@ -81,6 +84,7 @@ export function ImportGame({signedIn,checking,onSignIn}:{signedIn:boolean;checki
       setError('');
      }}/>
    </label>
+   {game&&!hasPgnText&&<button type="button" className="ghost-btn" onClick={()=>{setPgnText(source);setFileName('');setGames([]);setSelected(null);setError('')}}>{language==='ar'?'تعديل نص المباراة':language==='fr'?'Modifier le PGN':'Edit PGN'}</button>}
    <ReviewOptions settings={settings} onChange={setSettings}/>
    <div className="pgn-import-actions">
     <button type="button" className="ghost-btn" disabled={busy} onClick={()=>fileInput.current?.click()}>

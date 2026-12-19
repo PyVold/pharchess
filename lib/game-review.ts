@@ -264,3 +264,9 @@ export function assembleReview(moves:Move[],positions:PositionReview[],ratings:R
 }
 export function reviewDay(now=Date.now()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function reviewReset(now=Date.now()){let low=now,high=now+27*3600000;const day=reviewDay(now);while(high-low>1000){const mid=Math.floor((low+high)/2);if(reviewDay(mid)===day)low=mid;else high=mid}return high}
+
+// Practice only a legal engine alternative, never a repetition of the played move.
+export function practiceMoves(items:MoveReview[],side?:'w'|'b'){
+ return items.filter(m=>(!side||m.color===side)&&['miss','mistake','blunder','inaccuracy'].includes(m.grade)
+  &&m.best&&m.bestSan&&m.bestSan!==m.san);
+}

@@ -1,4 +1,5 @@
 'use client';
+import {PracticeButton,ReviewPractice} from './review-practice';
 import {useBoardSound} from './board-sound';
 import {BotBadge} from './bot-badge';
 import {useContext,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
@@ -20,6 +21,21 @@ import {center} from '../lib/annotations';
 type Api={review?:GameReview|null;id?:string;lease?:string;error?:string};
 async function api(body:unknown){const r=await fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});const d=await r.json() as Api;if(!r.ok)throw new ReviewRequestError(d.error||'تعذر تحليل المباراة',r.status);return d}
 class ReviewRequestError extends Error{constructor(message:string,public status:number){super(message)}}
+// Completing the same lease again returns the stored review if the first response was lost.
+async function saveReview(body:unknown,active:()=>boolean){
+ for(let attempt=0;;attempt++){
+  try{return await api(body)}
+  catch(e){
+   if(!active()||attempt>=2||e instanceof ReviewRequestError&&e.status<500)throw e;
+   await new Promise<void>(resolve=>{
+    function resume(){clearTimeout(timer);window.removeEventListener('online',resume);resolve()}
+    const timer=setTimeout(resume,navigator.onLine?1000*(attempt+1):15000);
+    window.addEventListener('online',resume,{once:true});
+   });
+   if(!active())throw e;
+  }
+ }
+}
 export function ReviewOptions({settings,onChange,disabled=false}:{settings:ReviewSettings;onChange:(settings:ReviewSettings)=>void;disabled?:boolean}){
  const {t}=useI18n();
  return <div className="review-options">
@@ -49,6 +65,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const themes=reviewThemes.filter(item=>!availableBoards||availableBoards.includes(item.id));
  const palette=themes.find(item=>item.id===theme)??themes[0]??reviewPalette(theme);
  const analysis=useMemo(()=>analysisVisible&&review&&parsed?refreshGrades(review,parsed):null,[analysisVisible,review,parsed]);
+ const [practice,setPractice]=useState(false);
  const [dismissed,setDismissed]=useState<GameReview|null>(null);
  function startReview(next:number,grade?:MoveGrade){setDismissed(review);setFilter(grade??null);jump(next)}
  useEffect(()=>{setTheme(readReviewTheme(historical))},[historical]);
@@ -108,7 +125,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   const held=reservation.current;
   if(held&&mounted.current)void api({action:'renew',...held}).catch(()=>{});
  },240000);
- const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(done===total?100:Math.max(1,Math.floor(done/total*100)))},settings.depth);const saved=await api({action:'complete',pgn,settings,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{clearInterval(renewal);worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
+ const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(done===total?100:Math.max(1,Math.floor(done/total*100)))},settings.depth);const saved=await saveReview({action:'complete',pgn,settings,lease:claim.lease,review:result},()=>mounted.current&&reservation.current?.lease===claim.lease);reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{clearInterval(renewal);worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
  useEffect(()=>{
   const key=(event:KeyboardEvent)=>{
    if(!parsed||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
@@ -233,7 +250,9 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  </div>;
  const direction=language==='ar'?'rtl':'ltr';
  return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>
- {analysis&&parsed&&review!==dismissed&&!busy&&!loading&&<ReviewSummary analysis={analysis} headers={parsed.headers} settings={<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>} dismiss={()=>setDismissed(review)} start={startReview}/>}
+ {analysis&&parsed&&review!==dismissed&&!busy&&!loading&&(practice?
+  <ReviewPractice items={analysis.moves} moves={parsed.moves} headers={parsed.headers} back={()=>setPractice(false)} open={ply=>{setPractice(false);startReview(ply)}}/>:
+  <ReviewSummary practice={<PracticeButton items={analysis.moves} begin={()=>setPractice(true)}/>} analysis={analysis} headers={parsed.headers} settings={<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>} dismiss={()=>setDismissed(review)} start={startReview}/>)}
  {!parsed?<>{controls}<p role="alert">{t('ملف المباراة غير صالح')}</p>{embedded&&details}</>:<div className="review-layout"><div className="review-board-column" dir={direction} ref={frame}><div className="review-board-fixed"><div className="review-player"><strong>{flipped?parsed.headers.White||t('الأبيض'):parsed.headers.Black||t('الأسود')} <BotBadge computer={(flipped?parsed.headers.WhiteType:parsed.headers.BlackType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.WhiteElo:parsed.headers.BlackElo})</small>}</strong>{analysis&&<span>{t('الدقة')} {analysis!.accuracy[flipped?'w':'b']}%</span>}</div><div className="review-board-row"><div className="review-eval" aria-label={t('تقييم الوضع')}><div style={{'--review-white':whitePercent+'%'} as CSSProperties}/><span dir="ltr">{scoreText}</span></div><div className="temple review-temple"><div className="board-viewport"><Board game={boardGame} resultWinner={finalOutcome?finalOutcome.winner??'draw':null} animateLastMove={animatedFen===boardGame.fen} color={boardGame.turn} selected={trialSquare} onSquare={selectTrialSquare} onSelect={setTrialSquare} onDrop={trialPromotion?undefined:playTrial} flipped={flipped} locked={!!trialPromotion} coordinates/><svg className="review-overlay" viewBox="0 0 800 800" aria-hidden="true">{arrow&&<><defs><marker id="review-best-arrow" markerWidth="3" markerHeight="3" refX="2.4" refY="1.5" orient="auto"><path d="M0 0 3 1.5 0 3Z" fill="#8acb65"/></marker></defs><line x1={center(arrow.from,flipped).x} y1={center(arrow.from,flipped).y} x2={center(arrow.to,flipped).x} y2={center(arrow.to,flipped).y} stroke="#8acb65" strokeWidth="17" strokeLinecap="round" markerEnd="url(#review-best-arrow)"/></>}{marker&&!showBest&&grade&&<g className={'review-marker grade-'+grade} transform={`translate(${Math.min(773,marker.x+32)},${Math.max(27,marker.y-32)})`}><circle r="25"/><text textAnchor="middle" dominantBaseline="central">{gradeSymbols[grade]}</text></g>}</svg></div></div></div><div className="review-player"><strong>{flipped?parsed.headers.Black||t('الأسود'):parsed.headers.White||t('الأبيض')} <BotBadge computer={(flipped?parsed.headers.BlackType:parsed.headers.WhiteType)==='program'}/> {/^\d{3,4}$/.test((flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo)||'')&&<small dir='ltr'>({flipped?parsed.headers.BlackElo:parsed.headers.WhiteElo})</small>}</strong><span>{parsed.headers.Result}</span></div></div></div><aside className="review-sidebar" dir={direction}>{startOnOpen&&<div className="pgn-review-actions">
   <div className="pgn-import-actions">
    <button type="button" className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>
