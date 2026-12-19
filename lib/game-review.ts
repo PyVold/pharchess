@@ -147,7 +147,34 @@ function trickyThreat(move:Move,best:string|null,previous?:Move){
   if(motif(alternative)!==threat)return threat;
  }catch{return}
 }
-const classifier='expected-4';
+// Look for a material offer away from the destination. The engine's best
+// reply can accept it (tempo on the queen, check), or decline a forcing check
+// by the piece just moved. Never infer intent from the opponent's actual play.
+function indirectOffer(move:Move,after:PositionReview){
+ if(!after.best||move.promotion||move.san.endsWith('#'))return false;
+ const board=new Chess(move.after);
+ const gained=move.captured?values[move.captured]:0;
+ for(const capture of board.moves({verbose:true})){
+  if(!capture.captured||capture.to===move.to||values[capture.captured]-gained<180)continue;
+  const accepted=capture.lan===after.best;
+  if(!accepted&&values[capture.captured]<500)continue;
+  const line=new Chess(capture.after);
+  if(values[capture.captured]-gained-exchangeGain(line,capture.to)<180)continue;
+  // A forcing continuation must survive a legal capture. Check the actual
+  // principal variation for a tempo, or a new direct/discovered check.
+  for(const follow of line.moves({verbose:true})){
+   const inPV=accepted&&after.pv[0]===capture.lan&&after.pv[1]===follow.lan;
+   if(inPV&&capture.piece==='q'&&new Chess(follow.after).attackers(capture.to,move.color).includes(follow.to))return true;
+   if(!/[+#]$/.test(follow.san))continue;
+   if(inPV||follow.from===move.to)return true;
+   const check=new Chess(follow.after);
+   const king=check.findPiece({type:'k',color:capture.color})[0];
+   if(king&&check.attackers(king,move.color).includes(move.to))return true;
+  }
+ }
+ return false;
+}
+const classifier='expected-5';
 export function refreshGrades(review:GameReview,game:ReturnType<typeof parseReviewGame>){
  if(review.moves.length!==game.moves.length||review.classifier===classifier)return review;
  return {...assembleReview(game.moves,[review.initial,...review.moves.map(item=>item.after)],reviewRatings(game.headers)),engine:review.engine};
@@ -217,8 +244,14 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
  const sound=before.depth>=10&&after.depth>=10&&after.score*sign>=-50;
  const experience=Math.max(-1,Math.min(1,((rating??1500)-1500)/700));
  const nearlyBest=loss<3-experience||best&&cpLoss<=35;
- const brilliant=!!before.best&&sound&&nearlyBest&&(alternativeChance===undefined?before.score*sign<500:alternativeChance<85)
-  &&sacrifice(m,recentMoves)&&new Chess(m.before).moves().length>1;
+ const competitive=alternativeChance===undefined?before.score*sign<500:alternativeChance<85;
+ const candidate=!!before.best&&sound&&nearlyBest;
+ const direct=candidate&&competitive&&sacrifice(m,recentMoves);
+ // In winning positions require a concrete tactical follow-up and a small
+ // evaluation gap. Don't let a saturated win probability hide a big loss.
+ const indirect=candidate&&!direct&&(best||cpLoss<=150)&&
+  (before.mate===null||after.mate!==null)&&indirectOffer(m,after);
+ const brilliant=(direct||indirect)&&new Chess(m.before).moves().length>1;
  const last=recentMoves.at(-1);
  const recapture=!!m.captured&&last?.to===m.to&&!!last.captured;
  const alternative=before.alternativeScore===undefined?undefined:before.alternativeScore*sign;

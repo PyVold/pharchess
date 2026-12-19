@@ -6,6 +6,22 @@ export function parseEngineInfo(line:string,turn:'w'|'b'):PositionReview|null{
  const value=Number(score[2]),sign=turn==='w'?1:-1,mate=score[1]==='mate'?value*sign:null;
  return {depth:Number(depth[1]),mate,score:mate===null?value*sign:(mate===0?-sign:Math.sign(mate))*(100000-Math.abs(mate)*100),best:pv?.[1].split(' ')[0]||null,pv:pv?.[1].split(' ').slice(0,12)||[]};
 }
+// Estimated depth-16 accuracy and grade drift, fitted offline by
+// scripts/calibrate-review.mjs. Use it only to allocate extra search time.
+export function reviewPriorities(moves:Move[],positions:PositionReview[]){
+ const risk=[0.48,3.49,5.16,6.13,6.5,2.04];
+ const points=(cp:number)=>100/(1+Math.exp(-cp/250));
+ const ranked=moves.flatMap((m,i)=>{
+  const a=positions[i],b=positions[i+1],sign=m.color==='w'?1:-1;
+  if(!a.best||a.mate!==null||b.mate!==null||a.depth!==16||b.depth!==16||bookMove(moves,i+1))return [];
+  const loss=Math.max(0,points(sign*a.score)-points(sign*b.score));
+  const bin=m.lan===a.best?0:1+Number(loss>=2)+Number(loss>=5)+Number(loss>=10)+Number(loss>=20);
+  return risk[bin]>risk[1]?[{i,priority:risk[bin]}]:[];
+ });
+ const budget=Math.min(3,Math.ceil(moves.length/20));
+ const selected=ranked.sort((a,b)=>b.priority-a.priority).slice(0,budget);
+ return [...new Set(selected.flatMap(({i})=>[i,i+1]))];
+}
 export class ReviewEngine{
  private worker:Worker;private receive:((line:string)=>void)|null=null;private fail:((error:Error)=>void)|null=null;
  constructor(private mode:ReviewEngineMode=defaultReviewSettings.mode){this.worker=new Worker(mode==='quick'?'/engines/stockfish-19-lite-single.js':'/engines/stockfish-full-worker.js');this.worker.onmessage=e=>this.receive?.(String(e.data));this.worker.onerror=()=>this.fail?.(Error('تعذر تشغيل محرك التحليل'))}
@@ -60,6 +76,12 @@ export class ReviewEngine{
    positions.push(await this.search(fen,depth));
    onProgress(positions.length,total);
   }
+  // Re-evaluate both endpoints before deriving grades, accuracy and alternatives.
+  if(depth===16&&this.mode==='full'){
+   for(const i of reviewPriorities(moves,positions)){
+    positions[i]=await this.search(fens[i],18);
+   }
+  }
   // Compare promising moves against the best legal alternative from the same position.
   for(let i=0;i<maxAlternatives;i++){
    onProgress(fens.length+i,total);
@@ -72,7 +94,7 @@ export class ReviewEngine{
     .map(candidate=>candidate.from+candidate.to+(candidate.promotion||''))
     .filter(candidate=>candidate!==played);
    if(!rootMoves.length)continue;
-   const targetDepth=depth;
+   const targetDepth=before.depth;
    const alternative=await this.search(move.before,targetDepth,undefined,rootMoves);
    if(alternative.depth>=targetDepth&&alternative.best&&rootMoves.includes(alternative.best)){
     before.alternativeScore=alternative.score;

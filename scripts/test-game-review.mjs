@@ -27,6 +27,25 @@ assert.equal(review.classifyMove(first,{...position(99900,'d2d4'),mate:1},positi
 assert.equal(review.classifyMove(first,position(300,'d2d4'),{...position(-99900),mate:-1},false).grade,'blunder','allowing forced mate takes precedence');
 assert.equal(review.defaultReviewSettings.depth,16);
 const blackGame=new Chess();blackGame.move('e4');const blackMove=blackGame.move('e5');assert.equal(review.classifyMove(blackMove,position(-20,'c7c5'),position(400),false).grade,'blunder','black score perspective');
+const sampleGame=review.parseReviewGame('1. e4 e5 2. Nf3 Qf6 3. d4 h6 4. d5 g5 5. h3 Be7 6. Nc3 c6 7. Bc4 Qg7 8. d6 Bd8 9. O-O g4 10. hxg4 Qxg4 11. Nxe5 Qg7 12. Bxf7+ Kf8 13. Qf3 Qxe5 14. Bg6+ Kg7 15. Qf7# 1-0');
+const historicTactic=sampleGame.moves[24];
+const estimates=sampleGame.fens.map((_,i)=>position(0,sampleGame.moves[i]?.lan));
+assert.equal(stockfish.reviewPriorities(sampleGame.moves,estimates).length,0);
+estimates[24]=position(120,'d1h5');
+assert.deepEqual(Array.from(stockfish.reviewPriorities(sampleGame.moves,estimates)),[24,25]);
+estimates[24].mate=2;
+assert.equal(stockfish.reviewPriorities(sampleGame.moves,estimates).length,0);
+const strong={...position(894,'d1h5'),alternativeScore:894};
+const defense={...position(803,'g7e5'),pv:['g7e5','c1f4','e5g7']};
+assert.equal(review.classifyMove(historicTactic,strong,defense,false,undefined,[],1128).grade,'brilliant');
+assert.notEqual(review.classifyMove(historicTactic,strong,position(320,'g7e5'),false).grade,'brilliant','large loss despite a remaining advantage');
+assert.notEqual(review.classifyMove(historicTactic,strong,position(803,'g7e5',7),false).grade,'brilliant','shallow indirect offer');
+assert.notEqual(review.classifyMove(historicTactic,strong,position(-410,'g7e5'),false).grade,'brilliant','unsound offer');
+const ignored=new Chess('6k1/5ppp/8/4q3/4N3/8/5PPP/3Q2K1 w - - 0 1').move('Qb1');
+assert.notEqual(review.classifyMove(ignored,position(0,'d1b1'),position(0,'e5e4'),false).grade,'brilliant','unrelated hanging piece');
+const fischer=new Chess();
+for(const san of 'Nf3 Nf6 c4 g6 Nc3 Bg7 d4 O-O Bf4 d5 Qb3 dxc4 Qxc4 c6 e4 Nbd7 Rd1 Nb6 Qc5 Bg4 Bg5 Na4 Qa3 Nxc3 bxc3 Nxe4 Bxe7 Qb6 Bc4 Nxc3 Bc5 Rfe8+ Kf1'.split(' '))fischer.move(san);
+assert.equal(review.classifyMove(fischer.move('Be6'),position(-286,'g4e6'),position(-295,'a3c3'),false).grade,'brilliant','Byrne–Fischer 1956: a declined queen offer');
 const sacGame=new Chess('6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1'),sac=sacGame.move('Qd8+');assert.equal(review.sacrifice(sac),false,'checking alone is not brilliant');
 const hanging=new Chess('6k1/5ppp/8/4p3/8/8/5PPP/3Q2K1 w - - 0 1'),sacrifice=hanging.move('Qd4');assert(review.sacrifice(sacrifice),'queen offered to pawn');assert.equal(review.classifyMove(sacrifice,position(0,'d1d4'),position(0),false).grade,'brilliant');assert.notEqual(review.classifyMove(sacrifice,position(0,'d1d4',4),position(0,null,4),false).grade,'brilliant','shallow search never brilliant');
 const exchange=review.parseReviewGame('1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Bc5 5. Ng5 Ne5 6. Nxf7 Nxf7 7. Bxf7+ Kxf7 1-0');
@@ -231,5 +250,12 @@ try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok'
  assert.equal(trialReview.after.mate,-1,'testing a move analyzes the new position');
  assert.equal(trialReview.after.pv[0],'d8h4');
 
+ const tacticalEngine=new stockfish.ReviewEngine();
+ await tacticalEngine.ready();
+ child.stdin.write('ucinewgame\n');
+ const tactic=await tacticalEngine.analyzeTrial(historicTactic,16);
+ tacticalEngine.terminate();
+ assert.equal(tactic.grade,'brilliant','depth 16: discovered attack justifies the knight offer');
+ assert.equal(tactic.after.best,'g7e5');
 }finally{child.stdin.end('quit\n');child.kill()}
 console.log('PASS: real Stockfish 19 WASM loads and evaluates normal, checkmate and stalemate positions, and runs the deeper review pass.');
