@@ -54,7 +54,7 @@ export function ReviewOptions({settings,onChange,disabled=false}:{settings:Revie
 export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=true,details,embedded=false,startOnOpen=false,initialSettings=defaultReviewSettings}:{initialSettings?:ReviewSettings;startOnOpen?:boolean;embedded?:boolean;pgn:string;onClose:()=>void;historical?:boolean;shareUrl?:string;canShare?:boolean;details?:ReactNode}){
  const {t,language}=useI18n(),parsed=useMemo(()=>{try{return parseReviewGame(pgn)}catch{return null}},[pgn,historical]);
  const playMove=useBoardSound();
- const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[filter,setFilter]=useState<MoveGrade|null>(null),[alternative,setAlternative]=useState<string[]>([]);
+ const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[alternative,setAlternative]=useState<string[]>([]);
  const [theme,setTheme]=useState(historical?'antique':'royal'),[analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
  const [settings,setSettings]=useState(initialSettings);
  const [animatedFen,setAnimatedFen]=useState<string>();
@@ -67,7 +67,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const analysis=useMemo(()=>analysisVisible&&review&&parsed?refreshGrades(review,parsed):null,[analysisVisible,review,parsed]);
  const [practice,setPractice]=useState(false);
  const [dismissed,setDismissed]=useState<GameReview|null>(null);
- function startReview(next:number,grade?:MoveGrade){setDismissed(review);setFilter(grade??null);jump(next)}
+ function startReview(next:number){setDismissed(review);jump(next)}
  useEffect(()=>{setTheme(readReviewTheme(historical))},[historical]);
  useEffect(()=>{const refresh=()=>setAccountTick(n=>n+1);window.addEventListener('pharaoh-account-changed',refresh);return()=>window.removeEventListener('pharaoh-account-changed',refresh)},[]);
  function changeTheme(id:string){const next=reviewPalette(id).id;setTheme(next);try{localStorage.setItem(historical?'pharchess-classic-board':'pharchess-review-board',next)}catch{}}
@@ -112,10 +112,15 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  },[!!parsed,language,embedded,startOnOpen]);
  useEffect(()=>{const list=moveList.current,item=list?.querySelector<HTMLElement>('[aria-current="step"]');if(list&&item){const top=item.offsetTop-list.offsetTop;if(top<list.scrollTop)list.scrollTop=top;else if(top+item.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=top+item.offsetHeight-list.clientHeight}},[ply]);
  function clearTrial(){setAnimatedFen(undefined);setTrialBase(null);setTrialSquare(null);setTrialPromotion(null);setAlternative([])}
- const matches=analysis&&filter?analysis.moves.filter(m=>m.grade===filter).map(m=>m.ply):[];
- const firstPly=matches[0]??0,lastPly=matches.at(-1)??(parsed?.moves.length??0);
- const previousPly=matches.length?(matches.filter(n=>n<ply).at(-1)??firstPly):Math.max(0,ply-1);
- const nextPly=matches.length?(matches.find(n=>n>ply)??lastPly):Math.min(lastPly,ply+1);
+ // Grade shortcuts only choose the current position. Replay always follows the game.
+ const firstPly=0,lastPly=parsed?.moves.length??0;
+ const previousPly=Math.max(firstPly,ply-1);
+ const nextPly=Math.min(lastPly,ply+1);
+ function jumpToGrade(grade:MoveGrade){
+  const moves=analysis?.moves.filter(m=>m.grade===grade);
+  const target=moves?.find(m=>m.ply>ply)??moves?.[0];
+  if(target)jump(target.ply);
+ }
  function jump(next:number){
   if(parsed&&next!==ply&&next>=0&&next<=parsed.moves.length)playMove(parsed.moves[next-1]?.san??'');
   setPly(next);clearTrial();setShowBest(false);
@@ -139,7 +144,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   };
   window.addEventListener('keydown',key);
   return()=>window.removeEventListener('keydown',key);
- },[parsed,ply,trialBase,showBest,filter,analysis]);
+ },[parsed,ply,trialBase,showBest,analysis]);
  const chess=useMemo(()=>{if(!parsed)return new Chess();const c=new Chess(parsed.fens[trialBase??ply]);for(const san of alternative)try{c.move(san)}catch{}return c},[parsed,ply,trialBase,alternative]),game=position(chess);
  const trialActive=trialBase!==null;
  const variationMove=useMemo(()=>chess.history({verbose:true}).at(-1),[chess]);
@@ -210,14 +215,13 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const scoreText=score?reviewScoreText(score):'—';
  const whitePercent=score?Math.max(3,Math.min(97,50+50*Math.tanh(score.score/600))):50;
  const gradeName=(g:MoveGrade)=>gradeText(g,language);
- const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial();setFilter(null)};
+ const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial()};
  const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>changeTheme(e.target.value)}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
  function changeSettings(next:ReviewSettings){
   autoStarted.current=true;
   setReview(null);
   setLoading(true);
   setShowBest(false);
-  setFilter(null);
   setSettings(next);
  }
  const reviewAction=<>
@@ -259,7 +263,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
    {loading?<span role="status">{t('جاري تحميل التحليل…')}</span>:review?<span role="status">{t('التحليل جاهز')}</span>:null}
   </div>
   {reviewAction}
- </div>}<div className="review-tools">{outcomeSummary}<div className="review-replay"><div className="replay-controls" dir="ltr">{[[firstPly,'|‹'],[previousPly,'‹'],[nextPly,'›'],[lastPly,'›|']].map(([n,label],i)=><button key={i} aria-label={[t('أول وضع'),t('النقلة السابقة'),t('النقلة التالية'),t('آخر وضع')][i]} onClick={()=>jump(Number(n))}>{label}</button>)}<button aria-label={t('اقلب الرقعة')} onClick={()=>setFlipped(v=>!v)}>⇅</button></div><input className="review-slider" aria-label={t('النقلة')} type="range" min={0} max={parsed.moves.length} value={ply} onChange={e=>{setFilter(null);jump(Number(e.target.value))}}/></div><div className="review-near-board">
+ </div>}<div className="review-tools">{outcomeSummary}<div className="review-replay"><div className="replay-controls" dir="ltr">{[[firstPly,'|‹'],[previousPly,'‹'],[nextPly,'›'],[lastPly,'›|']].map(([n,label],i)=><button key={i} aria-label={[t('أول وضع'),t('النقلة السابقة'),t('النقلة التالية'),t('آخر وضع')][i]} onClick={()=>jump(Number(n))}>{label}</button>)}<button aria-label={t('اقلب الرقعة')} onClick={()=>setFlipped(v=>!v)}>⇅</button></div><input className="review-slider" aria-label={t('النقلة')} type="range" min={0} max={parsed.moves.length} value={ply} onChange={e=>jump(Number(e.target.value))}/></div><div className="review-near-board">
    {(trialActive||trialPromotion)&&<div className="review-trial-controls">
     {trialActive&&<>
      <strong>{t('وضع تجربة النقلات')}</strong>
@@ -307,5 +311,5 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
     }}>{move.san}</button>)}</div>
     {!trialActive&&alternative.length>0&&<button className="ghost-btn" onClick={clearTrial}>{t('ارجع للمباراة')}</button>}
    </div>}
-  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} disabled={!analysis.moves.some(m=>m.grade===g)} className={'grade-count grade-'+g} aria-pressed={filter===g} onClick={()=>{setFilter(filter===g?null:g);const first=analysis!.moves.find(m=>m.grade===g);if(first&&filter!==g)jump(first.ply)}}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} hidden={!!filter&&r?.grade!==filter} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngines[settings.mode]} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
+  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} disabled={!analysis.moves.some(m=>m.grade===g)} className={'grade-count grade-'+g} onClick={()=>jumpToGrade(g)}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngines[settings.mode]} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
 }

@@ -64,7 +64,7 @@ function Badge({g}:{g:MoveGrade}){
  const Icon=g==='best'?Star:g==='good'?Check:g==='excellent'?ThumbsUp:g==='book'?BookOpen:g==='miss'?X:null;
  return <span aria-hidden dir="ltr" style={{background:colors[order.indexOf(g)]}}>{Icon?<Icon size={18} strokeWidth={3}/>:gradeSymbols[g]}</span>
 }
-type Props={practice?:ReactNode;analysis:GameReview;headers:Record<string,string>;settings:ReactNode;dismiss:()=>void;start:(ply:number,grade?:MoveGrade)=>void};
+type Props={practice?:ReactNode;analysis:GameReview;headers:Record<string,string>;settings:ReactNode;dismiss:()=>void;start:(ply:number)=>void};
 export function ReviewSummary({practice,analysis,headers,settings,dismiss,start}:Props){
  const {language}=useI18n(),say=words(language);
  const [expanded,expand]=useState(true),[options,toggle]=useState(false);
@@ -89,10 +89,10 @@ export function ReviewSummary({practice,analysis,headers,settings,dismiss,start}
   const moves=analysis.moves.filter(m=>m.grade===g);
   if(!expanded&&!moves.length)return null;
   return <div key={g} className="pc-row pc-move-row" style={{color:colors[i]}}>
-   <button disabled={!moves.length} onClick={()=>start(moves[0].ply,g)}>{gradeText(g,language)}</button>
+   <button disabled={!moves.length} onClick={()=>start(moves[0].ply)}>{gradeText(g,language)}</button>
    {sides.map(c=>{
     const list=moves.filter(m=>m.color===c);
-    return <button key={c} className={'pc-count pc-'+c} disabled={!list.length} onClick={()=>start(list[0].ply,g)} aria-label={player(c)+' · '+gradeText(g,language)+' · '+list.length}>{list.length}</button>
+    return <button key={c} className={'pc-count pc-'+c} disabled={!list.length} onClick={()=>start(list[0].ply)} aria-label={player(c)+' · '+gradeText(g,language)+' · '+list.length}>{list.length}</button>
    })}
    <Badge g={g}/>
   </div>
