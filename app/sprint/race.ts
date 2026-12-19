@@ -15,12 +15,3 @@ export function freshSeed(){
  const n=crypto.getRandomValues(new Uint32Array(1))[0]%10000000;
  return n*sets.length+Math.floor(Date.now()/86400000)%sets.length;
 }
-export function decode(value:string|null){
- if(!value||value.length>200||!/^\d{1,10}(-[0-9a-z]{1,2})*$/.test(value))return null;
- const [id,...times]=value.split('-'),seed=Number(id),splits=times.map(t=>parseInt(t,36));
- if(seed>4294967295||times.length>60||splits.some((t,i)=>t>=600||(i>0&&t<splits[i-1])))return null;
- return {seed,splits};
-}
-export function encode(seed:number,splits:number[]){
- return [String(seed),...splits.map(t=>t.toString(36))].join('-');
-}

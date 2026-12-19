@@ -1,4 +1,5 @@
 'use client';
+import {useMatchHistory} from './history-source';
 import {BotBadge} from './bot-badge';
 import {ShareGameButton} from './share-game';
 import {siteOrigin} from '../lib/client-runtime';
@@ -23,8 +24,8 @@ export function remember(game:Game,color?:Color|null){if(!game.joined)return;try
 export function MatchHistory({onOpen,onReview,canReview,onProfile}:{onProfile:(id:string)=>void;onOpen:(id:string)=>void;onReview:(pgn:string)=>void;canReview:boolean}){
  const {t,language}=useI18n();
 
- const [items,setItems]=useState<SavedMatch[]>([]),[cloud,setCloud]=useState(false);useEffect(()=>{let stop=false;fetch('/api/account').then(r=>r.ok?r.json() as Promise<{user:unknown;matches:SavedMatch[]}>:null).then(d=>{if(!stop&&d?.user){setCloud(true);setItems(d.matches||[])}}).catch(()=>{});return()=>{stop=true}},[]);useEffect(()=>{try{const x=JSON.parse(localStorage.getItem('pharaoh-history')||'[]');if(Array.isArray(x))setItems(x.filter(m=>/^[a-f0-9]{12}$/.test(m.id)))}catch{}},[]);
- return <section className="platform-panel"><div className="panel-heading"><div><span className="eyebrow">{t(cloud?'سجلك على حسابك':'سجلك على الجهاز ده')}</span><h1>{t("مبارياتك")}</h1></div><span className="subtle-chip">{items.length} {t("مباراة")}</span></div><p className="panel-lede">{t(cloud?'مبارياتك مرتبطة بحسابك ومتاحة من أجهزتك.':'ارجع لمباراتك، أو حمّل النقلات وراجعها بعد اللعب. السجل هنا محفوظ في المتصفح ده.')}</p><HistoryCards items={items} onOpen={onOpen} onReview={onReview} canReview={canReview} onProfile={onProfile}/></section>
+ const {items,cloud,controls,next,ready}=useMatchHistory();
+ return <section className="platform-panel"><div className="panel-heading"><div><span className="eyebrow">{t(cloud?'سجلك على حسابك':'سجلك على الجهاز ده')}</span><h1>{t("مبارياتك")}</h1></div><span className="subtle-chip">{items.length} {t("مباراة")}</span></div><p className="panel-lede">{t(cloud?'مبارياتك مرتبطة بحسابك ومتاحة من أجهزتك.':'ارجع لمباراتك، أو حمّل النقلات وراجعها بعد اللعب. السجل هنا محفوظ في المتصفح ده.')}</p>{controls}{ready&&<div className="account-games"><HistoryCards items={items} onOpen={onOpen} onReview={onReview} canReview={canReview} onProfile={onProfile}/>{next}</div>}</section>
 }
 export function downloadPgn(pgn:string,id:string){const native=nativeRuntime();if(native){native.sharePgn(pgn,id).catch(()=>{});return}const blob=new Blob([pgn],{type:'application/x-chess-pgn;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pharaoh-'+id+'.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 export function PublicLobby({onOpen,onCreate}:{onOpen:(id:string)=>void;onCreate:()=>void}){

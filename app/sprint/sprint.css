@@ -25,3 +25,19 @@
 .ms-actions button,.ms-review button:last-child{flex:1}
 .ms-review{flex-wrap:wrap}
 @media(max-width:760px){.ms{padding-inline:10px}.ms-wrap{flex-direction:column;gap:14px;padding-top:10px}.ms-play,.ms section{width:min(100%,61dvh)}.ms p{font-size:14px;margin:5px 0}.ms section h1{font-size:21px}.ms-line{margin:6px 0}.ms :where(section,.ms-cover) button{padding-inline:10px}}
+.ms-invite{margin-top:12px}
+.ms .ms-invite button{background:#ffda8b;color:#10243a;align-self:stretch}
+.ms .ms-invite button svg,.ms-friend button{flex:none}
+.ms section>button{background:#12354c;color:#8ef1db}
+.ms-picker{margin:auto;padding:16px;width:min(420px,94vw);max-height:76dvh;overflow:auto;background:#102338;color:#f6f7fb;border:1px solid #446075;border-radius:18px}
+.ms-picker::backdrop{background:#030d1bd9}
+.ms section input{display:block;width:100%;margin:8px 0;padding:12px;background:#081624;border:1px solid #496375;border-radius:10px;font-size:16px;color:white}
+.ms-friend,.ms-scores .ms-line{display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff20;padding:8px 0;margin:0}
+.ms-friend span{width:36px;height:36px;flex:none;overflow:hidden;border-radius:50%}
+.ms-friend bdi,.ms-scores bdi{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-friend i{display:inline-block;border-radius:50%;background:#76eac0;width:8px;height:8px;margin-inline-start:6px}
+.ms button:disabled{opacity:.65;cursor:default}
+.ms-rank{margin-top:14px;padding:4px 12px;border-radius:14px;background:#11263d}
+.ms-scores{max-height:28dvh;overflow:auto;font-variant-numeric:tabular-nums}
+.ms-scores .ms-line:first-child bdi{color:#ffda8b}
+.ms-picker [role=status]{color:#8ef1db}

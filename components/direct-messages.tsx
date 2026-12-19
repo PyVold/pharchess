@@ -2,6 +2,8 @@
 
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {ArrowLeft,Bell,BellOff,MessageSquare,Reply,Send,X} from 'lucide-react';
+import {sprintLink} from '../lib/sprint-invite';
+import {PlaySprint} from './play-sprint';
 import {useI18n} from './i18n';
 import {PlayerAvatar} from './player-avatar';
 import {socialChanged,type Friend} from './social-state';
@@ -69,7 +71,7 @@ export function DirectMessages({peer,onPeer,friends,onFriends}:{peer:string;onPe
      return <button type="button" key={row.public_id} className="dm-thread" aria-pressed={row.public_id===peer} onClick={()=>onPeer(row.public_id)}>
       <span className="dm-avatar"><PlayerAvatar avatar={row.avatar}/></span>
       <span className="dm-thread-copy"><span className="dm-name-line"><strong><bdi>{row.name}</bdi></strong><time dateTime={received.toISOString()}>{(received.toDateString()===today?time:day).format(received)}</time></span>
-       <span className="dm-preview-line"><small><bdi>{row.body}</bdi></small>
+       <span className="dm-preview-line"><small><bdi>{sprintLink(row.body)?'Mate Sprint':row.body}</bdi></small>
         {row.muted===1&&<BellOff size={14} aria-label={t('المحادثة مكتومة')}/>}
         {row.unread>0&&<span className="dm-unread" aria-label={row.unread+' '+t('رسائل غير مقروءة')}>{row.unread>99?'99+':row.unread}</span>}
        </span>
@@ -184,7 +186,7 @@ function Conversation({page,reload,onBack}:{page:MessagePage;reload:()=>void;onB
    {messages.map(message=><article className="dm-message" data-mine={!!message.mine} key={message.sequence}>
     <div className="dm-bubble">
      {message.reply_body&&<blockquote dir="auto">{message.reply_body}</blockquote>}
-     <p dir="auto">{message.body}</p>
+     <PlaySprint body={message.body}/>
      <footer><time dateTime={new Date(message.created).toISOString()}>{format.format(message.created)}</time>
       {lastSent?.sequence===message.sequence&&<span>{t(message.sequence<=page.peerReadThrough?'اتقرت':'اترسلت')}</span>}
      </footer>

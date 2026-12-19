@@ -8,7 +8,9 @@ import {position} from '../../components/training';
 import {useI18n} from '../../components/i18n';
 import {useBoardSound} from '../../components/board-sound';
 import {shareCard} from '../../components/share-card';
-import {course,decode,encode,freshSeed} from './race';
+import {course,freshSeed} from './race';
+import {decode,encode,sprintPrefix} from '../../lib/sprint-invite';
+import {Invite,Ranking} from './invite';
 import './sprint.css';
 
 const bestKey='pharchess.sprint.best.v1';
@@ -37,6 +39,7 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
  const [combo,setCombo]=useState(0),[peak,setPeak]=useState(0);
  const [selected,select]=useState<string|null>(null);
  const [message,setMessage]=useState('');
+ const moves=useRef<string[]>([]),target=useRef(rival);
  const start=useRef(0),attempt=useRef(-1);
  const score=splits.length,index=score+misses.length;
  const errors=done&&elapsed>=600&&index<deck.length?[...misses,index]:misses;
@@ -65,7 +68,7 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
  function begin(){
   setElapsed(0);setSplits([]);setMisses([]);setCombo(0);setPeak(0);select(null);
   setReview(0);setShow(false);setMessage('');setBest(Math.max(best,score));
-  attempt.current=-1;start.current=performance.now();setPhase('live');
+  moves.current=[];attempt.current=-1;start.current=performance.now();setPhase('live');
  }
  function move(from:string,to:string){
   if(!live||attempt.current===index||!puzzle.game.legal.some(m=>m.from===from&&m.to===to))return;
@@ -73,6 +76,7 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
   if(t>=600){setElapsed(600);setPhase('done');select(null);return}
   attempt.current=index;select(null);setElapsed(t);
   const win=puzzle.answers.find(m=>m.from===from&&m.to===to);
+  moves.current.push(from+to+(win?.promotion||""));
   if(win){
    play(win.san);setSplits([...splits,t]);setCombo(combo+1);setPeak(Math.max(peak,combo+1));
    if(score===59)setPhase('done');
@@ -86,7 +90,13 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
   if(selected&&puzzle.game.legal.some(m=>m.from===selected&&m.to===sq))return move(selected,sq);
   select(selected!==sq&&puzzle.game.board.some(p=>p.square===sq&&p.color===puzzle.side)?sq:null);
  }
- const url='https://pharchess.com/sprint?race='+encode(seed,splits);
+ const token=encode(seed,target.current??splits),url=sprintPrefix+token;
+ useEffect(()=>{
+  if(!done)return;
+  target.current??=splits;
+  history.replaceState(history.state,'','/sprint?race='+token);
+  try{localStorage.setItem('pharchess.lastSprint',token)}catch{}
+ },[done,splits,token]);
  async function share(){
   const text=say('I scored '+score+' in Mate Sprint. Race me!','جبت '+score+' في سباق المات. تقدر تسبقني؟','Mon score au sprint mat est de '+score+'. À toi de jouer !');
   try{if(await shareCard({title,text,url,subtitle:score+'  •  60s   |   '+peak+'×',fen:deck[0],flip:deck[0].includes(' b ')}))return}
@@ -120,7 +130,8 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
       {errors.map((n,i)=><button key={n} aria-pressed={i===review} onClick={()=>{setReview(i);setShow(false)}}>{n+1}</button>)}
       <button onClick={()=>setShow(!show)}>{show?say('Reset board','رجّع الوضع','Revoir'):say('Show mate','شوف المات','Voir le mat')}</button>
      </div>}
-     <button onClick={share}><Share2 size={17}/>{say('Challenge a friend','اتحدّى صاحبك','Défier un ami')}</button>
+     <Invite url={url}/>
+     <button onClick={share}><Share2 size={17}/>{say('Share result image','شارك صورة النتيجة','Partager en image')}</button>
      {message&&<p role="status">{message}</p>}
      <div className="ms-actions"><button onClick={begin}>{say('Same puzzles','نفس الألغاز','Rejouer')}</button><button onClick={fresh}>{say('New round','جولة جديدة','Nouvelle manche')}</button></div>
     </>:<>
@@ -128,6 +139,7 @@ function Round({seed,rival,fresh}:{seed:number;rival?:number[];fresh:()=>void}){
      <p>{say('Find as many mates in one as you can in 60 seconds. Three wrong moves end the round.','اعمل أكبر عدد من المات في نقلة واحدة خلال ٦٠ ثانية. الجولة بتخلص بعد ٣ غلطات.','Enchaîne les mats en un coup en 60 secondes. Trois erreurs et la manche est finie.')}</p>
      <p>{rival?say('Same puzzles, same order. Your friend’s score updates as you race.','نفس ألغاز صاحبك بنفس الترتيب. هتشوف نقاطه وقت ما جابها في السباق.','Même série. Le score de ton ami évolue au fil de la course.'):say('Share your result to let friends race your score on the same puzzles.','شارك نتيجتك بعد الجولة عشان أصحابك ينافسوك في نفس الألغاز.','Partage ton résultat pour défier tes amis sur la même série.')}</p>
     </>}
+    {!live&&<Ranking race={token} invited={!!rival} result={done?{moves:moves.current,elapsed}:null}/>}
    </section>
   </div>
  </main>

@@ -153,3 +153,15 @@ export const directMessageState=sqliteTable('direct_message_state',{
  lastRead:integer('last_read').notNull().default(0),
  muted:integer('muted').notNull().default(0),
 },t=>[primaryKey({columns:[t.userId,t.thread]})]);
+
+export const sprintResults=sqliteTable('sprint_results',{
+ race:text('race').notNull(),
+ player:text('player').notNull(),
+ userId:text('user_id').references(()=>playerProfiles.userId,{onDelete:'cascade'}),
+ score:integer('score').notNull(),
+ finished:integer('finished').notNull(),
+},t=>[
+ primaryKey({columns:[t.race,t.player]}),
+ index('sprint_user_idx').on(t.userId),
+ index('sprint_rank_idx').on(t.race,t.score,t.finished),
+]);
