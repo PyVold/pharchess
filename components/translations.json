@@ -5231,9 +5231,9 @@
     "en": "Miss",
     "fr": "Occasion manquée"
   },
-  "النقلة فوّتت فرصة للوصول لوضع كسبان حسب المحرك.": {
-    "en": "The engine found a winning opportunity that this move missed.",
-    "fr": "Le moteur a trouvé une occasion de prendre l’avantage décisif que ce coup a manquée."
+  "النقلة فوّتت فرصة لتحسين موقفك أو إنقاذه.": {
+    "en": "This move missed a chance to improve or save your position.",
+    "fr": "Ce coup a manqué une occasion d’améliorer ou de sauver ta position."
   },
   "بلاندر": {
     "en": "Blunder",

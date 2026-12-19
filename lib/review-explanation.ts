@@ -40,7 +40,7 @@ export function reviewMoveExplanation(move:Move,review:MoveReview,reply?:Move){
  if(hadMate&&!keptMate)return {message:'كان فيه خط بيؤدي لكش مات إجباري قبل النقلة.'};
  if(keptMate)return {message:'بعد النقلة، المحرك وجد خط بيؤدي لكش مات إجباري لصالحك.'};
 
- if(review.grade==='miss')return {message:'النقلة فوّتت فرصة للوصول لوضع كسبان حسب المحرك.'};
+ if(review.grade==='miss')return {message:'النقلة فوّتت فرصة لتحسين موقفك أو إنقاذه.'};
  if(review.grade==='blunder'||review.grade==='mistake'||review.grade==='inaccuracy'){
   if(reply?.captured)return {message:'في خط المحرك، الخصم يقدر يرد بالأخذ {move}.',san:reply.san};
   if(reply)return {message:'التقييم نزل، والمحرك يقترح للخصم الرد {move}.',san:reply.san};

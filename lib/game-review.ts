@@ -1,5 +1,5 @@
 import {Chess,type Move} from 'chess.js';
-export const reviewVersion='stockfish19-v4';
+export const reviewVersion='stockfish19-v5';
 export const reviewEngines={full:'Stockfish 19 Full',quick:'Stockfish 19 Lite'} as const;
 export const reviewEngine=reviewEngines.full;
 export const maxReviewDepth=24;
@@ -17,6 +17,19 @@ export type MoveReview={trick?:Trick;ply:number;san:string;from:string;to:string
 export type GameReview={classifier?:string;version:string;engine:string;moves:MoveReview[];initial:PositionReview;accuracy:{w:number;b:number}};
 // Only exact prefixes in this small opening repertoire qualify as Book.
 const lines=[
+'e4 e5 Nf3 Nc6 Nc3 Nf6 Bc4 Nxe4',
+'e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Bb4 O-O O-O d3 d6',
+'e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nxd4 Bb4',
+'e4 e5 Nf3 Nc6 Nc3 Bc5 Bc4 Nf6',
+'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6',
+'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O d6',
+'e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5',
+'e4 e5 Nc3 Nf6 f4 d5',
+'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6',
+'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5 Nb5 d6',
+'d4 d5 c4 dxc4 Nf3 Nf6 e3 e6',
+'d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O',
+'d4 d5 Bf4 Nf6 e3 c5',
 'e4 e5 Bc4 Nc6 Nf3 Bc5',
 'e4 e5 Bc4 Nf6 d3 c6',
 'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6',
@@ -134,7 +147,7 @@ function trickyThreat(move:Move,best:string|null,previous?:Move){
   if(motif(alternative)!==threat)return threat;
  }catch{return}
 }
-const classifier='expected-3';
+const classifier='expected-4';
 export function refreshGrades(review:GameReview,game:ReturnType<typeof parseReviewGame>){
  if(review.moves.length!==game.moves.length||review.classifier===classifier)return review;
  return {...assembleReview(game.moves,[review.initial,...review.moves.map(item=>item.after)],reviewRatings(game.headers)),engine:review.engine};
@@ -167,11 +180,20 @@ function gradeByExpectedLoss(loss:number):MoveGrade{
 }
 function missedWin(color:'w'|'b',before:PositionReview,after:PositionReview,previous?:PositionReview,rating?:number){
  const sign=color==='w'?1:-1;
- const even=chance(100),winning=chance(250);
- const opportunity=previous&&previous.score*sign<=60&&before.score*sign>=150&&(before.score-previous.score)*sign>=120;
- if(!before.best||after.mate!==null||chance(after.score*sign,rating)>even)return false;
- return (before.mate??0)*sign>0||!!opportunity
-  || chance(before.score*sign,rating)>=winning&&(!previous||chance(previous.score*sign,rating)<=even);
+ if(!before.best||after.mate!==null)return false;
+ const start=before.score*sign,end=after.score*sign,prior=previous&&previous.score*sign;
+ if((before.mate??0)*sign>0)return end<250;
+ if(prior===undefined)return start>=300&&end<=100;
+ const gain=start-prior,drop=start-end;
+ if(drop<100)return false;
+ // The opponent allowed a recovery from a lost position, then we gave it straight back.
+ if(prior<=-250&&start>=-100&&end<=-250)return true;
+ if(start<150||end< -100)return false;
+ // A new advantage, or an immediate tactical opening in a position already ahead.
+ if(gain>=100&&end<=prior+50&&chance(start,rating)-chance(end,rating)>=7)return true;
+ if(gain>=50&&start>=180&&end<=50&&prior<=150)return true;
+ return gain>=120&&drop>=200&&end<300;
+
 }
 export function addMissesToSavedReview(review:GameReview,ratings:ReviewRatings={}):GameReview{
  const moves=review.moves.map((move,i)=>{
@@ -205,12 +227,23 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
   ||after.score*sign>=250&&alternative<250&&margin>=80
   ||after.score*sign>=-100&&alternative< -120&&margin>=50);
  const conversion=m.captured&&before.score*sign>=250&&after.score*sign>=250;
- const great=best&&!recapture&&!conversion&&before.depth>=10&&after.depth>=10&&after.score*sign>=-100&&loss<2&&critical;
+ const onlyDefense=alternative!==undefined&&alternative<=-350&&margin>=200&&after.score*sign>=-200;
+ const great=best&&!recapture&&!conversion&&before.depth>=10&&after.depth>=10&&loss<2&&(onlyDefense||after.score*sign>=-100&&critical);
  // A decisive transition is more serious than a similar change in an already lost position.
  const decisive=before.score*sign> -100&&after.score*sign<=-250&&loss>=14;
  // In a lost position the probability curve flattens. A free piece still merits feedback.
  const dropsPiece=!best&&cpLoss>=200&&after.mate===null&&after.score*sign<0&&after.best?.slice(2,4)===m.to&&sacrifice(m);
- const grade:MoveGrade=brilliant?'brilliant':great?'great':best?'best':missedWin(m.color,before,after,previous,rating)?'miss':decisive||loss>=20?'blunder':dropsPiece?'mistake':gradeByExpectedLoss(loss);
+ // A check fork can leave a winning capture on the next turn even when the evaluation was already high.
+ const own=recentMoves.at(-2);
+ const forkMiss=!best&&own?.san.endsWith('+')&&before.best?.slice(0,2)===own.to
+  &&before.score*sign>=200&&Math.abs(after.score)<=100&&after.mate===null&&!!before.best
+  &&values[new Chess(m.before).get(before.best.slice(2,4) as Move['to'])?.type||'k']>=320;
+ const missed=forkMiss||missedWin(m.color,before,after,previous,rating);
+ // Distinguish giving up a lead from losing the game outright at club level.
+ const lostLead=rating!==undefined&&rating<1500&&before.score*sign>=250&&after.score*sign>=0&&after.mate===null;
+ const worsening=before.score*sign<=-250&&cpLoss>=125&&after.mate===null&&before.mate===null;
+ const grade:MoveGrade=brilliant?'brilliant':great?'great':best?'best':missed?'miss':
+  lostLead&&loss>=20?'mistake':decisive||loss>=20?'blunder':dropsPiece||worsening?'mistake':gradeByExpectedLoss(loss);
  if((grade==='good'||grade==='inaccuracy')&&after.score*sign>=-200&&before.depth>=10&&after.depth>=10){
   const trick=trickyThreat(m,before.best,last);
   if(trick)return {grade:'tricky',trick,loss:cpLoss,accuracy};

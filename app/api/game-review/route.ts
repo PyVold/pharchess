@@ -20,6 +20,10 @@ export async function POST(request:Request){
  try{
   const text=await request.text();if(text.length>500000)return response({error:'الطلب كبير'},413);const data=JSON.parse(text);const db=env.DB!.withSession('first-primary'),now=Date.now(),uid=user.userId;
   if(await limited(db,'game-review:'+uid,40))return response({error:'طلبات كتير. استنى دقيقة'},429);
+  if(data.action==='renew'){
+   const renewed=await db.prepare('UPDATE game_reviews SET created=? WHERE id=? AND user_id=? AND lease=? AND result IS NULL AND created>?').bind(now,String(data.id),uid,String(data.lease),now-leaseMs).run();
+   return response({ok:!!renewed.meta.changes});
+  }
   if(data.action==='release'){
    await db.prepare('DELETE FROM game_reviews WHERE id=? AND user_id=? AND lease=? AND result IS NULL').bind(String(data.id),uid,String(data.lease)).run();return response({ok:true});
   }
@@ -55,6 +59,7 @@ export async function POST(request:Request){
    const supplied=data.review;if(!supplied||supplied.version!==reviewVersion||!Array.isArray(supplied.moves)||supplied.moves.length!==game.moves.length)throw Error('التحليل غير مكتمل');
    const rawPositions=[supplied.initial,...supplied.moves.map((m:{after:PositionReview})=>m.after)];
    const positions:PositionReview[]=rawPositions.map((p:PositionReview)=>{if(!p||!Number.isFinite(p.score)||Math.abs(p.score)>100000||!Number.isInteger(p.depth)||p.depth<0||p.depth>100||p.mate!==null&&(!Number.isInteger(p.mate)||Math.abs(p.mate)>1000)||p.best!==null&&(typeof p.best!=='string'||! /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(p.best))||p.alternativeScore!==undefined&&(!Number.isFinite(p.alternativeScore)||Math.abs(p.alternativeScore)>100000)||!Array.isArray(p.pv)||p.pv.length>12||p.pv.some((s:unknown)=>typeof s!=='string'||! /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(s)))throw Error('بيانات المحرك غير صالحة');return {score:p.score,mate:p.mate,depth:p.depth,best:p.best,pv:p.pv,alternativeScore:p.alternativeScore}});
+   if(positions.some((p,i)=>p.depth<Number(depth)&&(i<game.moves.length||p.best!==null||!['mate','stalemate'].includes(game.outcome?.reason||''))))throw Error('التحليل غير مكتمل');
    const review=assembleReview(game.moves,positions,ratings);
    review.engine=reviewEngines[mode];
    const written=await db.prepare('UPDATE game_reviews SET result=? WHERE id=? AND user_id=? AND lease=? AND result IS NULL AND created>?').bind(JSON.stringify(review),id,uid,data.lease,now-leaseMs).run();if(!written.meta.changes)return response({error:'جلسة التحليل اتغيرت. حاول تاني'},409);

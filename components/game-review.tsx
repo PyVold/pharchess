@@ -104,7 +104,11 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   setPly(next);clearTrial();setShowBest(false);
   if(next===ply+1&&!trialActive&&!showBest)setAnimatedFen(parsed?.fens[next]);
  }
- async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let worker:ReviewEngine|null=null;try{worker=new ReviewEngine(settings.mode);engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn,settings});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(Math.round(done/total*100))},settings.depth);const saved=await api({action:'complete',pgn,settings,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
+ async function analyze(){if(!parsed||engine.current)return;setBusy(true);setError('');setProgress(0);let renewal:ReturnType<typeof setInterval>|undefined;let worker:ReviewEngine|null=null;try{worker=new ReviewEngine(settings.mode);engine.current=worker;await worker.ready();if(!mounted.current)return;const claim=await api({action:'start',pgn,settings});if(!mounted.current){if(claim.id&&claim.lease)await api({action:'release',id:claim.id,lease:claim.lease});return}setRequiresSignIn(false);if(claim.review){setReview(claim.review);setAnalysisVisible(true);return}reservation.current={id:claim.id!,lease:claim.lease!};setProgress(1);renewal=setInterval(()=>{
+  const held=reservation.current;
+  if(held&&mounted.current)void api({action:'renew',...held}).catch(()=>{});
+ },240000);
+ const result=await worker.analyze(pgn,(done,total)=>{if(mounted.current)setProgress(done===total?100:Math.max(1,Math.floor(done/total*100)))},settings.depth);const saved=await api({action:'complete',pgn,settings,lease:claim.lease,review:result});reservation.current=null;if(mounted.current){setReview(saved.review||result);setAnalysisVisible(true)}}catch(e){const held=reservation.current;reservation.current=null;if(held)try{await api({action:'release',...held})}catch{}if(mounted.current){if(e instanceof ReviewRequestError&&e.status===401){setRequiresSignIn(true);window.dispatchEvent(new Event('pharaoh-login-required'))}else setError((e as Error).message)}}finally{clearInterval(renewal);worker?.terminate();engine.current=null;if(mounted.current)setBusy(false)}}
  useEffect(()=>{
   const key=(event:KeyboardEvent)=>{
    if(!parsed||event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
@@ -205,7 +209,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   {!review&&<button className="gold-btn wide" onClick={requiresSignIn?()=>window.dispatchEvent(new Event('pharaoh-login-required')):analyze} disabled={busy||loading}>
    {t(busy?'جاري تحليل المباراة…':requiresSignIn?'سجّل الدخول لتحليل المباراة':'ابدأ التحليل')}
   </button>}
-  {busy&&<div role="status"><progress max={100} value={progress}/><span>{progress}%</span></div>}
+  {busy&&<div role="status"><progress max={100} value={progress}/><span>{progress}%</span>{progress>0&&progress<100&&<button type="button" className="ghost-btn" onClick={()=>engine.current?.terminate()}>{t('إلغاء')}</button>}</div>}
   {error&&<p className="error" role="alert">{t(error)}</p>}
  </>;
  const outcome=parsed?.outcome;
