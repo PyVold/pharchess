@@ -7,4 +7,3 @@ export const reviewThemes=[
 ] as const;
 export type ReviewThemeId=typeof reviewThemes[number]['id'];
 export const reviewPalette=(v:unknown)=>reviewThemes.find(t=>t.id===v)||reviewThemes[0];
-export function readReviewTheme(historical:boolean){try{return reviewPalette(localStorage.getItem(historical?'pharchess-classic-board':'pharchess-review-board')||(historical?'antique':'royal')).id}catch{return historical?'antique':'royal'}}

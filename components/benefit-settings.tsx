@@ -6,7 +6,7 @@ import {RoyalAppearanceShortcut} from './royal-appearance';
 import {pieceSets,type BenefitView,type SetId} from '../lib/benefit-catalog';
 import type {ReviewThemeId} from '../lib/review-appearance';
 
-export const BoardAccess=createContext<readonly ReviewThemeId[]|undefined>(undefined);
+export const BoardAccess=createContext<{theme:ReviewThemeId;boards?:readonly ReviewThemeId[];sets?:readonly SetId[]}>({theme:'royal'});
 
 export function useBenefits(signedIn:boolean){
  const [loaded,setLoaded]=useState<{signedIn:boolean;data:BenefitView}|null>(null);

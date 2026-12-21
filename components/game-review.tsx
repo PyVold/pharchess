@@ -4,11 +4,12 @@ import {useBoardSound} from './board-sound';
 import {BotBadge} from './bot-badge';
 import {useContext,useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {Chess,type Move} from 'chess.js';
-import {readReviewTheme,reviewPalette,reviewThemes} from '../lib/review-appearance';
+import {reviewPalette,reviewThemes} from '../lib/review-appearance';
 import {ShareGameButton} from './share-game';
 import {Board} from './chess-board';
 import {BoardAccess} from './benefit-settings';
-import {Piece} from './chess-pieces';
+import {Piece,PieceStyleContext} from './chess-pieces';
+import {pieceSets} from '../lib/benefit-catalog';
 import {labels} from './chess-types';
 import {position} from './training';
 import {useI18n} from './i18n';
@@ -55,22 +56,25 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const {t,language}=useI18n(),parsed=useMemo(()=>{try{return parseReviewGame(pgn)}catch{return null}},[pgn,historical]);
  const playMove=useBoardSound();
  const [ply,setPly]=useState(0),[flipped,setFlipped]=useState(false),[review,setReview]=useState<GameReview|null>(null),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[progress,setProgress]=useState(0),[showBest,setShowBest]=useState(false),[alternative,setAlternative]=useState<string[]>([]);
- const [theme,setTheme]=useState(historical?'antique':'royal'),[analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
+ const [analysisVisible,setAnalysisVisible]=useState(!historical),[requiresSignIn,setRequiresSignIn]=useState(false),[accountTick,setAccountTick]=useState(0);
  const [settings,setSettings]=useState(initialSettings);
  const [animatedFen,setAnimatedFen]=useState<string>();
  const [trialBase,setTrialBase]=useState<number|null>(null),[trialSquare,setTrialSquare]=useState<string|null>(null);
  const [trialEvaluation,setTrialEvaluation]=useState<{move:Move;settings:ReviewSettings;result:MoveReview|null}|null>(null);
  const [trialPromotion,setTrialPromotion]=useState<{from:string;to:string}|null>(null);
- const availableBoards=useContext(BoardAccess);
- const themes=reviewThemes.filter(item=>!availableBoards||availableBoards.includes(item.id));
- const palette=themes.find(item=>item.id===theme)??themes[0]??reviewPalette(theme);
+ const {theme,boards,sets}=useContext(BoardAccess);
+ const playingSet=useContext(PieceStyleContext);
+ const [override,setOverride]=useState<{game:string;board?:string;pieces?:string}>({game:pgn});
+ const choice=override.game===pgn?override:{game:pgn};
+ const themes=reviewThemes.filter(item=>boards?boards.includes(item.id):item.id===theme);
+ const palette=themes.find(item=>item.id===choice.board)??themes.find(item=>item.id===theme)??themes[0]??reviewPalette(theme);
+ const options=pieceSets.filter(item=>sets?sets.includes(item.id):item.id===playingSet);
+ const pieces=options.find(item=>item.id===choice.pieces)?.id??playingSet;
  const analysis=useMemo(()=>analysisVisible&&review&&parsed?refreshGrades(review,parsed):null,[analysisVisible,review,parsed]);
  const [practice,setPractice]=useState(false);
  const [dismissed,setDismissed]=useState<GameReview|null>(null);
  function startReview(next:number){setDismissed(review);jump(next)}
- useEffect(()=>{setTheme(readReviewTheme(historical))},[historical]);
  useEffect(()=>{const refresh=()=>setAccountTick(n=>n+1);window.addEventListener('pharaoh-account-changed',refresh);return()=>window.removeEventListener('pharaoh-account-changed',refresh)},[]);
- function changeTheme(id:string){const next=reviewPalette(id).id;setTheme(next);try{localStorage.setItem(historical?'pharchess-classic-board':'pharchess-review-board',next)}catch{}}
  const frame=useRef<HTMLDivElement>(null),engine=useRef<ReviewEngine|null>(null),reservation=useRef<{id:string;lease:string}|null>(null),mounted=useRef(true),moveList=useRef<HTMLDivElement>(null);
  const autoStarted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;engine.current?.terminate();const held=reservation.current;if(held)void fetch('/api/game-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'release',...held}),keepalive:true}).catch(()=>{})}},[]);
@@ -216,7 +220,12 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
  const whitePercent=score?Math.max(3,Math.min(97,50+50*Math.tanh(score.score/600))):50;
  const gradeName=(g:MoveGrade)=>gradeText(g,language);
  const toggleAnalysis=()=>{setAnalysisVisible(v=>!v);setShowBest(false);clearTrial()};
- const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>changeTheme(e.target.value)}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>{analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
+ const controls=<><div className="panel-heading"><h1>{t(historical?'استعراض المباراة':'تحليل المباراة')}</h1><div className="review-heading-actions">{canShare&&<ShareGameButton pgn={pgn} url={shareUrl}/>}{(!startOnOpen||!parsed)&&<button className="ghost-btn" onClick={onClose}>{t('رجوع')}</button>}</div></div><div className='review-appearance'><label>{t('شكل الرقعة')}<select value={palette.id} onChange={e=>setOverride({...choice,board:e.target.value})}>{themes.map(s=><option key={s.id} value={s.id}>{t(s.label)}</option>)}</select></label>
+ {options.length>0&&<label>{t('شكل القطع')}<select value={pieces} onChange={e=>setOverride({...choice,pieces:e.target.value})}>
+ {options.map(item=><option key={item.id} value={item.id}>{t(item.label)}</option>)}
+ </select></label>}
+ {(palette.id!==theme||pieces!==playingSet)&&<button type="button" className="ghost-btn" onClick={()=>setOverride({game:pgn})}>{t('المظهر الافتراضي')}</button>}
+ {analysis&&<button className='ghost-btn' onClick={toggleAnalysis}>{t('إخفاء تحليل النقلات')}</button>}</div></>;
  function changeSettings(next:ReviewSettings){
   autoStarted.current=true;
   setReview(null);
@@ -253,7 +262,7 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
   <span>{outcome.reason?t(reasons[outcome.reason]):outcome.detail?<bdi>{outcome.detail}</bdi>:t('سبب النهاية مش مذكور في ملف PGN')}</span>
  </div>;
  const direction=language==='ar'?'rtl':'ltr';
- return <section className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>
+ return <PieceStyleContext.Provider value={pieces}><section data-piece-style={pieces} className="platform-panel game-review-panel" data-review-material={palette.material} data-board-theme={palette.id} style={{'--light-square':palette.light,'--dark-square':palette.dark} as CSSProperties}>
  {analysis&&parsed&&review!==dismissed&&!busy&&!loading&&(practice?
   <ReviewPractice items={analysis.moves} moves={parsed.moves} headers={parsed.headers} back={()=>setPractice(false)} open={ply=>{setPractice(false);startReview(ply)}}/>:
   <ReviewSummary practice={<PracticeButton items={analysis.moves} begin={()=>setPractice(true)}/>} analysis={analysis} headers={parsed.headers} settings={<ReviewOptions settings={settings} disabled={busy||loading} onChange={changeSettings}/>} dismiss={()=>setDismissed(review)} start={startReview}/>)}
@@ -311,5 +320,5 @@ export function GameReviewBoard({pgn,onClose,historical=false,shareUrl,canShare=
     }}>{move.san}</button>)}</div>
     {!trialActive&&alternative.length>0&&<button className="ghost-btn" onClick={clearTrial}>{t('ارجع للمباراة')}</button>}
    </div>}
-  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} disabled={!analysis.moves.some(m=>m.grade===g)} className={'grade-count grade-'+g} onClick={()=>jumpToGrade(g)}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngines[settings.mode]} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section>
+  </div></div><div className="review-details">{embedded?<>{controls}{details}</>:<>{details}{controls}</>}{analysis&&<><div className="review-accuracy"><div>{t('الأبيض')}<strong>{analysis!.accuracy.w}%</strong></div><div>{t('الأسود')}<strong>{analysis!.accuracy.b}%</strong></div></div><div className="review-grade-counts">{grades.map(g=><button key={g} disabled={!analysis.moves.some(m=>m.grade===g)} className={'grade-count grade-'+g} onClick={()=>jumpToGrade(g)}><span className="review-grade-icon">{gradeSymbols[g]}</span><span>{gradeName(g)}</span><b>{analysis!.moves.filter(m=>m.grade===g&&m.color==='w').length} / {analysis!.moves.filter(m=>m.grade===g&&m.color==='b').length}</b></button>)}</div></>}<div className="review-moves" ref={moveList} dir="ltr">{parsed.moves.map((m,i)=>{const r=analysis?.moves[i];return <button key={i} className={r?'grade-'+r.grade:''} aria-current={ply===i+1?'step':undefined} onClick={()=>jump(i+1)}><small>{i%2===0?`${i/2+1}.`:`${Math.floor(i/2)+1}…`}</small><b>{m.san}</b>{r&&<span className="review-grade-icon" title={gradeName(r.grade)}>{gradeSymbols[r.grade]}</span>}</button>})}</div>{<small className="review-engine">{review?.engine||reviewEngines[settings.mode]} · {t('تصنيفات PharChess حسب تقييم المحرك')} · <a href="/engines/README.txt" target="_blank" rel="noreferrer">{t('عن المحرك')}</a></small>}</div></aside></div>}</section></PieceStyleContext.Provider>
 }

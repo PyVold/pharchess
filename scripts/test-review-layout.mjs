@@ -26,12 +26,17 @@ const drill=load('components/review-practice.tsx',{'./review-practice.css':{},'.
 const item={ply:1,grade:'miss',best:'e2e4',bestSan:'e4',color:'w',san:'a3'};
 assert.match(renderToStaticMarkup(React.createElement(drill.PracticeButton,{items:[item]})),/Practice mistakes/);
 assert.equal(renderToStaticMarkup(React.createElement(drill.PracticeButton,{items:[{...item,best:null}]})),'');
-const boardImports={'./review-practice':drill,'./board-sound':{useBoardSound:()=>()=>{}},'./review-summary':summary,'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null},'./chess-types':{labels:{}},
- '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext(undefined)},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/review-explanation':load('lib/review-explanation.ts'),'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
+const boardImports={'./review-practice':drill,'./board-sound':{useBoardSound:()=>()=>{}},'./review-summary':summary,'./bot-badge':{BotBadge:()=>null},'./chess-pieces':{Piece:()=>null,PieceStyleContext:React.createContext('kyoto')},'../lib/benefit-catalog':load('lib/benefit-catalog.ts',{'./preferences':preferences,'./review-appearance':appearance}),'./chess-types':{labels:{}},
+ '../lib/review-appearance':appearance,'./benefit-settings':{BoardAccess:React.createContext({theme:'green',boards:['antique','green'],sets:['classic','kyoto']})},'./share-game':{ShareGameButton:()=>React.createElement('button',null,'Share')},'./chess-board':{Board:({locked,color,onDrop})=>React.createElement('div',{'data-test-board':'true','data-test-interactive':String(!locked&&!!color&&typeof onDrop==='function')})},'./training':{position:c=>({fen:c.fen(),turn:c.turn()})},'./i18n':{useI18n:()=>({t:s=>s,language:'en'})},'../lib/game-review':review,'../lib/review-layout':layout,'../lib/review-explanation':load('lib/review-explanation.ts'),'../lib/stockfish-review':{ReviewEngine:class{constructor(){throw Error('analysis must be user initiated')}}},'../lib/annotations':{center:()=>({x:0,y:0})}
 };
 const component=load('components/game-review.tsx',boardImports);
 const pgn=JSON.parse(fs.readFileSync('data/historic-games.json','utf8'))[0].pgn;
-for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');const fixed=html.indexOf('review-board-fixed'),nearBoard=html.indexOf('review-near-board');
+for(const historical of [true,false]){const html=renderToStaticMarkup(React.createElement(component.GameReviewBoard,{pgn,historical,onClose(){},details:React.createElement('div',{'data-test-metadata':'true'},'Tournament metadata')}));assert.match(html,/data-board-theme="green"/);
+assert.match(html,/data-piece-style="kyoto"/);
+assert.match(html,/value="green" selected/);
+assert.match(html,/value="kyoto" selected/);
+assert.doesNotMatch(html,/value="ottoman"|value="ivory"/);
+const board=html.indexOf('data-test-board'),sidebar=html.indexOf('<aside'),metadata=html.indexOf('data-test-metadata'),selector=html.indexOf('review-appearance');assert(board>=0&&sidebar>board&&metadata>sidebar&&selector>sidebar,'board renders before metadata and options in reading order');const fixed=html.indexOf('review-board-fixed'),nearBoard=html.indexOf('review-near-board');
 assert(fixed<board&&board<sidebar&&sidebar<nearBoard,'analysis is outside the board sizing wrapper and inside the sidebar');
 const analyze=html.indexOf('ابدأ التحليل');assert(html.includes('data-test-interactive="true"')&&!html.includes('جرّب نقلات'),'board accepts clicks and drags directly in every replay');assert(sidebar<html.indexOf('replay-controls')&&nearBoard<analyze&&analyze<metadata,'replay and analysis controls share the sidebar and precede the details');}
 console.log('PASS: phone portrait/landscape, short screens, fixed navigation, large desktop scaling, and rendered board-before-details order in historical and regular reviews.');
@@ -69,7 +74,7 @@ const hooks={
   if(!(i in state))state[i]=value;
   return [state[i],next=>{state[i]=typeof next==='function'?next(state[i]):next}];
  },
- useContext:()=>undefined,useRef:current=>({current}),useMemo:fn=>fn(),
+ useContext:ctx=>ctx===boardImports["./benefit-settings"].BoardAccess?{theme:"green",boards:["antique","green"],sets:["classic","kyoto"]}:"kyoto",useRef:current=>({current}),useMemo:fn=>fn(),
  useEffect:fn=>{if(fn.toString().includes('keydown'))fn()}
 };
 const env={window:{addEventListener:(name,fn)=>{if(name==='keydown')keyDown=fn}},document:{querySelector:()=>null}};
@@ -101,6 +106,14 @@ function pick(label){
 const arrow=i=>nodes(byClass(renderBoard(),'replay-controls')).filter(n=>n.type==='button')[i].props.onClick();
 const key=k=>keyDown({key:k,preventDefault(){}});
 pick('White · Brilliant · 1');checkPly(25);
+const appearanceMenus=()=>nodes(byClass(renderBoard(),'review-appearance')).filter(n=>n.type==='select');
+appearanceMenus()[0].props.onChange({target:{value:'antique'}});
+appearanceMenus()[1].props.onChange({target:{value:'classic'}});
+assert.deepEqual(appearanceMenus().map(n=>n.props.value),['antique','classic']);
+checkPly(25);
+renderBoard().find(n=>n.props.children==='المظهر الافتراضي').props.onClick();
+assert.deepEqual(appearanceMenus().map(n=>n.props.value),['green','kyoto']);
+checkPly(25);
 arrow(2);checkPly(26);arrow(1);checkPly(25);
 key('ArrowLeft');checkPly(24);
 byClass(renderBoard(),'ghost-btn pc-open-report').props.onClick();
