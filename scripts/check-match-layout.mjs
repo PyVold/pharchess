@@ -48,3 +48,29 @@ for(const [target,expected] of [[3,false],[2,false],[3,true],[null,true],[0,fals
 }
 game.history.push('Bb5');
 assert.equal(slides(),true,'resume normal animation on the next live move');
+
+import {Chess} from 'chess.js';
+context.Chess=Chess;
+context.useMemo=fn=>fn();
+const snapshot=source.slice(source.indexOf(' const highlightedPly='),source.indexOf(' useEffect(()=>{const keys=',source.indexOf(' const highlightedPly=')));
+const readReview=vm.runInContext(ts.transpileModule('(()=>{'+snapshot+';return {highlightedPly,reviewGame}})',{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
+function checkStep(ply,back,highlight){
+ context.replayMove(ply,back);
+ const {highlightedPly,reviewGame}=readReview();
+ assert.equal(highlightedPly,highlight);
+ const expected=new Chess(),moves=game.history.map(san=>expected.move(san));
+ while(expected.history().length>ply)expected.undo();
+ assert.equal(reviewGame.fen,expected.fen());
+ assert.equal(reviewGame.history.length,ply);
+ assert.equal(reviewGame.last?.from,moves[highlight-1]?.from);
+ assert.equal(reviewGame.last?.to,moves[highlight-1]?.to);
+ if(back)assert.equal(slides(),false);
+}
+checkStep(4,true,5);checkStep(3,true,4);checkStep(3,false,3);
+checkStep(2,true,3);checkStep(1,true,2);checkStep(0,true,1);
+checkStep(0,false,0);checkStep(1,false,1);
+for(const line of [['e4','d5','exd5'],['e4','a6','e5','d5','exd6'],['e4','e5','Nf3','Nc6','Bc4','Nf6','O-O']]){
+ game.history=line;context.reviewPly=null;
+ checkStep(line.length-1,true,line.length);
+}
+console.log('PASS: backward highlights match the undone move, including move one, captures, en passant and castling.');

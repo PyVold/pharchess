@@ -178,6 +178,8 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
     previous.current = game ?? null;
     if (game && before?.id === game.id && before.round === game.round && game.history.length > before.history.length) onMove(game);
   },[game,onMove]);
+  const [backStep,setBackStep] = useState(false);
+  const highlightedPly = reviewPly!==null && backStep ? reviewPly+1 : reviewPly;
   const review = useMemo(()=>{
     if (!game || reviewPly === null) return null;
     const history = game.history.slice(0,reviewPly);
@@ -185,14 +187,18 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
       const frame = variant.frames[reviewPly-1];
       const chess = new Chess(frame?.fen ?? DEFAULT_POSITION);
       return {...game, history, fen:chess.fen(), board:chess.board().flat().filter(piece=>piece!==null), turn:chess.turn(),
-        check:chess.isCheck(), last:frame?.last ?? null, legal:[]};
+        check:chess.isCheck(), last:variant.frames[(highlightedPly??reviewPly)-1]?.last ?? null, legal:[]};
     }
     const chess = new Chess();
-    for (const san of history) chess.move(san);
-    const last = chess.history({verbose:true}).at(-1);
+    let last=null;
+    for (const san of history) last=chess.move(san);
+    if(backStep && game.history[reviewPly]){
+      last=chess.move(game.history[reviewPly]);
+      chess.undo();
+    }
     return {...game, history, fen:chess.fen(), board:chess.board().flat().filter(piece=>piece!==null), turn:chess.turn(),
       check:chess.isCheck(), last:last ? {from:last.from,to:last.to,captured:last.captured ?? null,color:last.color} : null, legal:[]};
-  },[game,reviewPly,variant]);
+  },[game,reviewPly,variant,backStep,highlightedPly]);
   const yourTurn = playing && !setup && !!seat && game.turn === color;
   const picking = setup && !!seat && !variant?.ownPawn;
   const canMove = playing && !setup && !!seat?.endsWith('-move');
@@ -231,8 +237,8 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
     onClick={()=>void act('select-pawn',{square:current})}>{t('أكد اختيار البيدق')}</button>;
   const rules = t(isSecret ? 'اختار بيدق يفضل مخفي لحد ما يتحرك حركة الملك أو يعمل كش.' : 'كل فريق فيه لاعب يختار نوع القطعة ولاعب يحدد النقلة.');
   const canReview = !!game?.history.length;
-  const previousMove = () => {if(game)setReviewPly(Math.max(0,(reviewPly??game.history.length)-1))};
-  const nextMove = () => setReviewPly(ply=>game&&ply!==null&&ply+1<game.history.length?ply+1:null);
+  const previousMove = () => {if(!game)return;setBackStep(true);setReviewPly(Math.max(0,(reviewPly??game.history.length)-1))};
+  const nextMove = () => {setBackStep(false);setReviewPly(ply=>game&&ply!==null&&ply+1<game.history.length?ply+1:null)};
   useMatchAttention({active:playing && !!seat,yourTurn:picking || yourTurn && (!!view?.types.length || mover),keepAwake:preferences.keepAwake,title:t('شطرنج الفراعنة'),turnTitle:t('دورك الآن')});
   useEffect(()=>{setReviewPly(null);setPlanning(false)},[game?.round]);
   async function share() {
@@ -378,7 +384,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
         {clockBar(boardFlipped?'w':'b')}
         <TempleOrnament/>
         <div className="board-viewport">
-          <Board game={review || planned || game} resultWinner={reviewPly!==null&&reviewPly!==game.history.length?null:undefined} color={boardInput ? color : null} locked={(!boardInput && !picking) || busy}
+          <Board game={review || planned || game} animateLastMove={!review||!backStep} resultWinner={reviewPly!==null&&reviewPly!==game.history.length?null:undefined} color={boardInput ? color : null} locked={(!boardInput && !picking) || busy}
             selected={current} secretSquare={review ? null : picking ? current : secretSquare}
             onSelect={setSelected} onDrop={move} flipped={boardFlipped} hints={preferences.hints} coordinates={preferences.coordinates}
             moveTargets={targets} allowedSources={waiting?undefined:sources} premove={premoves} onCancelPremove={()=>clearQueue(true)} onDragActivity={setDragActive}
@@ -422,7 +428,7 @@ export function TeamRoomScreen({room,secretKing,onRoom,account,accountStatus,onS
         <div className="move-title">{t('سجل النقلات')}</div>
         <div className="moves" dir="ltr">{Array.from({length:Math.ceil(game.history.length/2)},(_,index)=><div className="move-row" key={index}><span>{index+1}.</span>{game.history.slice(index*2,index*2+2).map((san,offset)=>{
           const ply=index*2+offset+1;
-          return <button className={reviewPly===ply?'review-selected':''} key={ply} onClick={()=>{setReviewPly(ply===game.history.length?null:ply);setMovesOpen(false)}}>{san}</button>;
+          return <button className={highlightedPly===ply?'review-selected':''} key={ply} onClick={()=>{setBackStep(false);setReviewPly(ply===game.history.length?null:ply);setMovesOpen(false)}}>{san}</button>;
         })}</div>)}</div>
         {!!game.history.length&&<div className="replay-controls" dir="ltr">
           <button aria-label={t('النقلة السابقة')} disabled={reviewPly===0} onClick={previousMove}><ChevronLeft size={18}/></button>

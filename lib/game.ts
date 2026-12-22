@@ -102,8 +102,8 @@ export function apply(room:Room,color:Color,action:string,data:Record<string,unk
   if(ending&&r.clock){
    // Settle only the active clock. A move already settled the mover above.
    const cv=action==='move'?clockView(r,now):clockView(room,now);if(cv)r.clock.remaining=cv.remaining;r.clock.since=null;
-   r.ended=ending;
   }
+  if(ending)r.ended=ending;
  }
  r.updated=now;return r;
 }
