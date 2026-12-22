@@ -1946,7 +1946,8 @@ button.scheduled-month-day:hover,button.scheduled-month-day[aria-pressed="true"]
 .match-player-summary { display: contents; }
 .match-player-summary > .player-rating { flex-shrink: 0; }
 @media (max-width: 720px) {
-  :root .platform-shell.match-screen .game-temple>.player-bar:has(.match-player-details>.captured-strip:not(:empty)) {
+  /* Reserve the capture row before the first capture. */
+  :root .platform-shell.match-screen .game-temple>.player-bar {
     height: 56px;
     min-height: 56px;
   }

@@ -1,14 +1,16 @@
 import {env} from 'cloudflare:workers';
 import {getPlayerUser} from '../../player-auth';
-import {arena,DAY,highlights} from '../../../lib/arena';
+import {arena,WEEK,highlights,recoverPicks} from '../../../lib/arena';
 import {response,limited} from '../../../lib/community';
 import {accessRestriction} from '../../../lib/moderation';
 export const dynamic='force-dynamic';
 export async function GET(request:Request){
  try{
-  if(new URL(request.url).searchParams.has('highlights'))return response({items:await highlights(env.DB!.withSession('first-primary'),Date.now())});
+  const db=env.DB!.withSession('first-primary'),now=Date.now();
+  try{await recoverPicks(db,now)}catch{console.warn("Weekly review index unavailable")}
+  if(new URL(request.url).searchParams.has('highlights'))return response({items:await highlights(db,now)});
   const user=await getPlayerUser();
-  return response(await arena(env.DB!.withSession('first-primary'),user?.userId||'',Date.now()));
+  return response(await arena(db,user?.userId||'',now));
  }catch{return response({error:'unavailable'},503)}
 }
 export async function POST(request:Request){
@@ -21,8 +23,9 @@ export async function POST(request:Request){
   const id=await request.text();
   if(!/^[a-f0-9-]{36}$/.test(id))return response({error:'invalid'},400);
   const data=await arena(db,uid,Date.now()),entry=data.entries.find(e=>e.id===id);
-  if(!data.canVote||!entry||data.me===entry.pid||data.day+DAY<=Date.now())return response({error:'ineligible'},403);
-  const vote=await db.prepare('INSERT OR IGNORE INTO platform_settings(key,value,updated) VALUES(?,?,?)').bind('arena:vote:'+data.day+':'+data.me,id,Date.now()).run();
+  if(data.voted)return response({error:'voted'},409);
+  if(!data.canVote||!entry||data.me===entry.pid||data.week+WEEK<=Date.now())return response({error:'ineligible'},403);
+  const vote=await db.prepare('INSERT OR IGNORE INTO platform_settings(key,value,updated) VALUES(?,?,?)').bind('arena:vote:'+data.week+':'+data.me,id,Date.now()).run();
   return response({ok:!!vote.meta.changes},vote.meta.changes?200:409);
  }catch{return response({error:'unavailable'},503)}
 }

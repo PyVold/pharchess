@@ -14,12 +14,16 @@ for(const [width,height,frameWidth,sidePlayers] of [[1704,975,1188,false],[1440,
  const viewport=child(350),ornament=child(0);delete ornament.offsetHeight;
  const playerHeight=width<=720?56:52;
  const toolbar={getBoundingClientRect:()=>({height:60,top:height-60})};
- const frame={clientWidth:frameWidth,offsetHeight:350+playerHeight*2,children:[child(playerHeight,true),ornament,viewport,child(playerHeight,true)],style:{setProperty:(key,value)=>properties[key]=value},parentElement:{querySelector:()=>toolbar,style:{setProperty(){}}},getBoundingClientRect:()=>({top:56-scroll}),querySelector:()=>viewport,querySelectorAll:()=>[]};
+ const frame={clientWidth:frameWidth,offsetHeight:350+playerHeight*2,children:[child(playerHeight,true),ornament,viewport,child(playerHeight,true)],style:{removeProperty:key=>delete properties[key],setProperty:(key,value)=>properties[key]=value},parentElement:{querySelector:()=>toolbar,style:{setProperty(){}}},getBoundingClientRect:()=>({height:350+playerHeight*2,top:56-scroll}),querySelector:()=>viewport,querySelectorAll:()=>[]};
  vm.runInNewContext(script,{frame,window:{innerWidth:width,innerHeight:height,visualViewport:visual,get scrollY(){return scroll},scrollTo(){},addEventListener(){}},document:{querySelector:()=>({getBoundingClientRect:()=>({height:60})}),querySelectorAll:()=>[]},getComputedStyle:()=>({paddingLeft:'0px',paddingRight:'0px'}),requestAnimationFrame:fn=>(queue.push(fn),1),cancelAnimationFrame(){},ResizeObserver:class{observe(){}}});
- queue.pop()();
+ assert.equal(queue.length,0,"initial fit must precede paint");
  const size=Number.parseFloat(properties['--match-board-size']);
  const expected=Math.max(80,Math.floor(Math.min(frameWidth-(sidePlayers?136:0),height-56-(sidePlayers?0:playerHeight*2)-(width<=720?60:0)-12)));
  if(width<=720){
+  const space=properties['--match-mobile-space'];
+  visual.height=height-40;resize();queue.pop()();
+  if(width===390)assert.equal(properties['--match-mobile-space'],space,'mobile browser bars must not recenter a board that fits');
+  visual.height=height;
   scroll=42;resize();queue.pop()();
   assert.equal(parseFloat(properties['--match-board-size']),size,'Safari scroll must not resize the board');
   visual.scale=2;visual.height=height/2;resize();queue.pop()();
@@ -29,3 +33,18 @@ for(const [width,height,frameWidth,sidePlayers] of [[1704,975,1188,false],[1440,
  assert.equal(size,expected,`${width}×${height}`);
 }
 console.log('Passed: finite board sizes at wide desktop, laptop, short landscape and mobile sizes, including hidden SVG ornament.');
+const replaySource=source.slice(source.indexOf(' function replayMove('),source.indexOf('  function moveSound('));
+const animate=source.match(/game=\{reviewGame\|\|optimistic\|\|plannedGame\} animateLastMove=\{([^}]+)\}/)[1];
+const game={id:'match',round:1,history:['e4','e5','Nf3','Nc6']};
+const context={game,plannedGame:game,optimistic:null,reviewPly:null,staticReplay:null,soundForMove:()=> 'forward',playSound(){},
+ setStaticReplay(value){context.staticReplay=value},setReviewPly(value){context.reviewPly=value}};
+vm.createContext(context);
+vm.runInContext(ts.transpileModule(replaySource,{compilerOptions:{target:ts.ScriptTarget.ES2022}}).outputText,context);
+const slides=()=>vm.runInContext(animate,context);
+for(const [target,expected] of [[3,false],[2,false],[3,true],[null,true],[0,false],[null,false]]){
+ context.replayMove(target);
+ assert.equal(context.reviewPly,target);
+ assert.equal(slides(),expected,'slide only on a single forward step');
+}
+game.history.push('Bb5');
+assert.equal(slides(),true,'resume normal animation on the next live move');

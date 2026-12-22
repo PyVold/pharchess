@@ -41,7 +41,7 @@ export default function Arena(){
   void load();return ()=>{c.abort();clearTimeout(timer)};
  },[reload]);
  const league=say('Weekly League','الدوري الأسبوعي','Ligue hebdomadaire');
- const title=say('Brilliant of the Day','برليانت اليوم','Coup brillant du jour');
+ const title=say('Brilliant of the Week','برليانت الأسبوع','Coup brillant de la semaine');
  return <main className="pc-arena" dir={language==='ar'?'rtl':'ltr'} data-piece-style="classic">
   <header><a href="/"><Home size={18}/> PharChess</a><a href="/daily">{say('Daily Mate','تحدّي اليوم','Mat du jour')}</a></header>
   <h1>{moves?title:league}</h1>
@@ -80,23 +80,22 @@ function League({data}:{data:ArenaData}){
 }
 function Gallery({data,id,choose,refresh}:{data:ArenaData;id:string;choose:(id:string)=>void;refresh:()=>void}){
  const {say,date,tiers}=useWords();
- const pool=[...data.entries,...data.winners,...data.finalists,...(data.champion?[data.champion]:[])];
+ const pool=[...data.entries,...(data.champion?[data.champion]:[])];
  const entry=pool.find(e=>e.id===id)??pool[0];
  function list(label:string,items:Entry[]){
   if(!items.length)return null;
   return <section><h3>{label}</h3>{items.map(e=><button key={e.id} aria-pressed={entry?.id===e.id} onClick={()=>{choose(e.id);history.replaceState(null,'','/arena?move='+e.id)}}><bdi>{e.name}</bdi> · {tiers[e.tier]} · {date(e.day)} <ThumbsUp size={14}/>{e.votes}</button>)}</section>
  }
  return <>
- <p>{say('Analyse a public rated game against another player on the day it ends. The first five players with a qualifying Brilliant each get one spot. One vote per rated account per UTC day.','حلّل مباراتك العامة المصنّفة ضد لاعب حقيقي في نفس يوم نهايتها. أول ٥ لاعبين عندهم برليانت مؤهلة لكل واحد فيهم ترشيح واحد. صوت واحد يوميًا لكل حساب له مباراة مصنّفة بتوقيت UTC.','Analyse une partie publique classée contre un humain le jour même. Une place pour chacun des cinq premiers joueurs avec un coup brillant admissible. Un vote par compte classé et par jour UTC.')}</p>
+ <h2>{date(data.week)} – {date(data.week+week-1)} UTC</h2>
+ <p>{say('Review a public rated game this week. Your Brilliant moves count against people and bots. One vote per rated account per week, starting Monday at 00:00 UTC.','حلّل ماتش عام مصنّف من الأسبوع ده. نقلاتك البرليانت بتدخل المنافسة قدام لاعب أو بوت. لكل حساب مصنّف صوت واحد في الأسبوع، من الاثنين الساعة 00:00 UTC.','Analyse une partie publique classée de la semaine contre un joueur ou un bot. Un vote par compte classé et par semaine, dès lundi à 00 h UTC.')}</p>
  {id&&!pool.some(e=>e.id===id)&&<p>{say('This nomination has expired.','الترشيح ده انتهى.','Cette candidature a expiré.')}</p>}
  <div className="pa-gallery">
  {entry?<TryMove key={entry.id} entry={entry} data={data} refresh={refresh}/>:<div className="pa-panel"><h2>{say('Waiting for the first brilliant move','مستنيين أول نقلة برليانت','En attente du premier coup brillant')}</h2><a href="/?section=history">{say('Review your games','حلّل مبارياتك','Analyser tes parties')}</a></div>}
  <aside className="pa-panel">
- {list(say('Today','النهارده',"Aujourd’hui"),data.entries)}
- {list(say('League leaders this week','أفضل نقلة في كل دوري الأسبوع ده','En tête de chaque ligue'),data.finalists)}
- {list(say('Brilliant of the Week','برليانت الأسبوع','Coup de la semaine'),data.champion?[data.champion]:[])}
- {list(say('Daily winners','الفائزون يوميًا','Gagnants du jour'),data.winners)}
- <p>{say('Most votes wins. Ties favour the earlier entry. Each league’s leading move competes for the weekly title using the same votes.','الأكثر أصواتًا بيفوز، ولو اتعادلوا الأسبق يكسب. أفضل نقلة في كل دوري بتنافس على لقب الأسبوع بنفس الأصوات.','Le plus de voix gagne. En cas d’égalité, priorité au premier inscrit. Les meilleurs coups de chaque ligue concourent avec ces mêmes votes.')}</p>
+ {list(say('This week','الأسبوع الحالي','Cette semaine'),data.entries)}
+ {list(say("Last week's winner",'الفائز الأسبوع اللي فات','Gagnant de la semaine passée'),data.champion?[data.champion]:[])}
+ <p>{say('Most votes wins. Ties favour the earlier entry.','أكتر نقلة عليها أصوات بتكسب. في التعادل، الترشيح الأسبق يكسب.','Le plus de voix gagne. En cas d’égalité, la première candidature gagne.')}</p>
  </aside></div></>
 }
 function TryMove({entry:e,data,refresh}:{entry:Entry;data:ArenaData;refresh:()=>void}){
@@ -131,7 +130,7 @@ function TryMove({entry:e,data,refresh}:{entry:Entry;data:ArenaData;refresh:()=>
   <div className="pa-line"><a href={profile(e.pid)}>{e.name}</a><b>{shown?e.san+' !!':move.color==='w'?say('White to move','الأبيض يلعب','Trait aux blancs'):say('Black to move','الأسود يلعب','Trait aux noirs')}</b></div>
   <PieceStyleContext.Provider value="classic"><Board game={game} color={move.color} onSquare={pick} onSelect={select} onDrop={play} flipped={move.color==='b'} selected={selected} locked={shown}/></PieceStyleContext.Provider>
   <div className="pa-line"><button onClick={()=>{show(!shown);select(null);setNote('')}}><RotateCcw size={16}/>{shown?say('Retry','جرّب تاني','Rejouer'):say('Reveal','اظهر النقلة','Révéler')}</button>
-  {e.day===data.day&&<button disabled={busy||!data.canVote||data.voted||e.pid===data.me} onClick={()=>act('vote')}><ThumbsUp size={16}/>{e.chosen?say('Voted','تم التصويت','Voté'):say('Vote','صوّت','Voter')} · {e.votes}</button>}
+  {e.day>=data.week&&<button disabled={busy||!data.canVote||data.voted||e.pid===data.me} onClick={()=>act('vote')}><ThumbsUp size={16}/>{e.chosen?say('Voted','تم التصويت','Voté'):say('Vote','صوّت','Voter')} · {e.votes}</button>}
   <button disabled={busy} onClick={()=>act('share')}><Share2 size={16}/>{say('Share','شارك','Partager')}</button>
   {typeof MediaRecorder!=='undefined'&&<button disabled={busy} onClick={()=>act('video')}><Video size={16}/>{say('Save clip','حمّل الفيديو','Enregistrer')}</button>}</div>
   <p role="status">{busy?'…':note}</p>
