@@ -1,0 +1,40 @@
+.match-display-tools { display:none }
+@media (min-width:721px) {
+  .match-display-tools {
+    display:flex; flex:none; gap:2px; padding:2px;
+    background:#081d2e; border:1px solid #385366; border-radius:9px;
+  }
+  .match-display-tools button {
+    display:grid; place-items:center; width:30px; height:30px;
+    color:#e7d2a4; background:transparent; border:0; border-radius:6px; cursor:pointer;
+  }
+  .match-display-tools button:disabled { opacity:.4; cursor:default }
+  .match-display-tools button:enabled:hover { background:#29475b }
+  .match-display-tools button[aria-pressed=true] { background:#e2bf7e; color:#102639 }
+  .match-display-tools button:focus-visible { outline:2px solid #ffe4a6 }
+  :root .platform-shell.match-screen[data-match-display] {
+    padding:3px 8px; gap:10px;
+  }
+  :root .platform-shell.match-screen[data-match-display] .platform-workspace>.top {
+    min-height:36px; padding-block:0;
+  }
+  :root .platform-shell.match-screen[data-match-display] .arena {
+    gap:10px; padding-top:2px;
+    grid-template-columns:minmax(0,1fr) clamp(270px,23vw,360px);
+  }
+  :root .platform-shell.match-screen[data-match-display] .game-temple>.player-bar {
+    padding-block:1px; min-height:44px; gap:6px;
+  }
+  :root .platform-shell.match-screen:is([data-match-display=theater],[data-match-display=focus]) {
+    display:block; max-width:none;
+  }
+  :root .platform-shell.match-screen:is([data-match-display=theater],[data-match-display=focus]) :is(.platform-sidebar,.platform-workspace>.top) {
+    display:none;
+  }
+  :root .platform-shell.match-screen[data-match-display=focus] .arena { grid-template-columns:minmax(0,1fr) }
+  :root .platform-shell.match-screen[data-match-display=focus] .arena>.match-sheet { display:none }
+}
+@media (min-width:721px) and (min-height:521px) {
+  :root .platform-shell.match-screen[data-match-display] .game-temple>.player-bar { height:44px }
+  :root .platform-shell.match-screen[data-match-display] .player-bar .chess-clock { padding-block:4px }
+}
