@@ -13,7 +13,7 @@ export const gradeSymbols:Record<MoveGrade,string>={book:'B',brilliant:'!!',grea
 export const gradeLabels:Record<MoveGrade,string>={book:'Book',brilliant:'Brilliant',great:'Great',tricky:'Tricky',best:'Best',excellent:'Excellent',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',miss:'Miss',blunder:'Blunder'};
 export type PositionReview={score:number;mate:number|null;depth:number;best:string|null;pv:string[];alternativeScore?:number};
 type ReviewRatings=Partial<Record<'w'|'b',number>>;
-export type MoveReview={trick?:Trick;ply:number;san:string;from:string;to:string;color:'w'|'b';grade:MoveGrade;loss:number;accuracy:number;best:string|null;bestSan:string|null;before:PositionReview;after:PositionReview};
+export type MoveReview={trick?:Trick;forcedFork?:"q"|"r";ply:number;san:string;from:string;to:string;color:'w'|'b';grade:MoveGrade;loss:number;accuracy:number;best:string|null;bestSan:string|null;before:PositionReview;after:PositionReview};
 export type GameReview={classifier?:string;version:string;engine:string;moves:MoveReview[];initial:PositionReview;accuracy:{w:number;b:number}};
 // Only exact prefixes in this small opening repertoire qualify as Book.
 const lines=[
@@ -118,7 +118,8 @@ export function sacrifice(move:Move,recentMoves:readonly Move[]=[]){
  if(move.piece==='k'||move.piece==='p'||move.promotion)return false;
  const offered=exchangeGain(new Chess(move.after),move.to);
  const gained=move.captured?values[move.captured]:0;
- if(offered-gained>=180)return true;
+ // Rook for bishop is 170cp, rook for knight is 180cp.
+ if(offered-gained>=values.r-values.b)return true;
  const [first,reply]=recentMoves;
  // A recapture can continue an earlier investment on the same square.
  return offered>0&&!!move.captured&&!!first?.captured&&!!reply?.captured
@@ -174,7 +175,7 @@ function indirectOffer(move:Move,after:PositionReview){
  }
  return false;
 }
-const classifier='expected-5';
+const classifier='expected-7';
 export function refreshGrades(review:GameReview,game:ReturnType<typeof parseReviewGame>){
  if(review.moves.length!==game.moves.length||review.classifier===classifier)return review;
  return {...assembleReview(game.moves,[review.initial,...review.moves.map(item=>item.after)],reviewRatings(game.headers)),engine:review.engine};
@@ -224,6 +225,7 @@ function missedWin(color:'w'|'b',before:PositionReview,after:PositionReview,prev
 }
 export function addMissesToSavedReview(review:GameReview,ratings:ReviewRatings={}):GameReview{
  const moves=review.moves.map((move,i)=>{
+  if(move.forcedFork)return move;
   if((move.grade==='mistake'||move.grade==='blunder')&&missedWin(move.color,move.before,move.after,review.moves[i-2]?.after??(i===1?review.initial:undefined),ratings[move.color])){
    return {...move,grade:'miss' as const};
   }
@@ -231,7 +233,31 @@ export function addMissesToSavedReview(review:GameReview,ratings:ReviewRatings={
  });
  return {...review,moves};
 }
-export function classifyMove(m:Move,before:PositionReview,after:PositionReview,isBook:boolean,previous?:PositionReview,recentMoves:readonly Move[]=[],rating?:number):{grade:MoveGrade;trick?:Trick;loss:number;accuracy:number}{
+// Confirm a checking fork against every legal evasion, including captures
+// of the attacker and interpositions. Credit material won on the original move.
+function forcedForkLoss(move:Move,after:PositionReview){
+ if(!after.best)return;
+ const board=new Chess(move.after);
+ const check=board.moves({verbose:true}).find(m=>m.lan===after.best&&m.san.endsWith('+'));
+ if(!check)return;
+ board.move(check);
+ const defenses=board.moves({verbose:true});
+ if(!defenses.length)return;
+ const credit=move.captured?values[move.captured]:0;
+ for(const type of ['q','r'] as const){
+  for(const square of board.findPiece({type,color:move.color})){
+   if(!board.attackers(square,check.color).includes(check.to))continue;
+   if(defenses.every(reply=>{
+    if(reply.from===square||reply.to===check.to)return false;
+    const line=new Chess(reply.after);
+    if(!line.moves({verbose:true}).some(m=>m.from===check.to&&m.to===square))return false;
+    const won=reply.captured?values[reply.captured]:0;
+    return exchangeGain(line,square)-credit-won>=180;
+   }))return type;
+  }
+ }
+}
+export function classifyMove(m:Move,before:PositionReview,after:PositionReview,isBook:boolean,previous?:PositionReview,recentMoves:readonly Move[]=[],rating?:number):{grade:MoveGrade;trick?:Trick;forcedFork?:"q"|"r";loss:number;accuracy:number}{
  const sign=m.color==='w'?1:-1,cpLoss=Math.max(0,(before.score-after.score)*sign);
  const afterChance=chance(after.score*sign,rating);
  const loss=Math.max(0,chance(before.score*sign,rating)-afterChance);
@@ -239,6 +265,11 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
  const accuracy=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*accuracyLoss)-3.1668));
  if(isBook)return {grade:'book',loss:cpLoss,accuracy};
  const uci=m.from+m.to+(m.promotion||''),best=before.best===uci;
+ // A checking fork with real material loss outweighs club-level leniency.
+ if(!best&&loss>=20&&cpLoss>=200&&before.mate===null&&after.mate===null&&after.best){
+  const forcedFork=forcedForkLoss(m,after);
+  if(forcedFork)return {grade:'blunder',forcedFork,loss:cpLoss,accuracy};
+ }
  // Brilliant requires a sound non-pawn sacrifice, a real choice and sufficient search depth.
  const alternativeChance=before.alternativeScore===undefined?undefined:chance(before.alternativeScore*sign,rating);
  const sound=before.depth>=10&&after.depth>=10&&after.score*sign>=-50;
@@ -246,12 +277,21 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
  const nearlyBest=loss<3-experience||best&&cpLoss<=35;
  const competitive=alternativeChance===undefined?before.score*sign<500:alternativeChance<85;
  const candidate=!!before.best&&sound&&nearlyBest;
- const direct=candidate&&competitive&&sacrifice(m,recentMoves);
+ // Use only the position and best defence, never the reply played in the game.
+ // A large gap to the runner-up can matter even when both win probabilities saturate.
+ const clearAdvantage=best&&cpLoss<=100&&before.mate===null&&after.mate===null&&
+  before.alternativeScore!==undefined&&Math.min(before.score*sign,after.score*sign)-before.alternativeScore*sign>=values.n;
+ const direct=candidate&&(competitive||clearAdvantage)&&cpLoss<=150&&sacrifice(m,recentMoves);
+ // In a forced mating attack the king can take an undefended piece instead
+ // of fleeing. Mate against best defence covers every legal king capture.
+ const kingOffer=candidate&&best&&m.san.endsWith('+')&&after.mate!==null&&after.mate*sign>0&&
+  new Chess(m.after).moves({verbose:true}).some(reply=>reply.piece==='k'&&reply.captured&&reply.to!==m.to&&
+   values[reply.captured]-(m.captured?values[m.captured]:0)>=180);
  // In winning positions require a concrete tactical follow-up and a small
  // evaluation gap. Don't let a saturated win probability hide a big loss.
  const indirect=candidate&&!direct&&(best||cpLoss<=150)&&
   (before.mate===null||after.mate!==null)&&indirectOffer(m,after);
- const brilliant=(direct||indirect)&&new Chess(m.before).moves().length>1;
+ const brilliant=(direct||kingOffer||indirect)&&new Chess(m.before).moves().length>1;
  const last=recentMoves.at(-1);
  const recapture=!!m.captured&&last?.to===m.to&&!!last.captured;
  const alternative=before.alternativeScore===undefined?undefined:before.alternativeScore*sign;
@@ -273,7 +313,8 @@ export function classifyMove(m:Move,before:PositionReview,after:PositionReview,i
   &&values[new Chess(m.before).get(before.best.slice(2,4) as Move['to'])?.type||'k']>=320;
  const missed=forkMiss||missedWin(m.color,before,after,previous,rating);
  // Distinguish giving up a lead from losing the game outright at club level.
- const lostLead=rating!==undefined&&rating<1500&&before.score*sign>=250&&after.score*sign>=0&&after.mate===null;
+ const collapsed=cpLoss>=500&&after.score*sign<=100;
+ const lostLead=!collapsed&&rating!==undefined&&rating<1500&&before.score*sign>=250&&after.score*sign>=0&&after.mate===null;
  const worsening=before.score*sign<=-250&&cpLoss>=125&&after.mate===null&&before.mate===null;
  const grade:MoveGrade=brilliant?'brilliant':great?'great':best?'best':missed?'miss':
   lostLead&&loss>=20?'mistake':decisive||loss>=20?'blunder':dropsPiece||worsening?'mistake':gradeByExpectedLoss(loss);

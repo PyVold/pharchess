@@ -56,6 +56,30 @@ assert.deepEqual(Array.from(exchangeReview.moves.filter(move=>move.grade==='bril
 assert.equal(review.sacrifice(exchange.moves[12]),false,'the bishop recapture alone is an even exchange');
 assert.equal(review.classifyMove(sacrifice,position(10,'d1d2'),position(0),false).grade,'brilliant','a nearly best sacrifice can be brilliant');
 assert.equal(review.classifyMove(sacrifice,{...position(700,'d1d4'),alternativeScore:650},position(700),false).grade,'best','a clearly winning alternative prevents a brilliant label');
+{
+ const board=new Chess('r5n1/pq5p/3Q4/2p5/P2bR3/1Pk2P2/2P3KP/R7 w - - 1 29');
+ const moves=[board.move('Rxd4'),board.move('cxd4')];
+ const start={...position(1053,'e4d4'),alternativeScore:650};
+ const end=position(1330,'c3b2'),mate={...position(99400,'d6c5'),mate:6};
+ const check=(a,b,c)=>review.assembleReview(moves,[a,b,c]);
+ assert.equal(review.sacrifice(moves[0]),true);
+ const result=check(start,end,mate);
+ assert.equal(check({...start,alternativeScore:341},end,mate).moves[0].grade,"brilliant");
+ assert.equal(result.moves[0].grade,'brilliant');
+ const decline=new Chess(moves[0].after).move('Kb2');
+ assert.equal(review.assembleReview([moves[0],decline],[start,end,position(1000)]).moves[0].grade,'brilliant');
+ const saved={...result,classifier:'expected-6',moves:result.moves.map(m=>({...m,grade:'best'}))};
+ assert.equal(review.refreshGrades(saved,{moves,headers:{}}).moves[0].grade,'brilliant');
+ for(const rejected of [check(start,{...end,depth:7},mate),check({...start,alternativeScore:1000},end,mate),check(start,position(-300),mate),check({...start,best:'a1d1'},end,mate),check(start,position(510),mate)]){
+  assert.notEqual(rejected.moves[0].grade,'brilliant');
+ }
+ const king=new Chess('r5nb/pq5p/3Q4/1kp5/2N5/5P2/PPP3KP/R3R3 w - - 1 26');
+ const hunt=[king.move('a4+'),king.move('Kxc4')];
+ const forced=[{...position(99100,'a2a4'),mate:9,alternativeScore:1745},{...position(99400,'b5b4'),mate:6},{...position(99500,'d6e6'),mate:5}];
+ assert.equal(review.assembleReview(hunt,forced).moves[0].grade,'brilliant');
+ assert.equal(review.classifyMove(hunt[0],forced[0],forced[1],false).grade,'brilliant');
+ assert.notEqual(review.assembleReview(hunt,[forced[0],position(500),forced[2]]).moves[0].grade,'brilliant');
+}
 assert.equal(review.classifyMove(first,{...position(0,'e2e4'),alternativeScore:-300},position(0),false).grade,'great');
 assert.equal(review.classifyMove(first,{...position(0,'e2e4'),alternativeScore:-20},position(0),false).grade,'best');
 const fork=new Chess('r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1').move('Nc7+');
@@ -80,6 +104,30 @@ assert.equal(importedRatings.b,undefined);
 assert.equal(review.classifyMove(first,position(100,'d2d4'),position(-100),false,undefined,[],1100).grade,'mistake');
 assert.equal(review.classifyMove(first,position(100,'d2d4'),position(-100),false,undefined,[],2200).grade,'blunder');
 const explanations={};vm.runInNewContext(compile('lib/review-explanation.ts'),{exports:explanations,require});
+const rookFen='6k1/8/1p3p1p/p5p1/P7/2bB1K1P/1r4P1/8 b - - 0 1';
+const rookMove=new Chess(rookFen).move('Ra2');
+const rookStart=position(-818,'b2b4'),rookEnd=position(-43,'d3c4');
+const forkGame={moves:[rookMove],headers:{BlackElo:'1152'}};
+const forkReview=review.assembleReview(forkGame.moves,[rookStart,rookEnd],{b:1152});
+assert.equal(forkReview.moves[0].grade,'blunder');
+assert.equal(forkReview.moves[0].forcedFork,'r');
+const oldReview={...forkReview,classifier:'expected-5',moves:[{...forkReview.moves[0],grade:'mistake',forcedFork:undefined}]};
+const refreshed=review.refreshGrades(oldReview,forkGame);
+assert.equal(refreshed.moves[0].grade,'blunder');
+assert.equal(review.addMissesToSavedReview(refreshed).moves[0].grade,'blunder');
+assert.equal(review.classifyMove(rookMove,position(-410,'b2b4'),rookEnd,false,position(-410),[],1152).grade,'blunder','a proven fork overrides a smaller lead');
+const escape=new Chess(rookFen.replace('p5p1','pp4p1')).move('Ra2');
+assert.equal(review.classifyMove(escape,position(-410,'b2b4'),rookEnd,false,position(-410),[],1152).grade,'mistake','b5 pawn can capture the checking bishop');
+const canCapture=new Chess(rookFen.replace('1r4P1','1q4P1')).move('Qa2');
+assert.equal(review.classifyMove(canCapture,rookStart,rookEnd,false).forcedFork,undefined,'the queen can take the checking bishop on c4');
+const queenMove=new Chess('1q2k3/8/8/3N4/8/8/8/4K3 b - - 0 1').move('Qa8');
+assert.equal(review.classifyMove(queenMove,rookStart,position(-43,'d5c7'),false).forcedFork,'q');
+assert.notEqual(review.classifyMove(rookMove,rookStart,position(-780,'d3c4'),false,position(-818),[],1152).grade,'blunder','sufficient compensation');
+assert.equal(review.classifyMove(first,position(750,'d2d4'),position(20),false,position(750),[],1152).grade,'blunder','a decisive advantage erased without a fork');
+const forkExplanation=explanations.reviewMoveExplanation(rookMove,forkReview.moves[0],new Chess(rookMove.after).move('Bc4+'));
+assert.equal(forkExplanation.san,'Bc4+');
+assert.match(forkExplanation.message,/الطابية/);
+assert.match(JSON.parse(fs.readFileSync('components/translations.json','utf8'))[forkExplanation.message].en,/rook/);
 const mateTrap=new Chess();
 for(const san of ['f3','e5'])mateTrap.move(san);
 const mistake=mateTrap.move('g4');
@@ -254,6 +302,18 @@ try{await command('uci',l=>l==='uciok');await command('isready',l=>l==='readyok'
  await tacticalEngine.ready();
  child.stdin.write('ucinewgame\n');
  const tactic=await tacticalEngine.analyzeTrial(historicTactic,16);
+ const rookTrial=await tacticalEngine.analyzeTrial(rookMove,16);
+ assert.equal(rookTrial.after.best,'d3c4');
+ assert.equal(rookTrial.grade,'blunder');
+ assert.equal(rookTrial.forcedFork,'r');
+ for(const [fen,line] of [
+  ['r5n1/pq5p/3Q4/2p5/P2bR3/1Pk2P2/2P3KP/R7 w - - 1 29','29. Rxd4 cxd4'],
+  ['r5nb/pq5p/3Q4/1kp5/2N5/5P2/PPP3KP/R3R3 w - - 1 26','26. a4+ Kxc4']
+ ]){
+  const tested=await tacticalEngine.analyze(`[SetUp "1"]\n[FEN "${fen}"]\n\n${line} *`,()=>{},16);
+  console.log(line,tested.moves[0].grade,tested.initial.score,tested.moves[0].after.score,tested.moves[1].after.mate);
+  assert.equal(tested.moves[0].grade,'brilliant',line);
+ }
  tacticalEngine.terminate();
  assert.equal(tactic.grade,'brilliant','depth 16: discovered attack justifies the knight offer');
  assert.equal(tactic.after.best,'g7e5');
